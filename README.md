@@ -16,6 +16,7 @@
 | `skills/question-to-word/` | 考卷照片／PDF 轉固定排版 Word（`.docx`），可直接交給 `question-bank` 建庫 |
 | `skills/ui-color-styles/` | 介面配色風格庫（含淺／深色 token、元件規範與收藏流程） |
 | `skills/session-wrap-up/` | 跨對話收工／開工交接流程（支援本機記憶與 GitHub 正本交接） |
+| `skills/lecture-review-notes/` | 詳細解說講義 SG／共筆製作（逐頁詳解、原圖、★☆ 優先記號、自繪圖、Word／PDF 同步產出） |
 
 ## 使用方式
 
