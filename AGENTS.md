@@ -24,4 +24,5 @@
 4. **模板、提示詞、規範同代**：改了網站模板影響 `data.json` 寫法時，同一次更新 `references/schema.md` 與 `references/prompt.md`。
 5. **產生通用模板版**：改了三個網站技能的模板、提示詞、規範、配色或腳本後，用 `tools/make_dist.py` 更新 `cld-study-site-templates-OSS`（其根目錄 `AGENTS.md` 原稿在 `tools/oss-AGENTS.md`）。
 6. **推送前先檢查**：在本機執行 `python3 tools/ci/check_skills.py .`，全數通過再推送。不要 `push --force` main、不要刪 main。
-7. **搭配私人總部使用時**：若專案另有 `github-sync` 或專屬總部 `AGENTS.md`，同步清單、學期 repo、題庫 repo 與 Firebase 設定路徑以該處為準。
+7. **PR 與合併流程**：一般修改（微調規則、修 bug、更新單一技能）一律走「開分支 → 本機通過 `check_skills.py` → 開 PR → 待 GitHub Actions 全數通過後，直接以 squash 合併進 `main` 並刪除分支」；僅在大型架構重寫或同時影響多個共用模板時，先保留 PR 待使用者審核後再合併。
+8. **搭配私人總部使用時**：若專案另有 `github-sync` 或專屬總部 `AGENTS.md`，同步清單、學期 repo、題庫 repo 與 Firebase 設定路徑以該處為準。
