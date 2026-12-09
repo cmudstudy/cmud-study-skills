@@ -1,0 +1,57 @@
+{
+ "schema": "question-bank-index/1",
+ "kind": "school",
+ "key": "patho-c",
+ "name": "病理學C",
+ "deptCodes": {},
+ "chapters": {
+  "L01": "細胞損傷",
+  "L02": "發炎"
+ },
+ "chaptersFrom": "範例（從範例刷題網站抽出）",
+ "papers": [
+  {
+   "code": "11302M",
+   "file": "papers/11302M.json",
+   "year": "1132",
+   "exam": "mid",
+   "dept": "牙醫系",
+   "count": 1,
+   "explained": 1,
+   "updated": "2026-12-05"
+  },
+  {
+   "code": "11401M",
+   "file": "papers/11401M.json",
+   "year": "1141",
+   "exam": "mid",
+   "dept": "牙醫系",
+   "count": 4,
+   "explained": 4,
+   "updated": "2026-12-05"
+  },
+  {
+   "code": "11402F",
+   "file": "papers/11402F.json",
+   "year": "1142",
+   "exam": "final",
+   "dept": "牙醫系",
+   "count": 1,
+   "explained": 0,
+   "updated": "2026-12-05"
+  }
+ ],
+ "topics": {
+  "injury": {
+   "t": "可逆與不可逆損傷",
+   "s": "L01 細胞損傷",
+   "k": [
+    "可逆：cell swelling、fatty change",
+    "不可逆：細胞核變化、膜嚴重破壞"
+   ],
+   "c": [
+    "Cell swelling 最早出現但可逆"
+   ]
+  }
+ }
+}

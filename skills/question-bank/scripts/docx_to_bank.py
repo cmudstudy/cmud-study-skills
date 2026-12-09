@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""把 question-to-word 做出來的 Word（.docx）轉成題庫 JSON（一份考卷一個檔）。
+
+用法：
+  python3 docx_to_bank.py <考卷.docx> <科目資料夾> --subject <科目代號> [--name <中文名>]
+                          [--code <考卷代碼>] [--kind school|national] [--dry-run]
+
+- 只讀 question-to-word 的固定格式（標題、題號、(A)～(E)、題組、分段標題、
+  參考答案頁的「答案依據／原卷缺漏／原卷錯字／和原答案不同…」）。別的 Word 格式請走流程 A 人工轉錄。
+- 考卷代碼從標題推（校內「CMU科目期中_1121_牙醫系」→ 11201M；國考「114年第1次…卷一」→ N11411），
+  推不出來或同學期不同系要加系別字母時用 --code 指定。
+- 圖片從 Word 取出存進 <科目資料夾>/images/<代碼>/，取法（how）讀圖片的替代文字 how=…；讀不到記 cropped 並提醒。
+- 科目資料夾還沒有 index.json 時自動建一個空的（要給 --name）。
+- 最後印出「待確認」清單；寫完請接著跑 validate_bank.py <科目資料夾> --fix-index 與 find_dups.py。
+"""
+import argparse, datetime, io, json, os, re, sys
+
+try:
+    import docx
+    from docx.oxml.ns import qn
+except ImportError:
+    sys.exit('需要 python-docx：pip install python-docx --break-system-packages')
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
+
+RE_GROUP = re.compile(r'^(\d+)\s*[-~～－]\s*(\d+)\s*[\.．]\s*(.*)$')
+RE_Q = re.compile(r'^(E?\d+[ab]?)\s*[\.．]\s*(.*)$')
+RE_OPT = re.compile(r'^\(([A-E])\)\s*(.*)$')
+RE_SEC = re.compile(r'^[一二三四五六七八九十]+\s*[、.．]\s*(.+)$')
+RE_ANSLINE = re.compile(r'^(\d+)\s*[~～\-－]\s*(\d+)\s+(.+)$')
+RE_ITEM = re.compile(r'^[•・\-]\s*第\s*(E?\d+[ab]?)\s*題\s*[：:]\s*(.*)$')
+WRITTEN_WORDS = ('問答', '簡答', '申論', '填充', '名詞解釋', '非選')
+SRC_WORDS = [('考選部', 'national'), ('參考答案', 'official'), ('答案表', 'official'),
+             ('詳解', 'notes'), ('共筆', 'notes'), ('手寫', 'handwritten'), ('自行', 'self')]
+
+pending = []
+
+
+def todo(msg):
+    pending.append(msg)
+
+
+def para_images(p, doc):
+    """回傳段落裡的圖：[(bytes, 副檔名, 替代文字)]"""
+    out = []
+    for dr in p._p.iter(qn('w:drawing')):
+        descr = ''
+        for dp in dr.iter(qn('wp:docPr')):
+            descr = (dp.get('descr') or '') + ' ' + (dp.get('title') or '')
+        for blip in dr.iter(qn('a:blip')):
+            rid = blip.get(qn('r:embed'))
+            if rid and rid in doc.part.related_parts:
+                part = doc.part.related_parts[rid]
+                ext = os.path.splitext(part.partname)[1].lstrip('.').lower() or 'png'
+                out.append((part.blob, ext, descr.strip()))
+    return out
+
+
+def save_image(blob, ext, path_noext):
+    """寬最多 1200px；照片存 JPEG 85、線條圖（png/gif）存 PNG。回傳實際副檔名。"""
+    if Image is None:
+        ext = 'jpg' if ext in ('jpeg', 'jpg') else ext
+        open(path_noext + '.' + ext, 'wb').write(blob)
+        return ext
+    im = Image.open(io.BytesIO(blob))
+    if im.width > 1200:
+        im = im.resize((1200, round(im.height * 1200 / im.width)))
+    if ext in ('png', 'gif', 'bmp'):
+        im.save(path_noext + '.png', optimize=True)
+        return 'png'
+    im.convert('RGB').save(path_noext + '.jpg', quality=85, optimize=True)
+    return 'jpg'
+
+
+def code_from_title(title):
+    m = re.search(r'CMU(.+?)(期中|期末)_(\d{3})(\d)_(.+)$', title)
+    if m:
+        return ('%s0%s%s' % (m.group(3), m.group(4), 'M' if m.group(2) == '期中' else 'F'),
+                {'kind': 'school', 'year': m.group(3) + m.group(4),
+                 'exam': 'mid' if m.group(2) == '期中' else 'final', 'dept': m.group(5).strip()})
+    m = re.search(r'(\d{3})\s*年\s*第\s*(\d)\s*次.*?卷\s*([一二三四五六1-6])', title)
+    if m:
+        vol = '一二三四五六'.find(m.group(3)) + 1 if not m.group(3).isdigit() else int(m.group(3))
+        return ('N%s%s%d' % (m.group(1), m.group(2), vol),
+                {'kind': 'national', 'year': '%s-%s' % (m.group(1), m.group(2)),
+                 'exam': 'national', 'dept': ''})
+    return None, {}
+
+
+def src_of(text):
+    for w, v in SRC_WORDS:
+        if w in text:
+            return v
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('docx')
+    ap.add_argument('subject_dir')
+    ap.add_argument('--subject', required=True)
+    ap.add_argument('--name')
+    ap.add_argument('--code')
+    ap.add_argument('--kind', choices=['school', 'national'])
+    ap.add_argument('--dry-run', action='store_true')
+    a = ap.parse_args()
+
+    doc = docx.Document(a.docx)
+    paras = doc.paragraphs
+    title = next((p.text.strip() for p in paras if p.text.strip()), '')
+    code, info = code_from_title(title)
+    if a.code:
+        code = a.code
+    if not code:
+        sys.exit('從標題「%s」推不出考卷代碼，請用 --code 指定' % title)
+    if '-' in code:
+        sys.exit('考卷代碼不能含 -')
+    kind = a.kind or info.get('kind') or 'school'
+
+    qs, groups = [], {}
+    cur, cur_group, sec_multi, sec_written = None, None, False, False
+    in_ans, ans_lines, ans_from_line, sec_items, sec_name = False, [], '', {}, None
+    img_dir = os.path.join(a.subject_dir, 'images', code)
+    img_count = {}
+
+    def add_imgs(target_no, imgs, owner):
+        for blob, ext, descr in imgs:
+            m = re.search(r'how\s*=\s*(original|rendered|cropped)', descr)
+            how = m.group(1) if m else 'cropped'
+            if not m:
+                todo('第 %s 題的圖沒有替代文字 how=…，先記 cropped；確定是原圖就改 original' % target_no)
+            k = img_count.get(target_no, 0) + 1
+            img_count[target_no] = k
+            fn = '%s-%d' % (target_no, k)
+            if not a.dry_run:
+                os.makedirs(img_dir, exist_ok=True)
+                ext = save_image(blob, ext, os.path.join(img_dir, fn))
+            else:
+                ext = 'jpg'
+            at = 'stem'
+            if owner.get('o') and all(str(x).startswith('見圖') for x in owner['o']):
+                at = 'options'
+            owner.setdefault('img', []).append(
+                {'file': '%s/%s.%s' % (code, fn, ext), 'at': at, 'desc': '', 'how': how})
+
+    for p in paras[1:] if paras else []:
+        t = p.text.strip()
+        imgs = para_images(p, doc)
+        if not in_ans and t.replace(' ', '').startswith('參考答案'):
+            in_ans = True
+            continue
+        if in_ans:
+            if not t:
+                continue
+            if t.startswith('答案依據'):
+                ans_from_line = re.sub(r'^答案依據\s*[：:]\s*', '', t)
+                continue
+            m = RE_ANSLINE.match(t)
+            if m and sec_name is None:
+                ans_lines.append((int(m.group(1)), int(m.group(2)), m.group(3)))
+                continue
+            for nm in ('原卷缺漏', '原卷錯字', '和原答案不同'):
+                if t.startswith(nm):
+                    sec_name = nm
+                    sec_items.setdefault(nm, {})
+                    break
+            else:
+                m = RE_ITEM.match(t)
+                if m and sec_name:
+                    sec_items[sec_name].setdefault(m.group(1), []).append(m.group(2).strip())
+            continue
+        # 題目區
+        if not t and not imgs:
+            continue
+        m = RE_SEC.match(t) if t else None
+        if m and not RE_Q.match(t):
+            h = m.group(1)
+            sec_multi = ('複選' in h or '多選' in h)
+            sec_written = any(w in h for w in WRITTEN_WORDS)
+            cur, cur_group = None, None
+            continue
+        mg = RE_GROUP.match(t) if t else None
+        mq = RE_Q.match(t) if t else None
+        mo = RE_OPT.match(t) if t else None
+        if mg:
+            key = '%s-%s' % (mg.group(1), mg.group(2))
+            cur_group = {'key': key, 'lo': int(mg.group(1)), 'hi': int(mg.group(2)),
+                         'q': t, 'o': [], 'img': []}
+            groups[key] = cur_group
+            cur = cur_group
+        elif mq:
+            no = mq.group(1)
+            n_int = int(re.sub(r'\D', '', no)) if not no.startswith('E') else None
+            if cur_group and not (n_int and cur_group['lo'] <= n_int <= cur_group['hi']):
+                cur_group = None
+            cur = {'no': no, 'q': mq.group(2), 'o': [], 'img': [],
+                   'group': cur_group['key'] if cur_group else None,
+                   'multi': sec_multi, 'written': sec_written or no.startswith('E')}
+            qs.append(cur)
+        elif mo and cur is not None:
+            cur['o'].append(mo.group(2))
+        elif t and cur is not None:
+            if cur['o']:
+                cur['o'][-1] += '\n' + t
+                todo('第 %s 題選項後面有多出來的文字「%s」，先接在最後一個選項，請核對' % (cur.get('no', cur.get('key')), t[:20]))
+            else:
+                cur['q'] += '\n' + t
+        if imgs and cur is not None:
+            add_imgs(cur.get('no') or cur['key'], imgs, cur)
+        elif imgs:
+            todo('有圖片出現在第一題之前，沒有收')
+
+    if not in_ans:
+        todo('找不到「參考答案:」頁，所有選擇題答案都是空的')
+
+    # 答案
+    ans = {}
+    for lo, hi, s in ans_lines:
+        toks = re.findall(r'\([A-E]+\)|[A-E]|X|N|[–—-]', s.replace(' ', ''))
+        if len(toks) != hi - lo + 1:
+            todo('參考答案 %d~%d 讀到 %d 個答案，數量不對，請核對' % (lo, hi, len(toks)))
+        for i, tk in enumerate(toks):
+            ans[lo + i] = tk
+    default_src = src_of(ans_from_line.split('（')[0].split('(')[0]) or 'official'
+    if not ans_from_line:
+        todo('Word 沒有「答案依據：」一行，答案依據先記 official（參考答案表），請核對')
+    per_src = {}
+    for m in re.finditer(r'第\s*([\dE、,，\s]+?)\s*題\s*依\s*([^，,；;）)]+)', ans_from_line):
+        s = src_of(m.group(2))
+        for n in re.split(r'[、,，\s]+', m.group(1)):
+            if n and s:
+                per_src[n] = s
+
+    lack = sec_items.get('原卷缺漏', {})
+    typos = sec_items.get('原卷錯字', {})
+    diff = sec_items.get('和原答案不同', {})
+
+    out_qs, missing = [], {}
+    for c in qs:
+        no = c['no']
+        g = groups.get(c['group']) if c['group'] else None
+        opts = c['o'] or (list(g['o']) if g else [])
+        n0 = int(no) if re.fullmatch(r'\d+', no) else None
+        if not opts and not c['written'] and n0 and ans.get(n0) == 'N':
+            # 整題遺失（沒有選項、答案 N）：不放進 questions，記在 paper.missing
+            missing['%s-%s' % (code, no)] = '；'.join(lack.get(no, [])) or '原卷題目遺失（Word 答案 N）'
+            continue
+        written = c['written'] or not opts
+        q = {'id': '%s-%s' % (code, no), 'no': no, 'type': 'written' if written else 'mc', 'q': c['q']}
+        if not written:
+            n_int = int(re.sub(r'\D', '', no)) if re.fullmatch(r'\d+', no) else None
+            tk = ans.get(n_int) if n_int else None
+            if re.fullmatch(r'\d+[ab]', no):
+                todo('第 %s 題是拆題，答案行對不到，請手動填 a' % no)
+            if tk is None or tk in ('–', '—', '-'):
+                letters, src = [], default_src
+                if not re.fullmatch(r'\d+[ab]', no):
+                    todo('第 %s 題在參考答案裡沒有答案' % no)
+            elif tk == 'X':
+                letters, src = [], 'none'
+            elif tk == 'N':
+                letters, src = [], 'missing'
+            else:
+                letters = list(tk.strip('()'))
+                src = per_src.get(no, default_src)
+            if no in diff and src not in ('none', 'missing'):
+                src = 'self'
+            q.update({'o': opts, 'a': letters, 'multi': bool(c['multi'] and len(letters) > 1),
+                      'ansFrom': src})
+            if len(letters) > 1 and not c['multi']:
+                todo('第 %s 題有多個答案（%s），原卷分段標題沒寫複選／多選，先當「選到任一個就算對」' % (no, ''.join(letters)))
+        else:
+            q.update({'ans': None, 'kw': [], 'ansFrom': 'none'})
+            if not c['written']:
+                todo('第 %s 題沒有選項，先當非選題，請核對' % no)
+        q['img'] = c['img']
+        q['group'] = c['group']
+        # 錯字：Word 已印正字，這裡只留紀錄
+        tl = []
+        for item in typos.get(no, []):
+            for part in re.split(r'[；;]', item):
+                m = re.match(r'\s*(.+?)\s*(?:→|->|⇒)\s*(.+?)\s*$', part)
+                if m:
+                    tl.append({'from': m.group(1).strip('「」"'), 'to': m.group(2).strip('「」"')})
+                elif part.strip():
+                    todo('第 %s 題的原卷錯字「%s」看不出原字與正字' % (no, part.strip()[:20]))
+        q['typo'] = tl
+        fills = re.findall(r'〔[^〕]*〕', q['q'] + ''.join(q.get('o', [])))
+        by = '；'.join(lack.get(no, [])) or '見 Word「原卷缺漏」'
+        q['fill'] = [{'text': f, 'by': by} for f in fills]
+        q.update({'chapters': [], 'mainChapter': None, 'same': [], 'flag': None, 'note': ''})
+        if q.get('ansFrom') == 'missing':
+            q['flag'] = '；'.join(lack.get(no, [])) or '題目不完整（答案 N）'
+        notes = []
+        if no in diff:
+            notes += diff[no]
+        if lack.get(no) and not q['flag']:
+            notes += ['原卷缺漏：' + x for x in lack[no]]
+        q['note'] = '；'.join(notes)
+        q['expl'] = None
+        out_qs.append(q)
+
+    g_out = {k: {'q': v['q'], 'o': v['o'], 'img': v['img']} for k, v in groups.items()}
+    today = datetime.date.today().isoformat()
+    paper = {'code': code, 'kind': kind, 'subject': a.subject, 'title': title,
+             'year': info.get('year', ''), 'exam': info.get('exam', 'national' if kind == 'national' else ''),
+             'dept': info.get('dept', ''), 'raw': len(out_qs) + len(missing),
+             'sources': [os.path.basename(a.docx)],
+             'answerFrom': ans_from_line or '卷末參考答案表（Word 沒寫答案依據）',
+             'inferred': [], 'missing': missing, 'note': '從 question-to-word 的 Word 轉入',
+             'created': today, 'updated': today}
+    if not info:
+        todo('標題格式不是固定格式，year／exam／dept 沒填，請補')
+    data = {'schema': 'question-bank/1', 'paper': paper, 'groups': g_out, 'questions': out_qs}
+
+    dst = os.path.join(a.subject_dir, 'papers', code + '.json')
+    if a.dry_run:
+        print(json.dumps(data, ensure_ascii=False, indent=1)[:3000])
+    else:
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if os.path.exists(dst):
+            sys.exit('%s 已經存在：要重建請先確認後手動刪掉（題目 ID 不能變）' % dst)
+        json.dump(data, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        idx = os.path.join(a.subject_dir, 'index.json')
+        if not os.path.exists(idx):
+            if not a.name:
+                todo('科目還沒有 index.json，也沒給 --name，請補建')
+            else:
+                json.dump({'schema': 'question-bank-index/1', 'kind': kind, 'key': a.subject,
+                           'name': a.name, 'deptCodes': {}, 'chapters': {}, 'chaptersFrom': '',
+                           'papers': [], 'topics': {}},
+                          open(idx, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    n_mc = sum(1 for q in out_qs if q['type'] == 'mc')
+    print('✅ %s：%d 題（選擇 %d、非選 %d）、題組 %d、圖 %d 張 → %s' % (
+        code, len(out_qs), n_mc, len(out_qs) - n_mc, len(g_out), sum(img_count.values()), dst))
+    print('（question-bank 原則：raw 先填轉到的題數，原卷題數不同請改；inferred 請依標題推斷補上）')
+    if pending:
+        print('\n待確認：')
+        for i, m in enumerate(pending, 1):
+            print('%d. %s' % (i, m))
+
+
+if __name__ == '__main__':
+    main()

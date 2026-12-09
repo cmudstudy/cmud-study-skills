@@ -1,0 +1,26 @@
+# AGENTS.md — cmud-study-skills（公開技能正本）
+
+本 repo 是讀書網站與考古題庫相關 **Agent Skills 的公開正本**。全站預設使用台灣繁體中文，專有名詞可在後方以括號附英文。
+
+## 做什麼工作，讀哪個技能
+
+| 工作 | 技能入口 |
+|---|---|
+| 做或更新刷題網站 | `skills/exam-quiz-site/SKILL.md` |
+| 做或更新複習網站 | `skills/interactive-review-site/SKILL.md` |
+| 做或更新認圖片（跑考、玻片圖譜）網站 | `skills/image-id-drill-site/SKILL.md` |
+| 做或更新入口站（考前小窩） | `skills/study-hub-site/SKILL.md` |
+| 考古題、國考題建成題庫 JSON、篩題、寫回詳解 | `skills/question-bank/SKILL.md`（轉錄規則 `skills/question-bank/references/transcription-rules.md`） |
+| 考卷轉成固定格式 Word | `skills/question-to-word/SKILL.md` |
+| 決定網站或介面配色風格 | `skills/ui-color-styles/SKILL.md` |
+| 收工、開工與交接紀錄 | `skills/session-wrap-up/SKILL.md` |
+
+## 開發與維護規則
+
+1. **公開 repo 不放私人內容**：不可放入講義、考古題原文、交接紀錄、`firebase-config.json`、任何密碼／token，或特定私人 repo 名稱。
+2. **三個網站技能共用腳本**：`skills/exam-quiz-site/`、`skills/interactive-review-site/`、`skills/image-id-drill-site/` 的 `scripts/align_check.py` 與 `scripts/pdf_figs.py` 內容一致，改其中一份時三份同步改。
+3. **共用轉錄規則**：`skills/question-bank/references/transcription-rules.md` 與 `skills/question-to-word/references/transcription-rules.md` 必須逐字相同。
+4. **模板、提示詞、規範同代**：改了網站模板影響 `data.json` 寫法時，同一次更新 `references/schema.md` 與 `references/prompt.md`。
+5. **產生通用模板版**：改了三個網站技能的模板、提示詞、規範、配色或腳本後，用 `tools/make_dist.py` 更新 `cld-study-site-templates-OSS`（其根目錄 `AGENTS.md` 原稿在 `tools/oss-AGENTS.md`）。
+6. **推送前先檢查**：在本機執行 `python3 tools/ci/check_skills.py .`，全數通過再推送。不要 `push --force` main、不要刪 main。
+7. **搭配私人總部使用時**：若專案另有 `github-sync` 或專屬總部 `AGENTS.md`，同步清單、學期 repo、題庫 repo 與 Firebase 設定路徑以該處為準。

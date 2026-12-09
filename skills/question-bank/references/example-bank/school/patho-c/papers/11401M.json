@@ -1,0 +1,226 @@
+{
+ "schema": "question-bank/1",
+ "paper": {
+  "code": "11401M",
+  "kind": "school",
+  "subject": "patho-c",
+  "title": "CMU病理學C期中_1141_牙醫系",
+  "year": "1141",
+  "exam": "mid",
+  "dept": "牙醫系",
+  "raw": 5,
+  "sources": [
+   "網站 patho-c-mid-quiz-1151"
+  ],
+  "answerFrom": "",
+  "inferred": [
+   "考卷資訊由網站 patho-c-mid-quiz-1151 的 papers／yearLabels 推出"
+  ],
+  "missing": {
+   "11401M-50": "網站未收錄（原卷缺頁），待用原卷補"
+  },
+  "note": "",
+  "created": "2026-12-05",
+  "updated": "2026-12-05"
+ },
+ "groups": {},
+ "questions": [
+  {
+   "id": "11401M-1",
+   "no": "1",
+   "type": "mc",
+   "q": "Which change is irreversible cell injury?",
+   "o": [
+    "Cell swelling",
+    "Fatty change",
+    "Karyolysis",
+    "Membrane blebbing"
+   ],
+   "a": [
+    "C"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [
+    {
+     "file": "11401M/1-1.jpg",
+     "at": "stem",
+     "desc": "從網站 patho-c-mid-quiz-1151 取出（已壓縮），待換原圖",
+     "how": "cropped"
+    }
+   ],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L01"
+   ],
+   "mainChapter": "L01",
+   "same": [
+    "11302M-4",
+    "11402F-3"
+   ],
+   "flag": null,
+   "note": "",
+   "expl": {
+    "e": [
+     "可逆：Na⁺/K⁺ pump 失能造成水腫。",
+     "可逆：脂質堆積。",
+     "正確：karyolysis(核溶解) 屬於不可逆的細胞核變化（講義 p.12）。",
+     "可逆：細胞膜起泡。"
+    ],
+    "t": [
+     "injury"
+    ],
+    "n": "",
+    "as": "official",
+    "by": "patho-c-mid-quiz-1151",
+    "at": "2026-12-05",
+    "k": {
+     "白": "細胞核壞掉就回不去了。",
+     "專": "Pyknosis、karyorrhexis、karyolysis 為不可逆損傷的細胞核變化。",
+     "錯": "Cell swelling 是最早出現的可逆變化，不是不可逆。"
+    }
+   }
+  },
+  {
+   "id": "11401M-2",
+   "no": "2",
+   "type": "mc",
+   "q": "Chemical mediators of vasodilation（多選）",
+   "o": [
+    "Histamine",
+    "Prostaglandin",
+    "Nitric oxide",
+    "Thromboxane A2"
+   ],
+   "a": [
+    "A",
+    "B",
+    "C"
+   ],
+   "multi": true,
+   "ansFrom": "self",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L02"
+   ],
+   "mainChapter": "L02",
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": {
+    "e": [
+     "正確：histamine(組織胺) 擴張小動脈。",
+     "正確：PGI2、PGE2 造成血管擴張。",
+     "正確：nitric oxide(一氧化氮) 鬆弛平滑肌。",
+     "Thromboxane A2 會收縮血管、促進血小板凝集。"
+    ],
+    "t": [],
+    "n": "",
+    "as": "lecture",
+    "by": "patho-c-mid-quiz-1151",
+    "at": "2026-12-05",
+    "k": {
+     "白": "讓血管變粗的物質。",
+     "專": "Vasodilation：histamine、PGs、NO。",
+     "錯": "TXA2 是收縮。"
+    }
+   }
+  },
+  {
+   "id": "11401M-E1",
+   "no": "E1",
+   "type": "written",
+   "q": "試述可逆性與不可逆性細胞損傷在形態學上的差異，並各舉兩個例子。（10 分）",
+   "ans": [
+    "可逆：細胞與胞器腫脹（water influx），形態改變但移除刺激後可恢復；例：cellular swelling(細胞腫脹)、fatty change(脂肪變性)。",
+    "不可逆：細胞膜與粒線體結構破壞、溶酶體酵素外漏，細胞核出現變化；例：pyknosis(核濃縮)、karyolysis(核溶解)。",
+    "關鍵分界：粒線體永久損傷與細胞膜完整性喪失，是從可逆走向不可逆的轉折點。"
+   ],
+   "kw": [
+    "cellular swelling",
+    "fatty change",
+    "pyknosis",
+    "karyolysis",
+    "mitochondria",
+    "membrane integrity"
+   ],
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L01"
+   ],
+   "mainChapter": "L01",
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": {
+    "e": [
+     "判斷可逆／不可逆的核心不是「腫多少」，而是細胞膜與粒線體還能不能恢復功能（講義 p.10–14）。",
+     "答題時先寫形態學差異、再各舉兩例，最後補上分界點，三段式最容易拿滿分。"
+    ],
+    "t": [
+     "injury"
+    ],
+    "n": "",
+    "as": "official",
+    "by": "patho-c-mid-quiz-1151",
+    "at": "2026-12-05",
+    "k": {
+     "白": "還救得回來的叫可逆，細胞核壞掉就回不去了。",
+     "專": "Reversible：cellular swelling、fatty change。Irreversible：membrane damage、mitochondrial permanent dysfunction、nuclear changes。",
+     "錯": "把 cell swelling 寫成不可逆是最常見的失分點。"
+    }
+   }
+  },
+  {
+   "id": "11401M-E2",
+   "no": "E2",
+   "type": "written",
+   "q": "列出急性發炎的三個主要血管反應，並說明各自的意義。（6 分）",
+   "ans": [
+    "血管擴張（vasodilation）：血流量增加，造成紅與熱。",
+    "血管通透性上升：蛋白質與體液滲出形成 exudate(滲出液)，造成腫。",
+    "白血球邊緣化與黏附（margination／adhesion）：嗜中性白血球離開血流進入組織。"
+   ],
+   "kw": [
+    "vasodilation",
+    "permeability",
+    "exudate",
+    "margination"
+   ],
+   "ansFrom": "self",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L02"
+   ],
+   "mainChapter": "L02",
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": {
+    "e": [],
+    "t": [],
+    "n": "",
+    "as": "lecture",
+    "by": "patho-c-mid-quiz-1151",
+    "at": "2026-12-05",
+    "k": {
+     "白": "血管變粗、變漏、白血球跑出來。",
+     "專": "Vasodilation、increased permeability、leukocyte margination 為急性發炎三大血管反應。",
+     "錯": "把「白血球聚集」寫成細胞反應而漏掉血管反應這一層。"
+    }
+   }
+  }
+ ]
+}

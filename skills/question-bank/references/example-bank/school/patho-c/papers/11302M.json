@@ -1,0 +1,85 @@
+{
+ "schema": "question-bank/1",
+ "paper": {
+  "code": "11302M",
+  "kind": "school",
+  "subject": "patho-c",
+  "title": "CMU病理學C期中_1132_牙醫系",
+  "year": "1132",
+  "exam": "mid",
+  "dept": "牙醫系",
+  "raw": null,
+  "sources": [
+   "網站 patho-c-mid-quiz-1151"
+  ],
+  "answerFrom": "",
+  "inferred": [
+   "考卷資訊由網站 patho-c-mid-quiz-1151 的 papers／yearLabels 推出"
+  ],
+  "missing": {},
+  "note": "範例：只放一題示範（文字抄自網站合併題）。待用原卷核對文字：11302M-4",
+  "created": "2026-12-05",
+  "updated": "2026-12-05"
+ },
+ "groups": {},
+ "questions": [
+  {
+   "id": "11302M-4",
+   "no": "4",
+   "type": "mc",
+   "q": "Which change is irreversible cell injury?",
+   "o": [
+    "Cell swelling",
+    "Fatty change",
+    "Karyolysis",
+    "Membrane blebbing"
+   ],
+   "a": [
+    "C"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [
+    {
+     "file": "11302M/4-1.jpg",
+     "at": "stem",
+     "desc": "從網站 patho-c-mid-quiz-1151 取出（已壓縮），待換原圖",
+     "how": "cropped"
+    }
+   ],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L01"
+   ],
+   "mainChapter": "L01",
+   "same": [
+    "11401M-1",
+    "11402F-3"
+   ],
+   "flag": null,
+   "note": "文字抄自 11401M-1（網站合併題），待用原卷核對",
+   "expl": {
+    "e": [
+     "可逆：Na⁺/K⁺ pump 失能造成水腫。",
+     "可逆：脂質堆積。",
+     "正確：karyolysis(核溶解) 屬於不可逆的細胞核變化（講義 p.12）。",
+     "可逆：細胞膜起泡。"
+    ],
+    "t": [
+     "injury"
+    ],
+    "n": "",
+    "as": "official",
+    "by": "patho-c-mid-quiz-1151",
+    "at": "2026-12-05",
+    "k": {
+     "白": "細胞核壞掉就回不去了。",
+     "專": "Pyknosis、karyorrhexis、karyolysis 為不可逆損傷的細胞核變化。",
+     "錯": "Cell swelling 是最早出現的可逆變化，不是不可逆。"
+    }
+   }
+  }
+ ]
+}

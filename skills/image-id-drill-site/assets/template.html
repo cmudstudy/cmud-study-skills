@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover"><title>__TITLE__</title>
+<style id="theme">
+__THEME__
+</style>
+<style id="base">
+.fbcard{background:color-mix(in srgb,var(--blue) 13%,var(--surface));border:2px solid var(--blue);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:.92rem;color:var(--ink);line-height:1.55}.fbcard h3{margin:0 0 4px;font-size:1rem;color:var(--blue)}.fbcard p{margin:0 0 6px}.fbcard.on{background:color-mix(in srgb,var(--green) 13%,var(--surface));border-color:var(--green)}.fbcard.on h3{color:var(--green)}.fbrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fbmsg{margin:8px 0 0;color:var(--green)}.fbmsg.bad{color:var(--red)}
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.75;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+a{color:var(--blue)}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+
+/* 頂列 */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:2px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:8px;min-height:52px;padding-block:6px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-title{font-weight:900;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:.9rem;white-space:nowrap}
+.ibtn.on{background:var(--hi);border-color:var(--hi-ink);color:var(--on-hi)}
+
+/* 外框 */
+.shell{display:block}
+.side{display:none}
+.wrap{max-width:860px;margin:0 auto;padding-block:22px 110px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack{display:flex;flex-direction:column;gap:22px}
+
+/* 底部分頁 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--surface);border-top:2px solid var(--line);
+  display:grid;grid-template-columns:repeat(var(--tabs,6),1fr);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs button{min-height:54px;border:0;background:none;font-size:.82rem;font-weight:700;color:var(--muted);border-top:3px solid transparent;margin-top:-2px}
+.tabs button.on{color:var(--blue);border-top-color:var(--blue)}
+
+/* 卡片 */
+.card{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:4px;box-shadow:2px 3px 0 var(--line);padding:18px 16px}
+.tape::before{content:"";position:absolute;top:-11px;left:22px;width:76px;height:22px;background:var(--tape);opacity:.85;transform:rotate(-2.5deg);
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 5px,transparent 5px 10px)}
+.hero h1{font-size:1.7rem;font-weight:900;letter-spacing:.01em}
+.hero h1 .mk{background:linear-gradient(transparent 62%,var(--hi) 62%,var(--hi) 92%,transparent 92%)}
+.eyebrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:.74rem;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.hero p{margin:8px 0 0;color:var(--muted)}
+.folds{margin-top:12px;display:flex;flex-direction:column}
+.folds details{border-top:1.5px dashed var(--line)}
+.folds summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;list-style:none}
+.folds summary::-webkit-details-marker{display:none}
+.folds summary::before{content:"＋";color:var(--blue);margin-right:8px;font-family:var(--mono)}
+.folds details[open] summary::before{content:"－"}
+.folds .body{padding:0 0 14px;font-size:.95rem}
+.folds .body ul{margin:6px 0;padding-left:1.2em}
+.prompt{white-space:pre-wrap;font-family:var(--mono);font-size:.78rem;line-height:1.6;background:var(--surface2);border:1.5px solid var(--line);border-radius:4px;padding:12px;max-height:320px;overflow:auto;margin:8px 0 0}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat .lab{font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.05em}
+.stat .num{font-family:var(--mono);font-weight:800;font-size:2.1rem;line-height:1.15;color:var(--red);font-variant-numeric:tabular-nums}
+.stat .num.b{color:var(--blue)}
+.stat .sub{font-size:.8rem;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;min-height:44px;color:var(--blue);font-weight:700;font-size:.85rem;text-decoration:underline}
+.daterow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.daterow input{font:inherit;min-height:44px;padding:0 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);max-width:100%}
+
+.pill{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:.9rem}
+.pill.on{background:var(--hi);border-color:var(--hi-ink);color:var(--on-hi)}
+.pill.primary{background:var(--main);border-color:var(--main);color:var(--on-main)}
+.pill.off{color:var(--muted);background:var(--surface2);border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+
+.chlist{display:grid;gap:14px;grid-template-columns:1fr}
+.chcard{display:block;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:4px;box-shadow:2px 3px 0 var(--line);padding:14px 16px}
+.chcard .no{font-family:var(--hand);font-weight:800;color:var(--red);font-size:.85rem}
+.chcard .t{font-weight:800;font-size:1.08rem;display:block}
+.chcard .en{display:block;font-size:.8rem;color:var(--muted)}
+.chcard .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bar{height:6px;background:var(--surface2);border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+
+.tag{display:inline-block;border-radius:4px;font-size:.7rem;font-weight:800;padding:1px 7px;line-height:1.7;white-space:normal}
+.tag.hl{background:var(--hi-soft);color:var(--hi-ink)}
+.tag.hw{background:var(--blue-soft);color:var(--blue)}
+.tag.rd{background:var(--red-soft);color:var(--red)}
+.tag.gn{background:var(--green-soft);color:var(--green)}
+.tag.pg{background:var(--surface2);color:var(--muted);font-family:var(--mono)}
+
+.pagehead h2{font-size:1.4rem;font-weight:900}
+.pagehead .en{color:var(--muted);font-size:.85rem}
+.plain{border-left:5px solid var(--blue);background:var(--blue-soft);border-radius:0 4px 4px 0;padding:10px 14px;font-size:.95rem}
+.plain b{color:var(--blue)}
+body.mask .plain{display:none}
+.note{border-left:5px solid var(--red);background:var(--red-soft);border-radius:0 4px 4px 0;padding:8px 12px;font-size:.88rem;margin-top:10px}
+.note.g{border-color:var(--green);background:var(--green-soft)}
+.note.b{border-color:var(--blue);background:var(--blue-soft)}
+
+/* 器械卡 */
+.inst{display:grid;gap:12px;grid-template-columns:1fr}
+.photo{display:block;width:100%;padding:8px;border:1.5px solid var(--line);border-radius:4px;background:var(--photo);min-height:44px}
+.photo img{display:block;margin:0 auto;max-width:100%;height:auto;max-height:230px;width:auto}
+.inst h3{font-size:1.12rem;font-weight:800}
+.inst h3 .zh{font-weight:700}
+.inst dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.inst dt{font-weight:800;color:var(--muted);font-size:.8rem;padding-top:3px;white-space:nowrap}
+.inst dd{margin:0;min-width:0}
+.inst dd ul{margin:0;padding-left:1.1em}
+.inst .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.inst details{margin-top:8px;font-size:.85rem}
+.inst details summary{min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:700;cursor:pointer}
+.inst details p{margin:0 0 6px;color:var(--muted)}
+.star{min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-size:.82rem;font-weight:700;padding:0 12px}
+.star.on{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.k{border-radius:3px;padding:0 2px;background:linear-gradient(transparent 68%,var(--hi-soft) 68%)}
+body.mask .k{background:var(--mask);color:transparent;cursor:pointer;user-select:none}
+body.mask .k *{color:transparent}
+body.mask .k.show{background:var(--hi-soft);color:inherit}
+body.mask .k.show *{color:inherit}
+
+/* 口訣 */
+.mn{border:2px solid var(--hi);border-radius:4px;background:var(--surface);overflow:hidden}
+.mn .h{background:var(--hi-soft);color:var(--hi-ink);font-weight:800;font-size:.82rem;padding:4px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mn .m{font-family:var(--hand);font-weight:800;font-size:1.3rem;color:var(--red);padding:8px 12px 0}
+.mn .a{padding:4px 12px 10px;font-size:.92rem}
+
+/* 托盤 */
+.tray .photo img{max-height:none;width:100%}
+.tlist{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:0}
+.tlist li{display:grid;grid-template-columns:2.2em 1fr;gap:6px;padding:7px 4px;border-bottom:1px dashed var(--line);align-items:start;min-width:0}
+.tlist .n{font-family:var(--mono);font-weight:800;color:var(--red);text-align:right}
+.tlist .b{min-width:0}
+.tlist li.hl .nm{background:linear-gradient(transparent 55%,var(--hi) 55%,var(--hi) 95%,transparent 95%)}
+.tlist .x{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.jump{background:none;border:0;padding:0;color:var(--blue);font-size:.8rem;font-weight:700;text-decoration:underline;min-height:28px}
+
+/* 圖 */
+figure{margin:0}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
+.diag svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.diag ol{margin:8px 0 0;padding-left:1.4em;font-size:.92rem}
+.tblwrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.92rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface2);font-size:.8rem;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td .jump{font-size:.92rem;text-align:left}
+
+/* 測驗 */
+.quiz>summary{min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;cursor:pointer}
+.q{border-top:1.5px dashed var(--line);padding:14px 0}
+.q .src{font-size:.75rem;color:var(--muted);font-family:var(--mono)}
+.q .stem{font-weight:700;margin:4px 0 8px}
+.q .photo{max-width:420px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:block;width:100%;text-align:left;min-height:48px;padding:8px 12px;background:var(--surface2);border:1.5px solid var(--line);border-radius:8px}
+.opt.ok{background:var(--green-soft);border-color:var(--green)}
+.opt.no{background:var(--red-soft);border-color:var(--red)}
+.opt.lock{cursor:default}
+.opt .ex{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
+.verdict{font-weight:800;margin-top:8px}
+.verdict.ok{color:var(--good)}.verdict.no{color:var(--bad)}
+
+/* 跑考練習 */
+.drillcard{text-align:center}
+.drillcard .photo img{max-height:300px}
+.timer{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:10px 0}
+.timer i{display:block;height:100%;background:var(--red);width:100%}
+.flip{min-height:120px;border:1.5px dashed var(--line);border-radius:8px;padding:14px;background:var(--surface2);width:100%;text-align:center}
+.flip .big{font-size:1.25rem;font-weight:800}
+.rowc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.lab2{font-size:.8rem;font-weight:800;color:var(--muted);margin:10px 0 6px}
+
+.pill.good{background:var(--green-soft);border-color:var(--green);color:var(--good)}
+.pill.bad{background:var(--red-soft);border-color:var(--red);color:var(--bad)}
+.pill.out{background:var(--red);border-color:var(--red);color:var(--surface)}
+.pill.wb{border-color:var(--red);color:var(--red)}
+.clock{font-family:var(--mono);font-weight:800;font-size:.9rem;color:var(--muted);text-align:left;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.next{font-size:.85rem;color:var(--muted);margin-top:6px}
+.flip{display:block}
+.pbox{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.ring{position:relative;width:96px;height:96px}
+.ring svg{display:block;width:100%;height:100%}
+.ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ring .rc b{font-family:var(--mono);font-size:1.5rem;color:var(--blue)}
+.ring .rc span{font-size:.72rem;color:var(--muted);font-family:var(--mono)}
+.pinfo .lab{font-weight:900;font-size:1.08rem}
+.pinfo .sub{font-size:.84rem;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.dot.b{background:var(--blue)}.dot.g{background:var(--green)}
+.wlist{display:flex;flex-direction:column}
+.tablebox{overflow-x:auto}
+.wtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.wtools h2{margin:0}
+.wtable{width:100%;min-width:0;border-collapse:collapse;font-size:.9rem}
+.wtable th{position:sticky;top:0;background:var(--surface2);font-size:.78rem;color:var(--muted);font-weight:700;text-align:left;padding:9px 8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.wtable td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wtable tr.on td{background:var(--hi-soft)}
+.wtable td.ck{padding:4px 2px;width:44px}
+.wtable td.ck label,.wtable th.ck label{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;cursor:pointer}
+.wtable input{width:20px;height:20px;accent-color:var(--hi-ink);cursor:pointer;margin:0}
+.wtable .u{white-space:nowrap}
+.wtable .nm b{display:block}
+.wtable .nm .jump{margin-top:4px}
+.wtable .cnt{font-family:var(--mono);font-weight:700;color:var(--bad);text-align:center;white-space:nowrap}
+.wtable .fix{text-align:center;font-weight:900;font-size:1.05rem}
+.wtable .due{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.wtable tr.grp td{background:var(--surface);font-family:var(--hand);font-weight:700;font-size:1rem;color:var(--red);padding-top:14px}
+.okm{color:var(--good)}.nom{color:var(--bad)}
+@media (max-width:360px){.wtable col.c0{width:34px}.wtable col.c1{width:36px}.wtable col.c5{width:50px}.wtable td.ck label,.wtable th.ck label{min-width:32px}}
+@media (max-width:560px){.wtable{font-size:.8rem;table-layout:fixed}.wtable th,.wtable td{padding:7px 4px}.wtable th{white-space:normal;font-size:.7rem}.wtable col.c0{width:44px}.wtable col.c1{width:46px}.wtable col.c3,.wtable col.c4{width:42px}.wtable col.c5{width:58px}.wtable .u .tag{padding:1px 5px;font-size:.68rem}.wtable .due{white-space:normal}}
+.wrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 2px;border-bottom:1px dashed var(--line);text-align:left;cursor:pointer}
+.wrow:not(label){grid-template-columns:minmax(0,1fr);cursor:default}
+.wrow input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--hi-ink)}
+.wrow .b{min-width:0}.wrow .b b{display:block}
+.wrow .x{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}
+.pill.sm{min-height:36px;padding:0 12px;font-size:.82rem}
+.pill.wide{min-width:200px}
+.pill.rec{border-color:var(--hi-ink)}
+.pill .rt{font-size:.68rem;background:var(--hi);color:var(--on-hi);border-radius:999px;padding:0 6px;margin-left:6px}
+.starb.on{background:var(--hi-soft);border-color:var(--hi-ink);color:var(--hi-ink)}
+.ghost{background:none;border:0;color:var(--muted);font-weight:700;font-size:.88rem;min-height:44px;padding:0 10px;border-radius:999px}
+.ghost:hover{color:var(--hi-ink);background:var(--hi-soft)}
+.spread{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .pill{white-space:nowrap;padding:0 8px}
+.card>h3,.card .spread>h3{font-size:1.12rem;font-weight:900}
+.dp>.card{display:flex;flex-direction:column;gap:12px}
+.dp>.card>*{min-width:0}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:var(--surface);font-family:var(--hand);font-size:.85rem;margin-right:8px;vertical-align:2px}
+.wb-entry{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wb-entry h3{font-size:1.12rem;font-weight:900}
+.wb-entry>b{font-family:var(--mono);font-size:1.6rem;color:var(--red)}
+details.info summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blue);font-weight:800;font-size:.92rem}
+ol.howto{margin:4px 0 0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.units{display:grid;gap:10px;grid-template-columns:1fr}
+.unit{position:relative;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1.5px solid var(--line);border-radius:4px;background:var(--surface);box-shadow:2px 3px 0 var(--line);cursor:pointer;min-width:0}
+.unit.on{border-color:var(--hi-ink);background:var(--hi-soft)}
+.unit input{position:absolute;top:12px;right:12px;width:22px;height:22px;accent-color:var(--hi-ink)}
+.unit .date{align-self:flex-start;font-family:var(--hand);font-weight:800;font-size:.76rem;color:var(--red)}
+.unit b{padding-right:30px;line-height:1.4}
+.unit small{color:var(--muted);font-size:.76rem}
+.unit .count{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.unit .bar{margin-top:4px;background:var(--surface2)}
+.unit.on .bar{background:var(--surface)}
+.pagehead h2 .mk,.card h3 .mk{background:linear-gradient(transparent 62%,var(--hi) 62%,var(--hi) 92%,transparent 92%)}
+.verdict.ok,.verdict.no{font-family:var(--hand)}
+.flip{border-radius:4px}
+.drillcard .photo,.rq .photo{border-radius:4px}
+.xbox{border-radius:4px}
+.bd{color:var(--bad)}.bl{color:var(--blue)}
+.selbox{background:var(--hi-soft);border:1.5px dashed var(--hi-ink);border-radius:4px;padding:10px 14px;font-size:.92rem}
+.selbox b{font-family:var(--mono);font-size:1.1rem}
+.startcard{border:1.5px solid var(--line)}
+.actions{display:flex;flex-direction:column;gap:8px}
+.actions .pill{width:100%}
+.actions .pill[aria-disabled="true"]{opacity:.45}
+.confirm{background:var(--red-soft);border:1.5px solid var(--red);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:.9rem}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:5;background:var(--paper);padding-block:6px;display:flex;flex-direction:column;gap:4px;margin-bottom:-10px}
+.dots{display:flex;gap:2px}
+.dots button{flex:1;min-width:0;height:26px;padding:9px 0;margin:0;border:0;background:none}
+.dots button::before{content:"";display:block;height:8px;border-radius:4px;background:var(--line)}
+.dots button.ok::before{background:var(--good)}.dots button.no::before{background:var(--bad)}.dots button.cur::before{background:var(--hi)}
+.dots button.at::before{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.drillcard{text-align:left}
+.drillcard .clock{margin:0}
+.qhead{display:flex;gap:12px;align-items:center}
+.qno{font-family:var(--hand);font-weight:800;font-size:2rem;line-height:1;color:var(--red)}
+.flip .ans{font-size:.92rem;margin-top:6px;text-align:left}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vrow .verdict{margin:0;font-size:1.3rem;font-family:var(--hand)}
+.sched{font-size:.9rem;color:var(--muted);justify-content:space-between}
+.sched b{color:var(--ink)}
+.srcl{font-size:.76rem;color:var(--muted)}
+.nextbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.xbox{border-style:dashed;border-color:var(--red);max-height:260px}
+.scorecard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring.big{width:132px;height:132px}.ring.big .rc b{font-size:1.8rem}
+.ub{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ub .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:.88rem}
+.ub .r .bar{grid-column:1/-1;margin:0}.ub .r .bar i{background:var(--good)}
+.rq{border-left:6px solid var(--line)}.rq.ok{border-left-color:var(--good)}.rq.no{border-left-color:var(--bad)}
+.photo.sm{max-width:320px}.photo.sm img{max-height:150px}
+.toast.copied{background:var(--good);color:var(--surface)}
+@media (max-width:480px){.scorecard{grid-template-columns:1fr;justify-items:center}.ub{width:100%}}
+@media (min-width:640px){.units{grid-template-columns:1fr 1fr}}
+@media (min-width:980px){.rail{top:calc(env(safe-area-inset-top,0px) + 58px)}}
+/* 搜尋 */
+.sheet{position:fixed;inset:0;z-index:20;background:var(--paper);overflow:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet-in{max-width:720px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.srow{display:flex;gap:8px}
+.srow input{flex:1;min-width:0;font:inherit;min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
+.hit{display:block;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:4px;padding:10px 12px;margin-top:8px;min-height:48px}
+.hit small{display:block;color:var(--muted)}
+
+/* 放大 */
+.lb{position:fixed;inset:0;z-index:30;background:rgba(20,18,14,.94);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.lb-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
+.lb-bar button{min-width:48px;min-height:44px;border-radius:999px;border:1.5px solid #6b6455;background:#2b271e;color:#efe7d5;font-weight:800;padding:0 14px}
+.lb-view{flex:1;overflow:auto;display:flex}
+.lb-view img{margin:auto;max-width:none;height:auto;background:#fff;flex:none}
+.lb-cap{color:#efe7d5;text-align:center;font-size:.85rem;padding:6px 12px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:999px;font-size:.88rem;font-weight:700;max-width:90vw}
+
+@media (min-width:640px){
+  .inst{grid-template-columns:240px 1fr;align-items:start}
+  .chlist{grid-template-columns:1fr 1fr}
+  .tlist.two{grid-template-columns:1fr 1fr;column-gap:18px}
+}
+@media (min-width:980px){
+  .tabs{display:none}
+  .shell{display:grid;grid-template-columns:250px minmax(0,1fr)}
+  .side{display:block;position:sticky;top:calc(54px + env(safe-area-inset-top,0px));align-self:start;height:calc(100vh - 54px);overflow:auto;border-right:2px solid var(--line);background:var(--surface);padding:14px 10px}
+  .side button{display:block;width:100%;text-align:left;min-height:44px;padding:6px 12px;border:0;background:none;border-radius:8px;font-weight:700;font-size:.92rem}
+  .side button.on{background:var(--hi-soft);color:var(--hi-ink)}
+  .side .sec{font-size:.72rem;font-weight:800;color:var(--muted);letter-spacing:.08em;padding:12px 12px 4px}
+  .side .cd{font-family:var(--mono);font-size:.8rem;color:var(--red);padding:4px 12px 0;font-weight:800}
+  .wrap{padding-bottom:60px}
+  .toast{bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tlist .b,.wrow .b,.inst h3,.tray h3,.flip .big,td{overflow-wrap:anywhere}
+.hero h1 .ver{font-family:var(--mono);font-size:.5em;font-weight:700;color:var(--muted);margin-left:.5em;vertical-align:.25em;letter-spacing:0;white-space:nowrap}
+
+/* 必考星號與只看圖 */
+.inst.must{border-color:var(--hi-ink);box-shadow:2px 3px 0 var(--hi)}
+.st{color:var(--hi-ink)}
+body.imgonly .inst dl,body.imgonly .inst details,body.imgonly .inst .note,body.imgonly .inst .row,body.imgonly .inst .star,body.imgonly .plain,body.imgonly .mn,body.imgonly .diag,body.imgonly details.quiz,body.imgonly .tray figcaption{display:none}
+body.imgonly .inst{grid-template-columns:1fr;gap:8px}
+body.imgonly .inst .photo img{max-height:150px}
+body.imgonly .inst h3{font-size:1rem}
+/* 選擇題練習、必考、功能開關（模板通用） */
+.copts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.copt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;padding:11px 12px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--line);font-size:.95rem;line-height:1.55;min-height:44px}
+.copt .cl{font-family:var(--mono);font-weight:800;color:var(--muted);text-align:center}
+.copt.ok{background:var(--green-soft);border-color:var(--green)}
+.copt.no{background:var(--red-soft);border-color:var(--red)}
+.copt .cexp{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:.86rem;color:var(--ink)}
+body.nodrill .star,body.nodrill .starb{display:none}
+body.noatlas .jump[data-act="jump"]{display:none}
+.pgrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pgbox{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}.pgbox p{margin:0 0 8px}.pgmsg{margin:10px 0 0;color:var(--good)}.pgmsg.bad{color:var(--bad)}.pgmsg button{margin-left:6px}
+.pdfask{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pdfask-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:440px;width:100%;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.pdfask-t{font-weight:800;font-size:1.05rem}.pdfask-s{margin:0;color:var(--muted);font-size:.88rem}
+.pdfask-o{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:44px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;cursor:pointer;width:100%}
+.pdfask-o b{font-size:.98rem}.pdfask-o span{font-size:.84rem;color:var(--muted);line-height:1.45}.pdfask-o:hover,.pdfask-o:focus-visible{border-color:var(--ink)}
+.pdfask-x{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+</style>
+</head><body>
+<script id="site-data" type="application/json">__DATA__</script>
+<script id="fb-config" type="application/json">null</script>
+<script id="app-code">
+(function(){
+"use strict";
+const SD=JSON.parse(document.getElementById("site-data").textContent);
+/* ---------- 離線版：按下按鈕時把網站內容與全部圖片打包成單一 HTML ---------- */
+const OFFLINE=(()=>{try{const e=document.getElementById("offline-data");return e?JSON.parse(e.textContent):null;}catch(e){return null;}})();
+function figSrc(n){return (OFFLINE&&OFFLINE.img&&OFFLINE.img[n])||("fig/"+n+".jpg");}
+function blobToData(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});}
+function offlineDate(){if(!OFFLINE||!OFFLINE.at)return "";const d=new Date(OFFLINE.at);const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function offlineNote(){
+  if(OFFLINE)return `這是 <b>${offlineDate()}</b> 下載的離線版，不需要網路。進度只存在這台裝置，不會同步到帳號，也不會和線上版合併；網站之後更新的內容不會出現在這裡，要回線上版重新下載。${(OFFLINE.miss||[]).length?`下載當時有 ${OFFLINE.miss.length} 張圖沒抓到，會顯示成空白。`:""}`;
+  const n=new Set(offlineNames().filter(Boolean)).size;
+  return `把整個網站${n?`（含 ${n} 張圖）`:""}打包成<b>一個 HTML 檔</b>，圖片多時要等一兩分鐘，按鈕會顯示進度，全部打包完才會跳出下載；網路不穩或伺服器忙時會自動等一下再重試。下載後沒有網路也能用：用瀏覽器打開這個檔案即可（手機請用 Safari 或 Chrome 開，不要用檔案預覽）。離線版的進度只存在那台裝置，不會同步到帳號；網站之後更新要重新下載。`;}
+const OFF_IMG={};/* 已抓到的圖留在記憶體，再按一次只補抓缺的 */
+const offSleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* 抓一張圖：失敗（伺服器嫌太密集、網路不穩）就等一下再試，最多 6 次；等待秒數依 Retry-After 或 1→2→4→8→16 秒 */
+async function offFetch(n,onWait){
+  let delay=1000;
+  for(let k=0;k<6;k++){
+    try{const r=await fetch("fig/"+encodeURIComponent(n)+".jpg",k?{cache:"reload"}:{});/* 重試時略過快取，免得拿到快取住的失敗回應 */
+      if(r.ok)return await blobToData(await r.blob());
+      if(r.status===404)return null;
+      const ra=parseFloat(r.headers.get("Retry-After"));if(ra>0)delay=Math.min(ra*1000,30000);
+    }catch(e){}
+    if(k<5){if(onWait)onWait(Math.ceil(delay/1000));await offSleep(delay);delay=Math.min(delay*2,16000);}
+  }
+  return null;}
+async function offlineHTML(prog){
+  const names=[...new Set(offlineNames().filter(Boolean))],img={};let miss=[];
+  const N=names.length;let done=0,gap=0;
+  const todo=names.filter(n=>!OFF_IMG[n]);done=N-todo.length;
+  for(let round=0;round<3;round++){
+    const list=round?miss:todo;miss=[];
+    if(round&&list.length){for(let s=8*round;s>0;s--){if(prog)prog(done,N,`還有 ${list.length} 張沒抓到，${s} 秒後再試`);await offSleep(1000);}}
+    for(const n of list){
+      let waited=false;
+      const d=await offFetch(n,s=>{waited=true;if(prog)prog(done,N,`伺服器忙，${s} 秒後重試`);});
+      if(d){OFF_IMG[n]=d;done++;}else miss.push(n);
+      if(waited)gap=Math.max(gap,200);/* 被擋過就放慢一點 */
+      if(prog)prog(done,N);
+      if(gap)await offSleep(gap);}
+    if(!miss.length)break;}
+  names.forEach(n=>{if(OFF_IMG[n])img[n]=OFF_IMG[n];});
+  const E="</"+"script>";
+  const off='<script id="offline-data" type="application/json">'+JSON.stringify({at:new Date().toISOString(),img,miss}).replace(/</g,"\\u003c")+E+"\n";
+  const data=document.getElementById("site-data").textContent;
+  let h=templateHTML();
+  h=h.replace("<title>__TITLE__</title>",()=>"<title>"+esc(document.title)+"（離線版）</title>");
+  h=h.replace("__DATA__",()=>data);
+  h=h.replace('<script id="app-code">',()=>off+'<script id="app-code">');
+  return {html:h,miss};}
+async function saveOffline(btnId,label){
+  if(OFFLINE)return;
+  const set=s=>{const b=document.getElementById(btnId);if(b)b.textContent=s;};
+  const reset=ms=>setTimeout(()=>set(label),ms||2400);
+  const b0=document.getElementById(btnId);if(b0&&b0.dataset.busy)return;if(b0)b0.dataset.busy="1";
+  try{
+    set("打包中…");
+    const {html,miss}=await offlineHTML((i,n,msg)=>set(msg?`${msg}（${i}／${n}）`:`打包圖片 ${i}／${n}`));
+    const fn=String(document.title||"網站").replace(/[\\/:*?"<>|]/g,"_")+"_離線版.html";
+    const okMsg=miss.length?`已下載，但有 ${miss.length} 張圖沒抓到，稍後再按一次會只補抓缺的`:"已下載 ✓";
+    let dl=null;try{dl=(window.claude&&window.claude.use)?await window.claude.use("downloads"):null;}catch(e){dl=null;}
+    if(dl){try{await dl.save({filename:fn,data:html});set(okMsg);}catch(e){set(e&&e.code==="declined"?"已取消":"無法下載，請稍後再試");}reset(miss.length?9000:0);return;}
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=fn;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);set(okMsg);reset(miss.length?9000:0);
+  }catch(e){set("打包失敗，請稍後再試");reset();}
+  finally{const b=document.getElementById(btnId);if(b)delete b.dataset.busy;}}
+function offlineNames(){const s=new Set(Object.keys(SD.dims||{}));const add=o=>{if(o&&o.img)s.add(o.img);if(o&&o.orig)s.add(o.orig);};
+  Object.values(SD.items||{}).forEach(add);Object.values(SD.groups||{}).forEach(add);Object.values(SD.quiz||{}).forEach(a=>(a||[]).forEach(add));return [...s];}
+const I=SD.items,T=SD.groups||{},CH=SD.chapters,MN=SD.mnemonics||[],CMP=SD.cmp||[],DOUBT=SD.doubt||[],QZ=SD.quiz||{},DIM=SD.dims||{},EXAM=SD.site.examDefault;
+const PROMPT=/*PROMPT*/""/*/PROMPT*/;
+const F=Object.assign({atlas:true,drill:true,modes:["flash"]},SD.features||{});
+const LBL=Object.assign({item:"器械",f:"功能",c:"特徵",group:"組合",groupsTitle:"",groupsEn:"",source:"講義",nameOrder:"en",question:"",searchHint:""},SD.labels||{});
+CH.forEach(c=>{c.items=c.items||[];c.trays=c.trays||[];});
+const GCH=CH.find(c=>c.trays.length&&!c.items.length)||null;
+const NM=it=>LBL.nameOrder==="zh"?`${esc(it.z)}(${esc(it.n)})`:`${esc(it.n)}(${esc(it.z)})`;
+const NMp=it=>LBL.nameOrder==="zh"?`${it.z}(${it.n})`:`${it.n}(${it.z})`;
+const fillN=t=>String(t).replace(/\{(\w+)\}/g,(m,k)=>{const v={items:Object.keys(I).length,groups:Object.keys(T).length,mn:MN.length,diag:Object.keys(DG).length,cmp:CMP.length,chapters:CH.length}[k];return v==null?m:v;});
+function choiceHTML(it,cur,done){const mc=it.mc||{o:[],a:0,e:[]};const AB="ABCDE";
+  if(!done)return `<div class="copts">${mc.o.map((o,k)=>`<button class="copt" data-act="dopt" data-v="${k}"><span class="cl">${AB[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  return `<div class="copts">${mc.o.map((o,k)=>`<div class="copt${k===mc.a?' ok':k===cur.pick?' no':''}"><span class="cl">${AB[k]}</span><span>${esc(o)}${k===mc.a?' <span class="tag gn">正解</span>':k===cur.pick?' <span class="tag rd">你選的</span>':''}${mc.e&&mc.e[k]?`<span class="cexp">${fmt(mc.e[k])}</span>`:''}</span></div>`).join("")}</div>${mc.leak?'<div class="muted" style="font-size:.82rem;margin-top:6px">老師洩題原題，選項照原樣。</div>':''}`;}
+function templateHTML(){const g=id=>document.getElementById(id).textContent;const E="</"+"script>";
+  return '<!doctype html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover"><title>__TITLE__</title>\n<style id="theme">'+g("theme")+'</style>\n<style id="base">'+g("base")+'</style>\n</head><body>\n<script id="site-data" type="application/json">__DATA__'+E+'\n<script id="app-code">'+g("app-code")+E+'\n</body></html>\n';}
+const KEY=SD.site.storageKey;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>esc(s).replace(/==(.+?)==/g,'<span class="k">$1</span>');
+const plainTxt=s=>String(s).replace(/==/g,"");
+const $=s=>document.querySelector(s);
+let S={done:{},star:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:"",mask:false};
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&typeof r==="object")S=Object.assign(S,r);}catch(e){}
+if(!S.rec||typeof S.rec!=="object")S.rec={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}cloudSave();}
+try{const ns=navigator.storage;if(ns&&ns.persist&&ns.persisted)ns.persisted().then(p=>p||ns.persist()).catch(()=>{});}catch(e){} /* 申請瀏覽器不要自動清掉本機進度（GitHub Pages 版與沒登入時靠 localStorage） */
+let DB=null,UID=null,cT=null;
+let fbQueued=false;
+function fbWrite(){if(!DB||!UID||!SD.site.dbDoc)return Promise.resolve();fbQueued=false;return Promise.resolve(DB.doc("data/users/"+UID+"/"+SD.site.dbDoc).set({s:JSON.parse(JSON.stringify(S)),at:Date.now()})).then(()=>{if(DB&&DB.fb&&FB.err)fbSay("");}).catch(()=>{if(DB&&DB.fb)fbSay("雲端儲存失敗，進度先存在這台裝置，稍後會再試。",1);});}
+function cloudSave(){if(!DB||!UID||!SD.site.dbDoc)return;
+  if(DB.fb){fbQueued=true;if(!cT)cT=setTimeout(()=>{cT=null;fbWrite();},FB_THROTTLE);return;}
+  clearTimeout(cT);cT=setTimeout(()=>{try{fbWrite();}catch(e){}},700);}
+async function cloudInit(){try{if(!SD.site.dbDoc)return;if(!window.claude||!window.claude.use){fbInit();return;}const u=await window.claude.use("user");if(!u)return;UID=await u.id();if(!UID)return;DB=await window.claude.use("db");if(!DB)return;
+  const snap=await DB.doc("data/users/"+UID+"/"+SD.site.dbDoc).get();if(!snap||!snap.exists)return;cloudMerge(snap.data());if(!(route==="drill"&&D.run))render();}catch(e){}}
+function cloudMerge(raw){const r=(JSON.parse(JSON.stringify(raw||{}))||{}).s||{};
+  ["done","star","quiz","known","rec"].forEach(k=>{S[k]=Object.assign({},r[k]||{},S[k]||{});});
+  if(r.tavg&&(!S.tavg||(r.tavg.n||0)>(S.tavg.n||0)))S.tavg=r.tavg;if(!S.exam&&r.exam)S.exam=r.exam;
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* ---------- 雲端同步（GitHub Pages 版）：Google 登入 → Firebase Firestore users/{uid}/sites/{dbDoc} ----------
+   三層：Claude 版用 Claude db（cloudInit）；網頁版有 fb-config 就用 Google 登入存 Firebase；都沒有就只存瀏覽器。
+   兩邊紀錄不互通。fb-config 由 build.py 填入，模板本身是 null（公開版、下載的模板、離線版都不帶設定）。
+   Firebase 時 DB 換成同介面的包裝（doc().get()／set()），存檔沿用 cloudSave，但最多每 20 秒寫一次、切走頁面時補存。 */
+const FB_CFG=(()=>{try{const e=document.getElementById("fb-config");const c=e?JSON.parse(e.textContent):null;return c&&c.apiKey&&c.projectId?c:null;}catch(e){return null;}})();
+const FB_VER="10.14.1",FB_UID_KEY=KEY+"-fbuid-v1",FB_THROTTLE=20000;
+const FB={on:false,ready:false,loadErr:false,user:null,busy:false,msg:"",err:false,mods:null,auth:null,db:null};
+const INAPP=/Line\/|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger|KAKAOTALK/i.test(navigator.userAgent||"");
+function fbEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function fbSay(m,err){FB.msg=m||"";FB.err=!!err;fbPaint();}
+function fbInner(){
+  let h="";
+  if(FB.loadErr) h+=`<h3>☁️ 雲端同步</h3><p>雲端同步載入失敗（可能是網路不穩或瀏覽器擋住），進度先存在這台裝置。重新整理頁面可以再試一次。</p>`;
+  else if(!FB.ready) h+=`<h3>☁️ 雲端同步</h3><p>載入中…</p>`;
+  else if(FB.user){const n=FB.user.email||FB.user.displayName||"Google 帳號";
+    h+=`<h3>☁️ 雲端同步中</h3><p>已用 <b>${fbEsc(n)}</b> 登入，錯題、收藏與練習紀錄會自動存到雲端；換手機或電腦時，打開這個網站、用同一個帳號登入就能接著讀。</p>
+    <div class="fbrow"><button type="button" class="pill" data-fb="out">登出</button><button type="button" class="pill" data-fb="clear">清除雲端紀錄</button></div>`;}
+  else{h+=`<h3>☁️ 登入 Google，錯題本跨裝置同步</h3><p>登入後錯題、收藏與練習紀錄會自動存到雲端，換手機或電腦用同一個帳號登入就能接著讀；登入前在這台裝置的紀錄會一起併進去。不登入也能用，進度只存在這台裝置。</p>
+    ${INAPP?`<p class="fbmsg bad">現在是在 App 內建的瀏覽器裡（例如 LINE、Instagram），Google 不允許在這裡登入：請從右上角選單選「用瀏覽器開啟」，改用 Safari 或 Chrome。</p>`:""}
+    <div class="fbrow"><button type="button" class="pill primary" data-fb="in"${FB.busy?" disabled":""}>${FB.busy?"登入中…":"用 Google 登入"}</button></div>`;}
+  if(FB.msg)h+=`<p class="fbmsg${FB.err?" bad":""}">${FB.msg}</p>`;
+  return h;}
+function fbBox(){if(!FB.on)return "";return `<div class="fbcard${FB.user?" on":""}" data-fbbox>${fbInner()}</div>`;}
+function fbPaint(){document.querySelectorAll("[data-fbbox]").forEach(b=>{b.innerHTML=fbInner();b.classList.toggle("on",!!FB.user);});}
+async function fbInit(){
+  if(!FB_CFG||OFFLINE||!/^https?:$/.test(location.protocol))return;
+  FB.on=true;if(!(route==="drill"&&D.run))render();
+  try{
+    const b="https://www.gstatic.com/firebasejs/"+FB_VER+"/";
+    const [app,auth,fs]=await Promise.all([import(b+"firebase-app.js"),import(b+"firebase-auth.js"),import(b+"firebase-firestore.js")]);
+    FB.mods={app,auth,fs};
+    const a=app.initializeApp(FB_CFG);
+    FB.auth=auth.getAuth(a);FB.db=fs.getFirestore(a);
+    FB.ready=true;fbPaint();
+    auth.onAuthStateChanged(FB.auth,u=>{fbUser(u);});
+  }catch(e){FB.loadErr=true;fbPaint();}
+}
+async function fbUser(u){
+  FB.user=u||null;
+  if(!u){if(DB&&DB.fb){DB=null;UID=null;}if(!(route==="drill"&&D.run))render();return;}
+  const fs=FB.mods.fs,ref=fs.doc(FB.db,"users",u.uid,"sites",String(SD.site.dbDoc));
+  try{
+    fbSay("同步中…");
+    const snap=await fs.getDoc(ref);
+    const prev=(()=>{try{return JSON.parse(localStorage.getItem(FB_UID_KEY)||"null")}catch(e){return null}})();
+    if(prev&&prev!==u.uid){S=Object.assign({done:{},star:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:""},{mask:S.mask});}  /* 這台裝置上次登入的是別的帳號：不把那個人的紀錄併進來 */
+    try{localStorage.setItem(FB_UID_KEY,JSON.stringify(u.uid))}catch(e){}
+    DB={fb:true,doc:()=>({get:async()=>{const s=await fs.getDoc(ref);return {exists:s.exists(),data:()=>s.data()}},set:o=>fs.setDoc(ref,JSON.parse(JSON.stringify(o))),del:()=>fs.deleteDoc(ref)})};
+    UID=u.uid;
+    const d=(snap.exists()&&snap.data())||null;
+    if(d)cloudMerge(d);
+    fbSay("");
+    save();fbFlush();
+    if(!(route==="drill"&&D.run))render();
+  }catch(e){if(DB&&DB.fb){DB=null;UID=null;}const c=(e&&e.code)||"";
+    fbSay(c==="permission-denied"?"雲端拒絕讀取（權限設定有問題），進度先存在這台裝置。":"讀取雲端紀錄失敗，進度先存在這台裝置。重新整理頁面可以再試一次。",1);}
+}
+async function fbLogin(){
+  if(!FB.ready||FB.busy)return;
+  const A=FB.mods.auth,p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+  FB.busy=true;fbSay("");
+  try{await A.signInWithPopup(FB.auth,p);}
+  catch(e){const c=(e&&e.code)||"";
+    if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"||c==="auth/user-cancelled")fbSay("已取消登入。");
+    else if(c==="auth/popup-blocked")fbSay("登入視窗被瀏覽器擋住了：請允許這個網站開啟彈出式視窗，再按一次「用 Google 登入」。",1);
+    else if(c==="auth/unauthorized-domain")fbSay("這個網址還沒加入雲端的授權網域，暫時無法登入。",1);
+    else if(c==="auth/network-request-failed")fbSay("網路連線失敗，請稍後再試。",1);
+    else fbSay("登入失敗（"+fbEsc(c||"未知錯誤")+"）。如果是在 LINE、Instagram 等 App 裡打開的，請改用 Safari 或 Chrome。",1);}
+  FB.busy=false;fbPaint();}
+async function fbFlush(){if(fbQueued){clearTimeout(cT);cT=null;fbQueued=false;try{await fbWrite();}catch(e){}}}
+async function fbLogout(){await fbFlush();try{await FB.mods.auth.signOut(FB.auth);fbSay("已登出。這台裝置上的進度還在，之後只存在這台裝置。");}catch(e){fbSay("登出失敗，請稍後再試。",1);}}
+async function fbClear(){
+  if(!confirm("清除雲端紀錄？\n\n會刪掉雲端上這個網站的紀錄，然後登出，刪了不能復原（需要的話先用「進度備份」下載一份）。這台裝置上的進度不受影響。其他還登入著的手機或電腦，之後使用時會把它們自己的進度再存上去，要完全清乾淨請在那些裝置也登出。"))return;
+  const r=DB;if(!r||!r.fb)return;
+  clearTimeout(cT);cT=null;fbQueued=false;DB=null;UID=null;
+  try{await r.doc().del();await FB.mods.auth.signOut(FB.auth);fbSay("已清除雲端紀錄並登出。這台裝置上的進度還在。");}
+  catch(e){DB=r;UID=FB.user&&FB.user.uid;fbSay("清除失敗，請稍後再試。",1);}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fb]");if(!b)return;e.preventDefault();
+  const a=b.dataset.fb;if(a==="in")fbLogin();else if(a==="out")fbLogout();else if(a==="clear")fbClear();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")fbFlush();});
+window.addEventListener("pagehide",()=>{fbFlush();});
+
+const PG_SITE=KEY,PG_BTN={p:"pill primary",s:"pill"};
+const PG_MERGE="兩邊的紀錄都留下，同一張圖取較新的那次作答（記憶曲線排程跟著它），完成標記與收藏兩邊加起來；網站上沒設考試日期時才用檔案裡的。";
+function progGet(){const o=pgClone(S);delete o.mask;return o;}
+function progCount(d){d=d||{};const c=o=>Object.keys(o||{}).length;return `${c(d.rec)} 筆練習紀錄、${c(d.star)} 個收藏`;}
+function progApply(d,mode){d=pgClone(d);const mask=S.mask;
+  if(mode==="replace"){S=Object.assign({done:{},star:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:""},d,{mask});}
+  else{["done","star","quiz","known"].forEach(k=>{S[k]=Object.assign({},d[k]||{},S[k]||{});});
+    const r=Object.assign({},S.rec||{});for(const k in d.rec||{}){const a=r[k],b=d.rec[k];if(!a||((b&&b.t)||0)>((a&&a.t)||0))r[k]=b;}S.rec=r;
+    if(d.tavg&&(d.tavg.n||0)>((S.tavg&&S.tavg.n)||0))S.tavg=d.tavg;if(!S.exam&&d.exam)S.exam=d.exam;}
+  ["done","star","quiz","known","rec"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={};});if(!S.tavg)S.tavg={n:0,s:0};}
+function progAfter(){save();render();}
+
+/* ---------- 進度備份：把進度下載成 .json 檔，上傳時選「合併」或「取代」，可復原 ---------- */
+const PG={pend:null,undo:null,msg:"",err:false,canUndo:false};
+const pgClone=o=>JSON.parse(JSON.stringify(o||{}));
+const pgPad=n=>String(n).padStart(2,"0");
+function pgStamp(d){return `${d.getFullYear()}${pgPad(d.getMonth()+1)}${pgPad(d.getDate())}-${pgPad(d.getHours())}${pgPad(d.getMinutes())}`;}
+function pgDate(s){const d=new Date(s);if(isNaN(d))return "時間不明";return `${d.getFullYear()}/${pgPad(d.getMonth()+1)}/${pgPad(d.getDate())} ${pgPad(d.getHours())}:${pgPad(d.getMinutes())}`;}
+function pgTitle(){return String(document.title||"網站").replace(/（離線版）$/,"");}
+function pgB(act,label,primary){return `<button type="button" class="${primary?PG_BTN.p:PG_BTN.s}" data-prog="${act}">${label}</button>`;}
+function progBoxInner(){
+  let h=`<p>把這個網站的作答紀錄、收藏與考試日期存成一個小檔案（.json）。換手機或電腦、在線上版與離線版之間搬進度、或想留一份備份時用：在原本的地方按「下載進度」，再到新的地方打開同一個網站，按「上傳進度」選這個檔案。${OFFLINE?"離線版的進度只存在這台裝置，要帶回線上版就從這裡下載。":"登入時進度本來就會跟著帳號同步，這裡是另外留一份。"}只能上傳這個網站下載的進度檔。</p>
+  <div class="pgrow">${pgB("dl","下載進度",1)}${pgB("pick","上傳進度",1)}<input type="file" id="pgFile" accept=".json,application/json" hidden></div>`;
+  if(PG.pend){const f=PG.pend;
+    h+=`<div class="pgbox"><p>檔案：<b>${esc(f.title||"")}</b>，${pgDate(f.at)} 下載${f.offline?"（離線版）":""}，裡面有 ${progCount(f.data)}。<br>目前網站上有 ${progCount(progGet())}。</p>
+    <p><b>合併</b>：${PG_MERGE}<br><b>取代</b>：網站上的進度整個換成檔案裡的。兩種都可以按「復原」改回來。</p>
+    <div class="pgrow">${pgB("merge","合併",1)}${pgB("replace","取代")}${pgB("cancel","取消")}</div></div>`;}
+  if(PG.msg)h+=`<p class="pgmsg${PG.err?" bad":""}">${PG.msg}${PG.canUndo&&PG.undo?" "+pgB("undo","↩ 復原"):""}</p>`;
+  return h;}
+function progRefresh(){const b=document.getElementById("pgBody");if(b)b.innerHTML=progBoxInner();}
+function progReopen(){const d=document.getElementById("pgDet");if(d)d.open=true;progRefresh();}
+function pgSay(msg,err,canUndo){PG.msg=msg;PG.err=!!err;PG.canUndo=!!canUndo;}
+async function progDownload(){
+  const data=progGet();
+  const pack={kind:"study-site-progress",v:1,site:PG_SITE,title:pgTitle(),at:new Date().toISOString(),offline:!!OFFLINE,data};
+  const txt=JSON.stringify(pack);
+  const fn=pgTitle().replace(/[\\/:*?"<>|]/g,"_")+"_進度_"+pgStamp(new Date())+".json";
+  let dl=null;try{dl=(window.claude&&window.claude.use)?await window.claude.use("downloads"):null;}catch(e){dl=null;}
+  try{
+    if(dl)await dl.save({filename:fn,data:txt});
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+    pgSay(`已下載「${esc(fn)}」（${progCount(data)}）`);
+  }catch(e){if(e&&e.code==="declined")pgSay("已取消下載");else pgSay("無法下載，請稍後再試",1);}
+  progRefresh();}
+function progRead(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{let p=null;try{p=JSON.parse(String(r.result||""));}catch(e){p=null;}
+    PG.pend=null;
+    if(!p||p.kind!=="study-site-progress"||!p.data||typeof p.data!=="object")pgSay("這不是本站下載的進度檔，請選「下載進度」存下來的 .json 檔。",1);
+    else if(p.site!==PG_SITE)pgSay(`這是「${esc(p.title||p.site||"其他網站")}」的進度檔，不是這個網站的，沒有匯入。`,1);
+    else{PG.pend=p;pgSay("");}
+    progRefresh();};
+  r.onerror=()=>{pgSay("讀不到這個檔案，請再試一次。",1);progRefresh();};
+  r.readAsText(file);}
+function progDo(mode){
+  const p=PG.pend;if(!p)return;
+  const before=progGet();
+  try{progApply(p.data,mode);}catch(e){progApply(before,"replace");pgSay("檔案內容有問題，沒有匯入。",1);PG.pend=null;progRefresh();return;}
+  PG.undo=before;PG.pend=null;
+  pgSay(`已${mode==="merge"?"合併":"取代"} ✓ 現在有 ${progCount(progGet())}。`,0,1);
+  progAfter();progReopen();}
+function progUndo(){if(!PG.undo)return;progApply(PG.undo,"replace");PG.undo=null;pgSay("已復原成上傳前的進度。");progAfter();progReopen();}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-prog]");if(!b)return;
+  e.stopPropagation();const a=b.dataset.prog;
+  if(a==="dl")progDownload();
+  else if(a==="pick"){const f=document.getElementById("pgFile");if(f){f.value="";f.click();}}
+  else if(a==="merge"||a==="replace")progDo(a);
+  else if(a==="cancel"){PG.pend=null;pgSay("");progRefresh();}
+  else if(a==="undo")progUndo();},true);
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="pgFile"){e.stopPropagation();progRead(t.files&&t.files[0]);}},true);
+
+
+/* ---------- 路由 ---------- */
+const TABS=[["home","首頁"],["key","必考"]].concat(F.drill?[["drill","跑考"]]:[],GCH?[["trays",LBL.group]]:[],CMP.length?[["cmp","對照"]]:[],MN.length?[["mn","口訣"]]:[]);
+let imgOnly=false;
+let route="home", chFilter="all", keyFilter="all", mnFilter="all", pendingScroll=null;
+function parseHash(){const h=(location.hash||"").replace(/^#/,"");
+  if((F.drill&&(h==="wrongbook"||h==="starbook"))||TABS.some(t=>t[0]===h)||((F.atlas||(GCH&&h===GCH.id))&&CH.some(c=>c.id===h)))return h;return "home";}
+function go(r,scrollTo){pendingScroll=scrollTo||null;if(route===r&&("#"+r)===location.hash){render();return;}
+  route=r;try{location.hash=r;}catch(e){}render();}
+window.addEventListener("hashchange",()=>{const r=parseHash();if(r!==route){route=r;render();}});
+
+/* ---------- 日期 ---------- */
+function examDate(){return S.exam||EXAM;}
+function twToday(){const n=new Date(Date.now()+8*3600e3);return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())/864e5;}
+function daysLeft(){const [y,m,d]=examDate().split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)-twToday();}
+function cdText(){const n=daysLeft();return n>0?String(n):n===0?"今天":"已結束";}
+function cdUnit(){return daysLeft()>0?"天":"";}
+
+/* ---------- 小元件 ---------- */
+function img(name,eager){const d=DIM[name]||[400,300];
+  return `<img src="${figSrc(name)}" width="${d[0]}" height="${d[1]}" loading="${eager?"eager":"lazy"}" alt="">`;}
+function nameK(n,z){return LBL.nameOrder==="zh"?`<span class="k">${esc(z)}<span class="zh">(${esc(n)})</span></span>`:`<span class="k">${esc(n)}<span class="zh">(${esc(z)})</span></span>`;}
+function chOf(id){return CH.find(c=>c.items.includes(id));}
+function isHL(id){return !!(I[id]&&I[id].must)||Object.values(T).some(t=>t.list.some(r=>r[5]===id&&r[3]));}
+function instCard(id){const it=I[id];if(!it)return "";
+  const hl=isHL(id);
+  return `<article class="card inst${hl?' must':''}" id="i-${id}">
+    <button class="photo" data-act="zoom" data-img="${it.orig||it.img}" data-cap="${NM(it)}" aria-label="放大圖片">${img(it.orig||it.img)}</button>
+    <div>
+      <h3>${hl?'<span class="st" title="講義有標記">★</span> ':''}${nameK(it.n,it.z)}</h3>
+      <div class="row">${it.must?`<span class="tag hl">必考${it.must===true?"":"・"+esc(it.must)}</span>`:''}${hl&&!it.must?'<span class="tag hl">講義清單有螢光筆</span>':''}${it.hw?'<span class="tag hw">有手寫註記</span>':''}<span class="tag pg">p.${it.p}${it.pp?`（印 ${it.pp}）`:""}</span></div>
+      <dl><dt>${LBL.f}</dt><dd><ul>${it.f.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></dd>
+      <dt>${LBL.c}</dt><dd><ul>${it.c.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></dd></dl>
+      ${it.hw?`<div class="note b"><b>講義手寫：</b>${esc(it.hw)}</div>`:''}
+      ${it.warn?`<div class="note"><b>留意：</b>${esc(it.warn)}</div>`:''}
+      ${it.ef||it.ec?`<details><summary>看講義英文原文</summary>${it.ef?`<p><b>Function:</b> ${esc(it.ef)}</p>`:""}${it.ec?`<p><b>Characteristics:</b> ${esc(it.ec)}</p>`:""}</details>`:""}
+      <button class="star${S.star[id]?' on':''}" data-act="star" data-id="${id}">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>
+    </div></article>`;}
+function mnCard(m){return `<div class="mn" id="${m.id}"><div class="h"><span>口訣｜${fmt(m.topic).replace(/<span class="k">|<\/span>/g,"")}</span><span>自編</span></div>
+  <div class="m">${esc(m.mn)}</div><div class="a">${fmt(m.ans)}</div></div>`;}
+function trayCard(id){const t=T[id];const two=t.list.length>12;
+  return `<article class="card tray" id="${id}">
+   <h3>${nameK(t.n,t.z)}</h3>
+   <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px"><span class="tag pg">照片 p.${t.p}${t.pp?`（印 ${t.pp}）`:""}</span>${t.lp?`<span class="tag pg">清單 p.${t.lp}${t.lpp?`（印 ${t.lpp}）`:""}</span>`:''}</div>
+   <button class="photo" data-act="zoom" data-img="${t.img}" data-cap="${NM(t)}" aria-label="放大${LBL.group}照片">${img(t.img)}</button>
+   <figcaption>講義原圖。紅色號碼對應下方清單，點圖可放大。</figcaption>
+   ${t.note?`<div class="note"><b>留意：</b>${esc(t.note)}</div>`:''}
+   <ol class="tlist${two?' two':''}">${t.list.map(r=>`<li class="${r[3]?'hl':''}"><span class="n">${r[0]}</span><span class="b"><span class="k"><span class="nm">${esc(r[1])}</span><span class="zh">(${esc(r[2])})</span></span>
+     <span class="x">${r[3]?'<span class="tag hl">螢光筆</span>':''}${r[4]?`<span class="tag hw">手寫：${esc(r[4])}</span>`:''}${r[6]?`<span class="tag rd">通用拼法 ${esc(r[6])}</span>`:''}${r[5]&&I[r[5]]?`<button class="jump" data-act="jump" data-id="${r[5]}">看${LBL.item}卡</button>`:''}</span></span></li>`).join("")}</ol>
+  </article>`;}
+
+/* ---------- 自繪示意圖（內容在 data.json 的 diagrams） ---------- */
+const DG={},DGAFTER={};Object.entries(SD.diagrams||{}).forEach(([k,v])=>{DG[k]=v.html;if(v.after)DGAFTER[v.after]=k;});
+
+/* ---------- 各頁 ---------- */
+function chProgress(c){const tot=c.items.length||c.trays.length;const kn=c.items.filter(i=>S.known[i]).length;return {tot,kn};}
+function doneCount(){return CH.filter(c=>S.done[c.id]).length;}
+function home(){
+  const custom=!!S.exam&&S.exam!==EXAM;
+  return `<div class="stack">
+  <section class="card tape hero">
+    <div class="eyebrow"><span>${esc((SD.site.band||[])[0]||"")}</span><span>${esc((SD.site.band||[])[1]||"")}</span></div>
+    <h1><span class="mk">${esc(SD.site.h1)}</span><span class="ver">${esc(SD.site.version)}</span></h1>
+    ${SD.site.heroLine?`<p>${fillN(SD.site.heroLine)}</p>`:""}
+    <div class="folds">
+      <details><summary>${OFFLINE?"離線版（目前使用中）":"下載離線版"}</summary><div class="body">${offlineNote()}${OFFLINE?"":`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"><button class="pill primary" data-act="dloff" id="dloff">下載離線版</button></div>`}</div></details>
+      <details id="pgDet"><summary>進度備份（下載／上傳）</summary><div class="body" id="pgBody">${progBoxInner()}</div></details>
+      <details><summary>網頁提示詞</summary><div class="body">通用版，任何要認圖的科目都能用：複製提示詞並下載網站模板，連同你的講義交給 Claude。下載沒反應時改按「複製模板」，貼到文字檔存成 template.html。
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"><button class="pill primary" data-act="copy">複製提示詞</button><button class="pill" data-act="dltpl" id="dltpl">下載網站模板</button><button class="pill" data-act="copytpl" id="copytpl">複製模板</button></div><pre class="prompt" id="prompt">${esc(PROMPT)}</pre></div></details>
+      <details><summary>網頁說明</summary><div class="body"><ul>${(SD.info||[]).map(x=>`<li>${fillN(x)}</li>`).join("")}</ul></div></details>
+      <details><summary>怎麼用</summary><div class="body"><ul>${(SD.howto||[]).map(x=>`<li>${fillN(x)}</li>`).join("")}</ul></div></details>
+    </div>
+  </section>
+  ${fbBox()}
+  <section class="duo">
+    <div class="card stat"><div class="lab">距離跑考${custom?"（自訂日期）":""}</div><div class="num"><span id="cdnum">${cdText()}</span><span style="font-size:1rem"> ${cdUnit()}</span></div>
+      <div class="sub mono">${esc(examDate().replace(/-/g,"/"))}</div>
+      <button class="linkbtn" data-act="editdate">修改日期</button>
+      <div class="daterow" id="daterow" hidden><input type="date" id="examdate" value="${esc(examDate())}" aria-label="跑考日期"><button class="pill" data-act="savedate">儲存</button><button class="pill" data-act="resetdate">恢復預設</button></div></div>
+    <div class="card stat"><div class="lab">複習進度</div><div class="num b">${doneCount()}<span style="font-size:1rem"> / ${CH.length} 章</span></div>
+      <div class="sub">單字卡記住 ${Object.keys(S.known).filter(k=>S.known[k]).length} / ${Object.keys(I).length}　收藏 ${Object.keys(S.star).filter(k=>S.star[k]).length}</div></div>
+  </section>
+  ${F.drill?practiceBox():""}
+  ${F.atlas?`<section class="chlist">${CH.map((c,i)=>{const p=chProgress(c);const n=c.items.length;
+    return `<button class="chcard" data-act="go" data-r="${c.id}"><span class="no">第 ${i+1} 章</span><span class="t">${esc(c.t)}</span><span class="en">${esc(c.en)}</span>
+     <span class="meta"><span class="tag pg">${esc(c.pg)}</span>${n?`<span class="tag gn">${n} 種${LBL.item}</span>`:`<span class="tag gn">${c.trays.length} 個${LBL.group}</span>`}${(QZ[c.id]||[]).length?`<span class="tag hw">測驗 ${QZ[c.id].length} 題</span>`:""}${S.done[c.id]?'<span class="tag hl">已完成</span>':''}</span>
+     <span class="bar"><i style="width:${S.done[c.id]?100:(n?Math.round(p.kn/n*60):0)}%"></i></span></button>`;}).join("")}</section>`:""}
+  </div>`;}
+
+function quizBlock(c){const qs=QZ[c.id]||[];if(!qs.length)return `<section class="card"><button class="pill ${S.done[c.id]?'on':'primary'}" data-act="done" data-c="${c.id}">${S.done[c.id]?'✓ 已標記完成（再按取消）':'標記完成'}</button></section>`;const ans=qs.map((_,i)=>S.quiz[c.id+"#"+i]);
+  const nA=ans.filter(a=>a!=null).length, nOK=qs.filter((q,i)=>ans[i]===q.a).length;
+  const all=nA===qs.length;
+  return `<section class="card"><details class="quiz" id="quiz-${c.id}" ${nA&&!all?'open':''}><summary>本章測驗 ${qs.length} 題<span class="tag hw">已答 ${nA}／答對 ${nOK}</span><span class="tag rd">自編</span></summary>
+   ${qs.map((q,i)=>{const a=ans[i];const lock=a!=null;
+     return `<div class="q"><div class="src">${esc(q.s)}</div><div class="stem">${i+1}. ${esc(q.q)}</div>
+      ${q.img?`<button class="photo" data-act="zoom" data-img="${q.img}" data-cap="測驗第 ${i+1} 題" aria-label="放大題目圖片">${img(q.img)}</button>`:''}
+      <div class="opts">${q.o.map((o,j)=>`<button class="opt${lock?' lock':''}${lock&&j===q.a?' ok':''}${lock&&j===a&&j!==q.a?' no':''}" data-act="ans" data-c="${c.id}" data-i="${i}" data-j="${j}">${"ABCD"[j]}. ${esc(o)}${lock?`<span class="ex">${esc(q.e[j])}</span>`:''}</button>`).join("")}</div>
+      ${lock?`<div class="verdict ${a===q.a?'ok':'no'}">${a===q.a?'答對了':'答錯了，正解是 '+"ABCD"[q.a]}</div>`:''}</div>`;}).join("")}
+   <div class="rowc" style="justify-content:flex-start"><button class="pill" data-act="requiz" data-c="${c.id}">重新作答</button></div></details>
+   <div style="margin-top:12px"><button class="pill ${all?(S.done[c.id]?'on':'primary'):'off'}" data-act="done" data-c="${c.id}" aria-disabled="${all?'false':'true'}">${S.done[c.id]?'✓ 已標記完成（再按取消）':all?'標記完成':`作答完才能標記完成（${nA}/${qs.length}）`}</button></div></section>`;}
+
+function chapter(c){const idx=CH.indexOf(c);
+  let items=c.items;
+  if(chFilter==="hl")items=items.filter(i=>isHL(i)||I[i].hw);
+  if(chFilter==="star")items=items.filter(i=>S.star[i]);
+  const mns=id=>MN.filter(m=>m.ch===c.id&&m.after===id).map(mnCard).join("");
+  const body=items.map(id=>instCard(id)+mns(id)+(DGAFTER[id]?DG[DGAFTER[id]]:"")).join("");
+  const trays=c.trays.map(id=>trayCard(id)+mns(id)).join("");
+  return `<div class="stack">
+   <header class="pagehead"><div class="eyebrow"><span>第 ${idx+1} 章</span><span>${esc(c.pg)}</span></div><h2>${esc(c.t)}</h2><div class="en">${esc(c.en)}</div></header>
+   <div class="plain"><b>白話說</b>　${esc(c.plain)}</div>
+   ${c.items.length?`<div class="chips" role="group" aria-label="篩選">${[["all","全部"],["hl","講義有標記"],["star","收藏"]].map(f=>`<button class="pill${chFilter===f[0]?' on':''}" data-act="chf" data-f="${f[0]}">${f[1]}</button>`).join("")}<button class="pill${imgOnly?' on':''}" data-act="imgonly" aria-pressed="${imgOnly}">${imgOnly?'只看圖：開':'只看圖'}</button></div>`:''}
+   ${body||(c.items.length?'<div class="card muted">這個篩選下沒有'+LBL.item+'。</div>':'')}
+   ${trays}
+   ${quizBlock(c)}
+   <div class="rowc" style="justify-content:space-between">${idx>0?`<button class="pill" data-act="go" data-r="${CH[idx-1].id}">← 上一章</button>`:'<span></span>'}${idx<CH.length-1?`<button class="pill" data-act="go" data-r="${CH[idx+1].id}">下一章 →</button>`:''}</div>
+  </div>`;}
+
+function keyPage(){
+  const map={};
+  Object.entries(T).forEach(([tid,t])=>t.list.forEach(r=>{if(!r[3]&&!r[4])return;const k=(r[6]||r[1]).toLowerCase();
+    (map[k]=map[k]||{n:r[6]||r[1],z:r[2],ref:r[5],hl:[],hw:[]});if(r[3])map[k].hl.push([t,r[0]]);if(r[4])map[k].hw.push([t,r[0],r[4]]);if(r[5]&&!map[k].ref)map[k].ref=r[5];}));
+  Object.entries(I).forEach(([id,it])=>{if(it.hw){const k=it.n.toLowerCase();(map[k]=map[k]||{n:it.n,z:it.z,ref:id,hl:[],hw:[]});map[k].card=it.hw;map[k].ref=id;}});
+  Object.entries(I).forEach(([id,it])=>{if(it.must){const k=it.n.toLowerCase();(map[k]=map[k]||{n:it.n,z:it.z,ref:id,hl:[],hw:[]});map[k].must=it.must===true?"":it.must;map[k].ref=id;}});
+  let rows=Object.values(map);
+  if(keyFilter==="must")rows=rows.filter(r=>r.must!=null);
+  if(keyFilter==="hl")rows=rows.filter(r=>r.hl.length);
+  if(keyFilter==="hw")rows=rows.filter(r=>r.hw.length||r.card);
+  rows.sort((a,b)=>b.hl.length-a.hl.length||a.n.localeCompare(b.n));
+  return `<div class="stack">
+   <header class="pagehead"><h2>講義上的標記</h2><div class="en">只收講義看得到的螢光筆與手寫字，附出處</div></header>
+   ${SD.keyNote?`<div class="note b">${SD.keyNote}</div>`:""}
+   <div class="chips">${[["all","全部"]].concat(Object.values(I).some(x=>x.must)?[["must","必考"]]:[],Object.values(T).length?[["hl","螢光筆"],["hw","手寫註記"]]:[]).map(f=>`<button class="pill${keyFilter===f[0]?' on':''}" data-act="keyf" data-f="${f[0]}">${f[1]}</button>`).join("")}</div>
+   ${rows.map(r=>`<div class="card"><h3 style="font-size:1.05rem">${nameK(r.n,r.z)}</h3>
+     <div class="chips" style="margin-top:8px">${r.hl.map(h=>`<span class="tag hl">螢光筆｜${esc(h[0].z)} ${h[1]} 號（p.${h[0].lp||h[0].p}）</span>`).join("")}${r.hw.map(h=>`<span class="tag hw">手寫「${esc(h[2])}」｜${esc(h[0].z)} ${h[1]} 號（p.${h[0].p}）</span>`).join("")}${r.must!=null?`<span class="tag hl">必考${r.must?"・"+esc(r.must):""}</span>`:''}${r.card?`<span class="tag hw">手寫｜${esc(r.card)}</span>`:''}</div>
+     ${r.ref&&I[r.ref]?`<button class="jump" data-act="jump" data-id="${r.ref}" style="min-height:44px">看${LBL.item}卡</button>`:'<div class="muted" style="font-size:.82rem;margin-top:6px">講義沒有這項的單獨'+LBL.item+'卡，只出現在'+LBL.group+'清單。</div>'}</div>`).join("")}
+   <section class="card" id="doubt"><h3>講義疑誤與前後不一致</h3><p class="muted" style="font-size:.88rem;margin:6px 0 10px">網站內容保留講義原文。標「推論」的是我自己的判斷，講義沒有更正，請向老師確認。</p>
+    <div class="tblwrap"><table><thead><tr><th>位置</th><th>講義原文</th><th>說明</th><th>依據</th></tr></thead><tbody>${DOUBT.map(d=>`<tr>${d.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
+  </div>`;}
+
+function traysPage(){const c=GCH;if(!c)return home();
+  return `<div class="stack"><header class="pagehead"><div class="eyebrow"><span>第 ${CH.indexOf(c)+1} 章</span><span>${esc(c.pg)}</span></div><h2>${esc(LBL.groupsTitle||LBL.group)}</h2>${LBL.groupsEn?`<div class="en">${esc(LBL.groupsEn)}</div>`:""}</header>
+   <div class="plain"><b>白話說</b>　${esc(c.plain)}</div>
+   <div class="chips">${c.trays.map(id=>`<button class="pill" data-act="scroll" data-id="${id}">${esc(T[id].z)}</button>`).join("")}</div>
+   ${c.trays.map(id=>trayCard(id)+MN.filter(m=>m.after===id).map(mnCard).join("")).join("")}
+   ${quizBlock(c)}</div>`;}
+
+function cmpPage(){return `<div class="stack"><header class="pagehead"><h2>易混淆對照</h2><div class="en">長得像、名字像的放在一起比</div></header>
+  ${CMP.map(x=>`<section class="card" id="${x.id}"><h3>${esc(x.t)}</h3><div class="tblwrap" style="margin-top:10px"><table><thead><tr>${x.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+   ${x.rows.map(r=>`<tr><td><button class="jump" data-act="jump" data-id="${r[0]}">${NM(I[r[0]])}</button></td>${r.slice(1).map(v=>`<td>${fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")}
+  ${Object.keys(DG).filter(k=>SD.diagrams[k].cmp).map(k=>DG[k]).join("")}</div>`;}
+
+function mnPage(){const list=MN.filter(m=>mnFilter==="all"||m.ch===mnFilter);const chs=[...new Set(MN.map(m=>m.ch))];
+  return `<div class="stack"><header class="pagehead"><h2>口訣總表</h2><div class="en">共 ${MN.length} 則，全部自編，不是講義或老師提供</div></header>
+  <div class="chips"><button class="pill${mnFilter==="all"?' on':''}" data-act="mnf" data-f="all">全部</button>${chs.map(id=>{const c=CH.find(x=>x.id===id);return `<button class="pill${mnFilter===id?' on':''}" data-act="mnf" data-f="${id}">${esc(c.t)}</button>`;}).join("")}</div>
+  ${list.map(mnCard).join("")}</div>`;}
+
+/* ---------- 記憶曲線 ---------- */
+const LADDER=[1,2,4,7,14,30], WD="日一二三四五六";
+function examDay(){const [y,m,d]=examDate().split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5);}
+function nextIv(iv,slow){const f=LADDER.find(x=>x>iv)||30;return slow?Math.min(f,Math.max(iv+1,Math.ceil(iv*1.25))):f;}
+function capDue(iv){const T=twToday(),ed=examDay(),E=ed-T;
+  if(E>=2)return Math.min(T+Math.min(iv,Math.max(1,Math.floor(E/2))),ed-1);
+  if(E===1)return T+Math.min(iv,1);
+  return T+iv;}
+function effDue(id){const p=S.rec[RK(id)];if(!p)return null;const T=twToday(),ed=examDay();let due=p.due;
+  if(ed>T&&due>ed)due=Math.max(ed-1,T);return due;}
+function isDue(id){const d=effDue(id);return d!=null&&d<=twToday();}
+function dueLabel(d){const n=d-twToday();const x=new Date(d*864e5);
+  return (n<=0?"今天":n===1?"明天":n+" 天後")+`（${x.getUTCMonth()+1}/${x.getUTCDate()} ${WD[x.getUTCDay()]}）`;}
+function fmtMs(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function record(id,ok,ms){const T=twToday();const p=Object.assign({c:0,w:0,iv:0},S.rec[RK(id)]||{});
+  const valid=ms>0&&ms<=120000;let slow=false;const a=Object.assign({n:0,s:0},S.tavg||{});
+  if(ok&&valid&&a.n>=5){slow=ms>a.s/a.n*1.8&&ms>12000;}
+  if(valid){a.n++;a.s+=ms;S.tavg=a;}
+  if(ok){p.c++;p.l=1;p.iv=nextIv(p.iv||0,slow);p.due=capDue(p.iv);p.sl=slow?1:0;if(D.mode!=="choice")S.known[id]=1;}
+  else{p.w++;p.l=0;p.iv=0;p.due=T+1;p.sl=0;if(D.mode!=="choice")delete S.known[id];}
+  p.g=0;p.t=Date.now();p.ms=Math.round(ms);S.rec[RK(id)]=p;save();return p;}
+const allIds=()=>Object.keys(I).filter(i=>D.mode!=="choice"||I[i].mc);
+const RK=id=>D.mode==="choice"?"C:"+id:id;
+const modeKeys=()=>Object.keys(S.rec).filter(k=>k.startsWith("C:")===(D.mode==="choice"));
+const wrongSet=()=>allIds().filter(i=>S.rec[RK(i)]&&S.rec[RK(i)].w>0);
+const nowWrong=()=>allIds().filter(i=>S.rec[RK(i)]&&S.rec[RK(i)].l===0);
+const dueSet=()=>allIds().filter(isDue);
+const starSet=()=>allIds().filter(i=>S.star[i]);
+const chNo=id=>CH.indexOf(chOf(id))+1;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* ---------- PDF export: canvas → JPEG → PDF, no library, works offline ---------- */
+const PDFF='"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC","Noto Sans CJK TC",sans-serif';
+const PDFS={h:[30,800,"#1d3557",46,0],sm:[21,400,"#6b6b6b",32,0],p:[27,500,"#111",42,0],opt:[26,400,"#222",40,18],ok:[26,800,"#17803d",40,18],lab:[25,800,"#a86b00",40,0],ex:[23,400,"#333",35,18],note:[22,400,"#555",34,0],key:[25,700,"#111",44,0]};
+function pdfWrap(ctx,s,maxW){const out=[];for(const para of String(s).split("\n")){const tk=para.match(/[A-Za-z0-9À-ɏͰ-Ͽ.,;:%'’+\-\/=<>]+|\s+|[\s\S]/gu)||[""];let line="";
+  const pushTok=t=>{if(ctx.measureText(line+t).width<=maxW||!line.trim()){if(ctx.measureText(t).width>maxW&&!line.trim()){for(const c of t){if(ctx.measureText(line+c).width>maxW&&line){out.push(line);line="";}line+=c;}}else line+=t;}else{out.push(line.replace(/\s+$/,""));line=/^\s+$/.test(t)?"":t;}};
+  tk.forEach(pushTok);out.push(line.replace(/\s+$/,""));}return out;}
+function pdfLoadImg(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;});}
+async function pdfRender(items,mode,title,sub,onStep){
+  const W=1240,H=1754,M=100,CW=W-2*M,TOP=120,BOT=H-120,pages=[],tags=[];let ctx,y,tag=mode==="split"?"題目卷":"";
+  const newPage=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);ctx.textBaseline="alphabetic";pages.push(c);tags.push(tag);y=TOP;};
+  const font=k=>`${PDFS[k][1]} ${PDFS[k][0]}px ${PDFF}`;
+  const sep=()=>{ctx.strokeStyle="#d9d9d9";ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(M,y+8);ctx.lineTo(W-M,y+8);ctx.stroke();y+=30;};
+  const IMC=new Map(),img=async s=>{if(!IMC.has(s))IMC.set(s,await pdfLoadImg(s));return IMC.get(s);};
+  const isz=(im,b)=>{let w=Math.min(CW,im.naturalWidth*1.6),h=im.naturalHeight*w/im.naturalWidth;const mh=(mode==="split"&&b.hs)||b.h||700;if(h>mh){h=mh;w=im.naturalWidth*h/im.naturalHeight;}return [w,h];};
+  const LH=60,lnH=L=>L.reduce((t,l)=>t+38+LH*(l.n||1)+18,0);
+  const hOf=async b=>{if(b.t==="img"){const im=await img(b.s);return im?isz(im,b)[1]+20:0;}
+    if(b.t==="imgl"){const im=await img(b.s);if(!im)return lnH(b.lines);const r=Math.min(1,CW*0.56/isz(im,b)[0]);return Math.max(isz(im,b)[1]*r+20,lnH(b.lines));}if(b.t==="line")return (b.s?38:0)+60*(b.n||1)+18;if(b.t==="box")return 80;if(b.t==="cut")return 66;
+    ctx.font=font(b.t);return pdfWrap(ctx,b.s,CW-PDFS[b.t][4]).length*PDFS[b.t][3]+(b.t==="h"?2:6);};
+  const keep=async(bs,extra)=>{let h=extra||0;for(const b of bs)h+=await hOf(b);if(y+h>BOT&&h<=BOT-TOP){newPage();return true;}return false;};
+  const draw=async b=>{
+    if(b.t==="img"){const im=await img(b.s);if(!im)return;const [w,h]=isz(im,b);if(y+h>BOT)newPage();ctx.drawImage(im,M,y+8,w,h);y+=h+20;return;}
+    if(b.t==="imgl"){const im=await img(b.s);if(!im){for(const l of b.lines)await draw({t:"line",s:l.s,n:l.n});return;}
+      let [w,h]=isz(im,b);const r=Math.min(1,CW*0.56/w);w*=r;h*=r;const lh=lnH(b.lines);if(y+Math.max(h+20,lh)>BOT)newPage();ctx.drawImage(im,M,y+8,w,h);
+      const x0=M+w+36,y0=y;let yy=y;ctx.setLineDash([]);for(const l of b.lines){ctx.font=font("lab");ctx.fillStyle=PDFS.lab[2];ctx.fillText(l.s,x0,yy+28);yy+=38;ctx.strokeStyle="#b5b5b5";ctx.lineWidth=1.5;
+        for(let k=0;k<(l.n||1);k++){yy+=LH;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(W-M,yy);ctx.stroke();}yy+=18;}
+      y=y0+Math.max(h+20,lh);return;}
+    if(b.t==="line"){const n=b.n||1,lh=60;if(y+(b.s?40:0)+lh*n+14>BOT)newPage();if(b.s){ctx.font=font("lab");ctx.fillStyle=PDFS.lab[2];ctx.fillText(b.s,M,y+28);y+=38;}
+      ctx.strokeStyle="#b5b5b5";ctx.lineWidth=1.5;ctx.setLineDash([]);for(let k=0;k<n;k++){y+=lh;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();}y+=18;return;}
+    if(b.t==="box"){if(y+84>BOT)newPage();ctx.font=font("lab");ctx.fillStyle=PDFS.lab[2];const s=b.s+"：";ctx.fillText(s,M,y+46);const tw=ctx.measureText(s).width;ctx.strokeStyle="#9a9a9a";ctx.lineWidth=2;ctx.setLineDash([]);ctx.strokeRect(M+tw+12,y+8,260,58);y+=80;return;}
+    if(b.t==="cut"){if(y+70>BOT)newPage();const ly=y+30,tx="以下是答案（摺起或用紙遮住，自己答完再看）";ctx.font=`700 22px ${PDFF}`;const tw=ctx.measureText(tx).width;
+      ctx.save();ctx.setLineDash([14,10]);ctx.strokeStyle="#8a8a8a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(W/2-tw/2-18,ly);ctx.moveTo(W/2+tw/2+18,ly);ctx.lineTo(W,ly);ctx.stroke();ctx.restore();
+      ctx.fillStyle="#6b6b6b";ctx.textAlign="center";ctx.fillText(tx,W/2,ly+8);ctx.textAlign="left";y+=66;return;}
+    const [fs,,col,lh,ind]=PDFS[b.t];ctx.font=font(b.t);const ls=pdfWrap(ctx,b.s,CW-ind);
+    for(let i=0;i<ls.length;i++){if(y+lh>BOT){newPage();ctx.font=font(b.t);}ctx.fillStyle=col;ctx.fillText(ls[i],M+(i?ind:0),y+fs);y+=lh;}
+    y+=b.t==="h"?2:6;};
+  const step=async qi=>{if(onStep&&qi%8===7){onStep(qi+1,items.length);await new Promise(r=>setTimeout(r,0));}};
+  newPage();ctx.fillStyle="#1d3557";ctx.font=`800 40px ${PDFF}`;pdfWrap(ctx,title,CW).forEach(l=>{ctx.fillText(l,M,y+40);y+=54;});
+  ctx.fillStyle="#6b6b6b";ctx.font=`400 24px ${PDFF}`;pdfWrap(ctx,sub,CW).forEach(l=>{ctx.fillText(l,M,y+28);y+=36;});y+=20;
+  for(let qi=0;qi<items.length;qi++){const it=items[qi],cut={t:"cut"};
+    const moved=mode==="split"?await keep(it.q,qi?30:0):(await keep([...it.q,cut,...it.a],qi?30:0)||await keep(it.q,qi?30:0));
+    if(qi&&!moved)sep();
+    for(const b of it.q)await draw(b);
+    if(mode!=="split"){await keep([cut,...it.a.slice(0,2)]);await draw(cut);for(const b of it.a)await draw(b);}
+    y+=14;await step(qi);}
+  if(mode==="split"){tag="解答";newPage();ctx.fillStyle="#1d3557";ctx.font=`800 40px ${PDFF}`;ctx.fillText("解答",M,y+40);y+=58;
+    ctx.fillStyle="#6b6b6b";ctx.font=`400 24px ${PDFF}`;ctx.fillText("先把前面的題目卷寫完，再翻到這裡對答案。",M,y+28);y+=52;
+    const keys=items.map((it,i)=>it.key?`${i+1}. ${it.key}`:null);
+    if(keys.some(Boolean)){await draw({t:"lab",s:"答案速查"});const cols=6,cw=CW/cols;ctx.font=font("key");
+      for(let i=0;i<keys.length;i++){if(i%cols===0){if(y+44>BOT){newPage();ctx.font=font("key");}y+=44;}ctx.fillStyle=keys[i]?"#111":"#9a9a9a";ctx.fillText(keys[i]||`${i+1}. 詳解`,M+(i%cols)*cw,y);}y+=34;sep();}
+    for(let qi=0;qi<items.length;qi++){const it=items[qi],hd={t:"h",s:it.ah};if(!(await keep([hd,...it.a],qi?30:0))&&qi)sep();await draw(hd);for(const b of it.a)await draw(b);y+=14;await step(qi);}}
+  pages.forEach((c,i)=>{const x=c.getContext("2d");x.font=`400 20px ${PDFF}`;x.fillStyle="#9a9a9a";x.textAlign="center";x.fillText(`${title}${tags[i]?"　·　"+tags[i]:""}　·　${i+1} / ${pages.length}`,W/2,H-60);});
+  return {pages,W,H};}
+async function pdfBuild(pages,W,H){
+  const jpgs=[];for(const c of pages){const bl=await new Promise(r=>{try{c.toBlob(r,"image/jpeg",0.8);}catch(e){r(null);}});
+    if(bl)jpgs.push(new Uint8Array(await bl.arrayBuffer()));else{const b64=c.toDataURL("image/jpeg",0.8).split(",")[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);jpgs.push(u);}}
+  const enc=new TextEncoder(),parts=[],xref=[];let off=0;const push=x=>{const u=typeof x==="string"?enc.encode(x):x;parts.push(u);off+=u.length;};
+  const obj=(id,f)=>{xref[id]=off;push(id+" 0 obj\n");f();push("\nendobj\n");};
+  const n=jpgs.length,PW=595.28,PH=841.89,cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n%âãÏÓ\n");
+  obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>push(`<< /Type /Pages /Count ${n} /Kids [${jpgs.map((_,i)=>(3+3*i)+" 0 R").join(" ")}] >>`));
+  jpgs.forEach((j,i)=>{const p=3+3*i;
+    obj(p,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+    obj(p+1,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(p+2,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`);push(j);push("\nendstream");});});
+  const xo=off,tot=3+3*n;let xs=`xref\n0 ${tot}\n0000000000 65535 f \n`;for(let k=1;k<tot;k++)xs+=String(xref[k]).padStart(10,"0")+" 00000 n \n";
+  push(xs);push(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
+  return new Blob(parts,{type:"application/pdf"});}
+async function pdfSave(blob,fn){
+  let dl=null;try{dl=(window.claude&&window.claude.use)?await window.claude.use("downloads"):null;}catch(e){dl=null;}
+  if(dl){await dl.save({filename:fn,data:blob});return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+function pdfAsk(n){return new Promise(res=>{if(document.querySelector(".pdfask"))return res(null);
+  const d=document.createElement("div");d.className="pdfask";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="pdfask-card"><div class="pdfask-t">下載 PDF（${n} 題）・選擇排版</div><p class="pdfask-s">兩種都是自我測驗用：先看題目自己答，再對答案。</p>
+  <button type="button" class="pdfask-o" data-m="split"><b>考卷＋解答分開</b><span>前面是題目卷（遮標註的圖＋作答線），名稱、含標註的原圖與重點另起一頁集中在最後。</span></button>
+  <button type="button" class="pdfask-o" data-m="fold"><b>題目與答案同頁</b><span>每題的答案在虛線下方，摺起或用紙遮住，自己答完再看。</span></button>
+  <button type="button" class="pdfask-x" data-m="">取消</button></div>`;
+  const done=m=>{d.remove();document.removeEventListener("keydown",kd);res(m||null);};const kd=e=>{if(e.key==="Escape")done(null);};
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)done(b.dataset.m);else if(e.target===d)done(null);});
+  document.addEventListener("keydown",kd);document.body.appendChild(d);const f=d.querySelector(".pdfask-o");if(f)f.focus();});}
+async function pdfExport(items,label,btn){
+  if(!items.length)return;if(btn&&btn.dataset.busy)return;const mode=await pdfAsk(items.length);if(!mode)return;
+  const old=btn?btn.textContent:"";if(btn){btn.dataset.busy="1";btn.disabled=true;btn.textContent="產生 PDF 中…";}
+  try{const now=new Date(),stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,"0")}${String(now.getDate()).padStart(2,"0")}`;
+    const base=String(document.title||"網站").replace(/[\\/:*?"<>|]/g,"_"),ml=mode==="split"?"考卷＋解答":"摺線自測";
+    const {pages,W,H}=await pdfRender(items,mode,`${base}　${label}`,`共 ${items.length} 題・${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} 輸出・自我測驗（${mode==="split"?"考卷＋解答分開":"答案在虛線下方"}）`,(i,n)=>{if(btn)btn.textContent=`排版中 ${i}／${n}`;});
+    if(btn)btn.textContent="壓縮中…";const blob=await pdfBuild(pages,W,H);
+    await pdfSave(blob,`${base}_${label}_${ml}_${stamp}.pdf`);toast(`已產生 PDF（${pages.length} 頁）`,2200);}
+  catch(e){toast(e&&e.code==="declined"?"已取消下載":"PDF 產生失敗，請稍後再試",2200);}
+  finally{if(btn){delete btn.dataset.busy;btn.disabled=false;btn.textContent=old;}}}
+function pdfBlocksI(ids){return ids.map((id,i)=>{const it=I[id],p=S.rec[RK(id)],c=chOf(id),b=[],a=[];
+  b.push({t:"h",s:`${i+1}.`});
+  if(LBL.question)b.push({t:"p",s:LBL.question});b.push({t:"imgl",s:figSrc(it.img),h:460,lines:[{s:LBL.item+"名稱",n:1}].concat((it.f||[]).length?[{s:LBL.f,n:3}]:[])});
+  a.push({t:"sm",s:`第 ${chNo(id)} 章 ${c.t}　・${p?`錯 ${p.w} 次，最近一次${p.l===1?"答對":"答錯"}`:"還沒練過"}`});a.push({t:"ok",s:`${LBL.item}名稱：${NMp(it)}`});if(it.orig&&it.orig!==it.img)a.push({t:"img",s:figSrc(it.orig),h:380});
+  if((it.f||[]).length){a.push({t:"lab",s:LBL.f});it.f.forEach(x=>a.push({t:"ex",s:"・"+plainTxt(x)}));}
+  if((it.c||[]).length){a.push({t:"lab",s:LBL.c});it.c.forEach(x=>a.push({t:"ex",s:"・"+plainTxt(x)}));}
+  return {q:b,a,ah:`${i+1}.`,key:null};});}
+function copyText(t){const ok=()=>toast("已複製",500,"copied"),no=()=>toast("已展開文字，請自行選取複製");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(no);else no();}
+function outText(ids){return ids.map(id=>{const it=I[id],p=S.rec[RK(id)],c=chOf(id);
+  return `===\n【章節】第 ${chNo(id)} 章 ${c.t}\n【${LBL.item}】${NMp(it)}\n【${LBL.f}】${plainTxt(it.f.join("；"))}\n【${LBL.c}】${plainTxt(it.c.join("；"))}\n【紀錄】${p?`錯 ${p.w} 次，最近一次${p.l===1?"答對":"答錯"}`:"還沒練過"}\n===`;}).join("\n");}
+function xbox(t,id){return t?`<pre class="prompt xbox" id="${id}">${esc(t)}</pre>`:"";}
+function ringSVG(a,b,tot,inner,big){const R=34,C=2*Math.PI*R,arc=(v,col)=>`<circle cx="42" cy="42" r="${R}" fill="none" stroke="var(${col})" stroke-width="9" stroke-linecap="${v?'round':'butt'}" stroke-dasharray="${tot?C*v/tot:0} ${C}" transform="rotate(-90 42 42)"/>`;
+  return `<div class="ring${big?' big':''}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--surface2)" stroke-width="9"/>${arc(a,"--blue")}${b!=null?arc(b,"--green"):""}</svg><div class="rc">${inner}</div></div>`;}
+
+/* ---------- 跑考練習：設定 ---------- */
+const DCH=CH.filter(c=>c.items.length);
+let D={mode:F.modes[0]||"flash",units:new Set(DCH.map(c=>c.id)),count:20,order:"new",must:false,sec:0,run:null,rf:"all",confirm:false,undo:null};
+const HASMUST=Object.values(I).some(x=>x.must);
+function weak(id){const p=S.rec[RK(id)];if(!p)return 2;if(p.l===0)return 5;if(p.g)return 4;if(p.sl)return 3;if((p.c||0)<=1)return 1;return 0;}
+function unitIds(){return allIds().filter(i=>D.units.has(chOf(i).id));}
+function selIds(){const ids=unitIds();return D.must&&HASMUST?ids.filter(i=>I[i].must):ids;}
+function buildList(){let ids=shuffle(selIds());const o=D.order,rank=f=>ids.sort((a,b)=>f(a)-f(b));
+  if(o==="due")ids=ids.filter(isDue);
+  else if(o==="only")ids=ids.filter(i=>!S.rec[RK(i)]);
+  else if(o==="cram")rank(i=>-weak(i));
+  else if(o==="new")rank(i=>!S.rec[RK(i)]?0:S.rec[RK(i)].l===0?1:2);
+  else if(o==="wrong")rank(i=>S.rec[RK(i)]&&S.rec[RK(i)].l===0?0:!S.rec[RK(i)]?1:2);
+  return D.count==="all"?ids:ids.slice(0,D.count);}
+function startRun(ids,label){if(!ids.length){toast("這個範圍目前沒有"+LBL.item+"");return;}
+  D.run={q:ids.map(id=>({id,flip:false,ok:null,ms:0,g:false})),i:0,done:false,label:label||"",x:{}};D.rf="all";
+  route="drill";try{location.hash="drill";}catch(e){}render();window.scrollTo(0,0);}
+let tick=null,lastTick=0;
+function curQ(){const r=D.run;return r&&!r.done?r.q[r.i]:null;}
+function isOpen(cur){return !cur.flip;}
+function stopTimer(){if(tick){clearInterval(tick);tick=null;}}
+function startTimer(){stopTimer();lastTick=Date.now();
+  tick=setInterval(()=>{const cur=curQ();if(!cur||!isOpen(cur)||route!=="drill"){stopTimer();return;}
+    const now=Date.now(),dt=Math.min(now-lastTick,1000);lastTick=now;if(document.hidden)return;
+    cur.ms+=dt;const el=$("#elapsed");if(el)el.textContent="⏱ 作答中 "+fmtMs(cur.ms);
+    if(D.sec){const left=D.sec*1000-cur.ms,bar=$("#tbar"),lab=$("#tleft");
+      if(bar)bar.style.width=Math.max(0,left/(D.sec*10))+"%";if(lab)lab.textContent="剩 "+Math.max(0,Math.ceil(left/1000))+" 秒";
+      if(left<=0){stopTimer();cur.flip=true;cur.late=true;if(D.mode==="choice"&&cur.ok==null){cur.ok=false;cur.pick=-1;record(cur.id,false,cur.ms);}render();}}},100);}
+function bookEntry(){const nW=wrongSet().length,nS=starSet().length;
+  return `<section class="card tape" id="books">
+    <div class="wb-entry"><div><h3>錯題本</h3><small class="muted">列出答錯過的${LBL.item}，可勾選輸出或練習</small></div><b>${nW}</b></div>
+    <div class="two"><button class="pill" data-act="go" data-r="wrongbook">查看錯題本</button><button class="pill" data-act="go" data-r="starbook">⭐ 收藏本 ${nS}</button></div>
+    ${fbBox()}
+    <details class="info"><summary>使用說明：輸出錯題</summary><ol class="howto">
+      <li><b>單題輸出</b>：看完答案並按下答對或答錯後，按「輸出這題」；總檢討每一題下方也有。</li>
+      <li><b>整輪輸出</b>：一輪結束後，在總檢討按「輸出這輪錯題」。</li>
+      <li><b>挑題輸出</b>：按「查看錯題本」，勾選後按「輸出勾選的錯題」。</li>
+      <li><b>收藏本輸出</b>：按「⭐ 收藏本」，勾選後按「輸出勾選的收藏」；按錯取消收藏可以按「↩ 復原」。</li>
+      <li><b>下載 PDF</b>：錯題本、收藏本勾選後，以及總檢討的這輪錯題，都可以按「下載 PDF」，排成 A4 自我測驗 PDF，下載前選排版：「考卷＋解答分開」（前面是遮標註的圖與作答線，${LBL.item}名稱、含標註的原圖、${LBL.f}與${LBL.c}另起一頁放最後）或「題目與答案同頁」（答案在每題的虛線下方，摺起或遮住再看）；可列印或存到平板；不需要網路，離線版也能用。</li></ol>
+      <p class="muted" style="margin:6px 0 0;font-size:.88rem">按下後文字會自動複製並跳出「已複製」，下方也會展開文字。每題包含章節、${LBL.item}名稱、${LBL.f}、${LBL.c}與作答紀錄，前後用一行 === 隔開，可以直接貼到筆記或問 AI。</p></details></section>`;}
+function drillSetup(){
+  const sel=selIds(),selNew=sel.filter(i=>!S.rec[RK(i)]).length,selDue=sel.filter(isDue).length,nS=starSet().length,nNW=nowWrong().length,nRec=modeKeys().length;
+  const E=examDay()-twToday(),near=E>=0&&E<=3;
+  const units=DCH.map(c=>{const on=D.units.has(c.id),tot=c.items.length,seen=c.items.filter(i=>S.rec[RK(i)]).length,wr=c.items.filter(i=>S.rec[RK(i)]&&S.rec[RK(i)].l===0).length;
+    return `<label class="unit${on?' on':''}"><input type="checkbox" id="du-${c.id}" data-act="dunit" data-id="${c.id}" ${on?'checked':''}>
+      <span class="date">第 ${CH.indexOf(c)+1} 章</span><b>${esc(c.t)}</b><small>${esc(c.en)}</small>
+      <span class="bar"><i style="width:${Math.round(seen/tot*100)}%"></i></span><span class="count">${seen}/${tot} 已練${wr?`・<span class="bd">${wr} 錯</span>`:''}</span></label>`;}).join("");
+  const counts=[10,20,30,"all"].map(c=>`<button class="pill${D.count===c?' on':''}" data-act="dcount" data-v="${c}">${c==="all"?"全部":c+" 題"}</button>`).join("");
+  const orders=[["due",`今日到期 ${selDue}`],["cram","考前衝刺"],["new","沒練過的優先"],["only","只做沒練過"],["wrong","錯題優先"],["rand","完全隨機"]].map(([k,t])=>`<button class="pill${D.order===k?' on':''}${k==="cram"&&near?' rec':''}" data-act="dorder" data-v="${k}">${t}${k==="cram"&&near?'<span class="rt">推薦</span>':''}</button>`).join("");
+  const HINT={due:"只出記憶曲線排到今天（含逾期）該複習的"+LBL.item+"。答錯隔天再出，答對間隔逐次拉長，但一定排在跑考前。",
+    cram:"不管排程，依不熟程度出題：最近答錯 → 用猜的 → 答得慢 → 沒練過 → 答對次數少。",
+    new:"先出沒練過的，再出錯題，最後才是答對過的。",only:"只出還沒練過的"+LBL.item+"。",wrong:"先出最近答錯的，再出沒練過的，最後才是答對過的。",rand:"選定範圍內完全隨機出題。"};
+  const n=buildCount();
+  return `<div class="stack dp"><header class="pagehead"><h2><span class="mk">跑考練習</span></h2><div class="en">${D.mode==="choice"?"看圖選出正確答案，選完立刻看每個選項的說明":"看講義原圖，先自己說出名稱與"+LBL.f+"，再看答案、自評對錯"}</div></header>
+   ${F.modes.length>1?`<div class="chips" role="group" aria-label="作答模式">${F.modes.map(m=>`<button class="pill${D.mode===m?' on':''}" data-act="dmode" data-v="${m}">${m==="choice"?"選擇題":"單字卡"}</button>`).join("")}</div>`:""}
+   ${bookEntry()}
+   <section class="card"><div class="spread"><h3><span class="step">1</span>選擇範圍</h3><div class="row"><button class="ghost" data-act="dall" data-v="1">全選</button><button class="ghost" data-act="dall" data-v="0">全不選</button></div></div>
+     <div class="units">${units}</div></section>
+   <section class="card"><h3><span class="step">2</span>題數與順序</h3>
+     <div class="chips">${counts}</div>${HASMUST?`<div class="chips" role="group" aria-label="必考篩選"><button class="pill${!D.must?' on':''}" data-act="dmust" data-v="0">全部 ${unitIds().length}</button><button class="pill${D.must?' on':''}" data-act="dmust" data-v="1">★ 只出必考 ${unitIds().filter(i=>I[i].must).length}</button></div>`:""}<div class="chips">${orders}</div><small class="muted">${D.must&&HASMUST?"只從標了必考的"+LBL.item+"裡出題，再照下面的順序排。":""}${HINT[D.order]}</small>
+     <div class="lab2" style="margin:4px 0 0">每站限時</div><div class="chips">${[[0,"不限時"],[15,"15 秒"],[30,"30 秒"],[60,"60 秒"]].map(s=>`<button class="pill${D.sec===s[0]?' on':''}" data-act="dsec" data-v="${s[0]}">${s[1]}</button>`).join("")}</div>
+     <small class="muted">${D.mode==="choice"?"限時到了直接判為答錯，並顯示正解。":"限時到了會自動翻出答案，再由你自評對錯。"}</small></section>
+   <section class="card tape startcard">
+     <div class="selbox">已選 <b>${sel.length}</b> 個${LBL.item}，其中 <b class="bl">${selNew}</b> 個沒練過${n!==sel.length?`；這一輪會出 <b>${n}</b> 題`:''}</div>
+     <div class="actions"><button class="pill primary" id="dstart" data-act="dstart" aria-disabled="${n?'false':'true'}">開始練習</button>
+       ${nS?`<button class="pill" data-act="dfav">★ 只練收藏（${nS}）</button>`:''}${nNW?`<button class="pill" data-act="dwrong">只練錯題（${nNW}）</button>`:''}</div>
+     ${n?'':`<small class="muted">${sel.length?'這個順序目前沒有可出的題目，換一個順序試試。':'請至少選一個章節。'}</small>`}
+     ${D.undo?`<div class="note g" id="undobar">剛才清除了 ${D.undo.n} 個${LBL.item}的作答紀錄　<button class="jump" data-act="wundo" style="min-height:44px">↩ 復原紀錄</button></div>`:''}
+     ${D.confirm?`<div class="confirm"><span>確定要清除全部 ${nRec} 個${LBL.item}的作答紀錄嗎？錯題本會歸零；收藏會保留。</span><div class="row"><button class="pill bad" data-act="wclear2">確定清除</button><button class="pill" data-act="wcancel">取消</button></div></div>`
+       :`<div class="spread"><span class="muted" style="font-size:.85rem">想從頭再練一次？</span><button class="ghost" data-act="wclear">清除作答紀錄</button></div>`}
+   </section></div>`;}
+function buildCount(){const sel=selIds();let m=sel.length;if(D.order==="due")m=sel.filter(isDue).length;else if(D.order==="only")m=sel.filter(i=>!S.rec[RK(i)]).length;
+  return D.count==="all"?m:Math.min(m,D.count);}
+
+/* ---------- 跑考練習：作答與總檢討 ---------- */
+function answerHTML(it){return `<div class="flip"><div class="big">${NM(it)}</div><div class="ans"><b>${LBL.f}：</b>${esc(plainTxt(it.f.join("；")))}<br><b>${LBL.c}：</b>${esc(plainTxt(it.c.join("；")))}</div></div>`;}
+function drillQuiz(){const r=D.run,cur=r.q[r.i],it=I[cur.id],n=r.q.length,last=r.i===n-1,judged=cur.ok!=null;
+  const dots=r.q.map((x,i)=>`<button class="${x.ok===true?'ok':x.ok===false?'no':i===r.i?'cur':''}${i===r.i?' at':''}" data-act="dgo" data-i="${i}" aria-label="跳到第 ${i+1} 題${x.ok===true?'（答對）':x.ok===false?'（答錯）':''}"></button>`).join("");
+  let body;
+  if(D.mode==="choice"&&!judged)body=choiceHTML(it,cur,false);
+  else if(!cur.flip)body=`<div class="flip"><div class="muted">先在心裡說出名稱和${LBL.f}，再按「看答案」</div></div><div class="rowc"><button class="pill primary wide" data-act="dflip">看答案</button></div>`;
+  else if(!judged)body=answerHTML(it)+`<div class="lab2" style="text-align:center">${cur.late?'時間到。':''}你剛剛答對了嗎？</div><div class="two"><button class="pill bad" data-act="dcard" data-v="no">✗ 答錯</button><button class="pill good" data-act="dcard" data-v="ok">✓ 答對</button></div>`;
+  else{const p=S.rec[RK(cur.id)];
+    body=`<div class="vrow"><div class="verdict ${cur.ok?'ok':'no'}">${cur.ok?'答對了！':'答錯了'}</div><button class="pill primary" data-act="dnext">${last?'看結果':'下一題 →'}</button></div>
+     <div class="row sched" id="nextdue"><span>下次複習：<b>${dueLabel(effDue(cur.id))}</b>${cur.g?'（用猜的，當成答錯）':cur.ok?(p&&p.sl?'（這題答得比較久，間隔縮短）':''):'（已進錯題本）'}</span>${cur.ok?`<button class="pill sm${cur.g?' on':''}" data-act="dguess" aria-pressed="${!!cur.g}">🎲 用猜的</button>`:''}</div>
+     ${D.mode==="choice"?choiceHTML(it,cur,true):""}${answerHTML(it)}
+     <div class="row"><button class="pill out sm" data-act="dx" data-id="${cur.id}">輸出這題（可複製文字）</button><button class="jump" data-act="jump" data-id="${cur.id}">看${LBL.item}卡</button></div>${xbox(r.x[cur.id],"x-"+cur.id)}`;}
+  return `<div class="stack dp">
+   <div class="rail"><div class="spread"><span class="mono muted">${r.i+1} / ${n}・第 ${chNo(cur.id)} 章${r.label?'・'+esc(r.label):''}</span><button class="ghost" data-act="dquit">結束並檢討</button></div>
+     <div class="dots" role="navigation" aria-label="題目進度，點選可跳到該題">${dots}</div></div>
+   <section class="card tape drillcard">
+     <div class="spread"><span class="clock" id="elapsed">⏱ ${cur.flip?'作答時間':'作答中'} ${fmtMs(cur.ms)}</span><span class="row">${D.sec&&!cur.flip?`<span class="mono muted" id="tleft">剩 ${D.sec} 秒</span>`:''}<button class="pill sm starb${S.star[cur.id]?' on':''}" data-act="dstar" data-id="${cur.id}" aria-pressed="${!!S.star[cur.id]}">${S.star[cur.id]?'★ 已收藏':'☆ 收藏'}</button></span></div>
+     ${D.sec&&!cur.flip?'<div class="timer"><i id="tbar"></i></div>':''}
+     <div class="qhead"><span class="qno">${String(r.i+1).padStart(2,"0")}</span><b>${esc(D.mode==="choice"&&it.mc&&it.mc.q||LBL.question||"這是什麼？")}</b></div>
+     ${(()=>{const im=cur.flip&&it.orig?it.orig:it.img;return `<button class="photo" data-act="zoom" data-img="${im}" data-cap="跑考練習" aria-label="放大圖片">${img(im,1)}</button>${cur.flip&&it.orig?'<div class="muted" style="font-size:.82rem;text-align:center">作答前遮住了圖上的標註，這是原圖</div>':''}`;})()}
+     ${body}
+     <div class="srcl mono">出處：${esc(LBL.source)} p.${it.p}${it.pp?`（印 ${it.pp}）`:""}</div></section>
+   <div class="nextbar"><button class="pill${r.i===0?' off':''}" data-act="dprev" aria-disabled="${r.i===0}">← 上一題</button>${judged?`<button class="pill primary" data-act="dnext">${last?'看結果':'下一題 →'}</button>`:`<small class="muted">${D.mode==="choice"?'選一個答案':cur.flip?'選「答對」或「答錯」':'先想好再看答案'}</small>`}</div></div>`;}
+function drillReview(){const r=D.run,L=r.q.filter(x=>x.ok!=null),right=L.filter(x=>x.ok).length,pct=L.length?Math.round(right/L.length*100):0;
+  const tot=L.reduce((a,x)=>a+x.ms,0),wrong=L.filter(x=>!x.ok),shown=D.rf==="wrong"?wrong:L;
+  const byC={};L.forEach(x=>{const c=chOf(x.id).id;byC[c]=byC[c]||[0,0];byC[c][1]++;if(x.ok)byC[c][0]++;});
+  const ub=DCH.filter(c=>byC[c.id]).map(c=>`<div class="r"><span>第 ${CH.indexOf(c)+1} 章　${esc(c.t)}</span><span class="mono">${byC[c.id][0]}/${byC[c.id][1]}</span><span class="bar"><i style="width:${Math.round(byC[c.id][0]/byC[c.id][1]*100)}%"></i></span></div>`).join("");
+  const items=shown.map(x=>{const it=I[x.id];return `<section class="card rq ${x.ok?'ok':'no'}">
+     <div class="row"><span class="tag pg">第 ${chNo(x.id)} 章</span><span class="tag pg">⏱ ${fmtMs(x.ms)}</span>${x.g?'<span class="tag hl">用猜的</span>':''}<span class="tag hw">複習 ${dueLabel(effDue(x.id))}</span></div>
+     <span class="verdict ${x.ok?'ok':'no'}">${x.ok?'✓ 答對':'✗ 答錯'}</span>
+     <button class="photo sm" data-act="zoom" data-img="${it.orig||it.img}" data-cap="${NM(it)}" aria-label="放大圖片">${img(it.orig||it.img)}</button>
+     ${answerHTML(it)}
+     <div class="row"><button class="pill out sm" data-act="dx" data-id="${x.id}">輸出這題（可複製文字）</button><button class="jump" data-act="jump" data-id="${x.id}">看${LBL.item}卡</button></div>${xbox(r.x[x.id],"x-"+x.id)}</section>`;}).join("");
+  return `<div class="stack dp"><section class="card tape"><h3><span class="mk">這一輪的總檢討</span></h3>
+    <div class="scorecard">${ringSVG(right,null,L.length,`<b>${pct}%</b><span>答對 ${right}/${L.length}</span>`,1)}<div class="ub">${ub||'<span class="muted">這一輪還沒有作答。</span>'}</div></div>
+    <div class="mono muted" id="runtime" style="font-size:.88rem">⏱ 這輪總時間 ${fmtMs(tot)}${L.length?`　平均每題 ${Math.round(tot/L.length/100)/10} 秒`:''}</div></section>
+   <div class="spread"><div class="chips"><button class="pill${D.rf==="all"?' on':''}" data-act="drf" data-v="all">全部題目</button><button class="pill${D.rf==="wrong"?' on':''}" data-act="drf" data-v="wrong">只看錯題（${wrong.length}）</button></div>
+     <div class="chips">${wrong.length?`<button class="pill out" data-act="dxround">輸出這輪錯題（${wrong.length}）</button><button class="pill out" data-act="dpdfround">這輪錯題 PDF</button><button class="pill" data-act="dredo">重練這輪錯題</button>`:''}<button class="pill primary" data-act="dhome">回到跑考練習</button></div></div>
+   ${xbox(r.x.round,"x-round")}
+   ${items||`<p class="muted">${L.length?'這一輪沒有錯題。':'這一輪還沒有作答。'}</p>`}
+   <div class="nextbar"><span></span><button class="pill primary" data-act="dhome">回到跑考練習</button></div></div>`;}
+function drillPage(){return !D.run?drillSetup():D.run.done?drillReview():drillQuiz();}
+
+/* ---------- 錯題本與收藏本 ---------- */
+let W={sel:{},sort:"ch",out:""}, B={sel:{},sort:"ch",out:"",undo:[]};
+const byCh=(a,b)=>CH.indexOf(chOf(a))-CH.indexOf(chOf(b));
+function wrongIds(){const ids=wrongSet();
+  if(W.sort==="n")ids.sort((a,b)=>S.rec[RK(b)].w-S.rec[RK(a)].w||byCh(a,b));
+  else if(W.sort==="due")ids.sort((a,b)=>effDue(a)-effDue(b)||byCh(a,b));
+  else ids.sort(byCh);return ids;}
+function starIds(){const ids=starSet();if(B.sort==="t")ids.sort((a,b)=>S.star[b]-S.star[a]||byCh(a,b));else ids.sort(byCh);return ids;}
+function bookHead(pre,ids,sel,cols){const allOn=ids.length&&sel.length===ids.length;
+  return `<colgroup>${cols.map((_,k)=>`<col class="c${k}">`).join("")}</colgroup><thead><tr><th class="ck"><label><input type="checkbox" data-act="${pre}all" ${allOn?'checked':''} aria-label="全選"></label></th>${cols.slice(1).map(c=>`<th>${c}</th>`).join("")}</tr></thead>`;}
+function bookRows(pre,ids,selMap,grouped,cells){let last=null;const n=cells(ids[0]||"").length+3;
+  return ids.map(id=>{const it=I[id],c=chOf(id),on=!!selMap[id];let g="";
+    if(grouped&&c!==last){last=c;g=`<tr class="grp"><td colspan="${n}">第 ${chNo(id)} 章　${esc(c.t)}</td></tr>`;}
+    return g+`<tr class="${on?'on':''}"><td class="ck"><label><input type="checkbox" data-act="${pre}sel" data-id="${id}" ${on?'checked':''} aria-label="勾選這個${LBL.item}"></label></td>
+      <td class="u"><span class="tag pg">第 ${chNo(id)} 章</span></td>
+      <td class="nm"><b>${NM(it)}</b><button class="jump" data-act="jump" data-id="${id}">看${LBL.item}卡</button></td>${cells(id).join("")}</tr>`;}).join("");}
+function wrongPage(){const ids=wrongIds(),sel=ids.filter(i=>W.sel[i]),n=sel.length,fixed=ids.filter(i=>S.rec[RK(i)].l===1).length;
+  const cells=id=>{if(!id)return ["","",""];const p=S.rec[RK(id)];return [`<td class="cnt">${p.w}</td>`,`<td class="fix">${p.l===1?'<span class="okm" title="最近一次答對">✓</span>':'<span class="nom" title="最近一次答錯">✗</span>'}${p.g?'<div class="due">用猜的</div>':''}</td>`,`<td class="due">${dueLabel(effDue(id))}</td>`];};
+  return `<div class="stack dp">
+   <div class="wtools"><h2><span class="mk">錯題本</span> <span class="muted mono" style="font-size:.9rem">${ids.length} 個</span></h2>
+    <div class="row"><button class="pill ${n?'out':'off'}" data-act="wout" aria-disabled="${n?'false':'true'}">輸出勾選的錯題（${n}）</button><button class="pill ${n?'out':'off'}" data-act="wpdf" aria-disabled="${n?'false':'true'}">下載 PDF（${n}）</button><button class="pill ${n?'':'off'}" data-act="wgo" aria-disabled="${n?'false':'true'}">練習勾選的題目</button><button class="pill primary" data-act="go" data-r="home">回首頁</button></div></div>
+   <div class="chips"><button class="pill" data-act="go" data-r="drill">← 回跑考練習</button><button class="pill" data-act="go" data-r="starbook">⭐ 收藏本 ${starSet().length}</button><span class="muted" style="font-size:.85rem;align-self:center">今天到期 ${ids.filter(isDue).length} 個</span></div>
+   <div class="spread"><div class="chips"><span class="muted" style="font-size:.88rem;align-self:center">排列方式</span>${[["ch","照章節"],["n","照錯的次數（多→少）"],["due","照複習日"]].map(s=>`<button class="pill${W.sort===s[0]?' on':''}" data-act="wsort" data-v="${s[0]}">${s[1]}</button>`).join("")}</div>
+    <span class="muted" style="font-size:.85rem">已改正 ${fixed}／${ids.length} 個</span></div>
+   ${xbox(W.out,"wouttxt")}
+   <section class="card" style="padding:0;overflow:hidden">
+    ${ids.length?`<div class="tablebox"><table class="wtable">${bookHead("w",ids,sel,["","章節",LBL.item,"錯的次數","後來答對","下次複習"])}<tbody>${bookRows("w",ids,W.sel,W.sort==="ch",cells)}</tbody></table></div>`
+     :`<p class="muted" style="padding:20px;margin:0">目前沒有錯題。到「跑考練習」作答，答錯的${LBL.item}會自動收進這裡，隔天再出一次。</p>`}
+   </section>
+   <small class="muted">「錯的次數」是累計答錯幾次；「後來答對」看最近一次作答：最近一次答對打 ✓，還沒答對或又答錯打 ✗。答錯過的${LBL.item}會一直留在錯題本，清除作答紀錄後歸零。勾選後按「輸出勾選的錯題」會複製成文字。</small>
+   <section class="card"><h3 style="font-size:1rem">記憶曲線怎麼排</h3><ul style="margin:6px 0 0;padding-left:1.2em;font-size:.92rem">
+     <li>答錯：明天再出。</li><li>答對：間隔 1→2→4→7→14→30 天逐次拉長。</li>
+     <li>答對但比自己平均慢很多（約 1.8 倍且超過 12 秒）：間隔只小幅拉長。超過 2 分鐘或切到別的分頁的時間不算。</li>
+     <li>答對後按「🎲 用猜的」：當成答錯來排，明天再出。</li><li>複習日最晚排在跑考前一天，間隔最長約剩餘天數的一半。</li></ul></section></div>`;}
+function starPage(){const ids=starIds(),sel=ids.filter(i=>B.sel[i]),n=sel.length;const u=B.undo.length?B.undo[B.undo.length-1]:null;
+  const cells=id=>{if(!id)return ["",""];const p=S.rec[RK(id)];return [`<td class="cnt">${p&&p.w?p.w:0}</td>`,`<td class="fix">${!p?'<span class="muted" title="還沒練過">—</span>':p.l===1?'<span class="okm" title="最近一次答對">✓</span>':'<span class="nom" title="最近一次答錯">✗</span>'}</td>`];};
+  return `<div class="stack dp">
+   <div class="wtools"><h2>⭐ <span class="mk">收藏本</span> <span class="muted mono" style="font-size:.9rem">${ids.length} 個</span></h2>
+    <div class="row"><button class="pill ${n?'out':'off'}" data-act="bout" aria-disabled="${n?'false':'true'}">輸出勾選的收藏（${n}）</button><button class="pill ${n?'out':'off'}" data-act="bpdf" aria-disabled="${n?'false':'true'}">下載 PDF（${n}）</button><button class="pill ${n?'':'off'}" data-act="bgo" aria-disabled="${n?'false':'true'}">練習勾選的題目</button><button class="pill ${n?'':'off'}" data-act="bun" aria-disabled="${n?'false':'true'}">取消收藏勾選的題目</button><button class="pill primary" data-act="go" data-r="home">回首頁</button></div></div>
+   <div class="chips"><button class="pill" data-act="go" data-r="drill">← 回跑考練習</button><button class="pill" data-act="go" data-r="wrongbook">錯題本 ${wrongSet().length}</button></div>
+   ${u?`<div class="note g" id="starundo">剛才取消收藏了 ${Object.keys(u).length} 個${B.undo.length>1?`（還可以再往回復原 ${B.undo.length-1} 次）`:''}　<button class="jump" data-act="bundo" style="min-height:44px">↩ 復原</button></div>`:''}
+   <div class="chips"><span class="muted" style="font-size:.88rem;align-self:center">排列方式</span>${[["ch","照章節"],["t","照收藏時間（新→舊）"]].map(s=>`<button class="pill${B.sort===s[0]?' on':''}" data-act="bsort" data-v="${s[0]}">${s[1]}</button>`).join("")}</div>
+   ${xbox(B.out,"bouttxt")}
+   <section class="card" style="padding:0;overflow:hidden">
+    ${ids.length?`<div class="tablebox"><table class="wtable">${bookHead("b",ids,sel,["","章節",LBL.item,"錯的次數","最近作答"])}<tbody>${bookRows("b",ids,B.sel,B.sort==="ch",cells)}</tbody></table></div>`
+     :`<p class="muted" style="padding:20px;margin:0">還沒有收藏。在跑考練習作答時按右上的「☆ 收藏」，或在各章的${LBL.item}卡按「☆ 收藏」，答對的也可以收藏，收藏的${LBL.item}會出現在這裡。</p>`}
+   </section>
+   <small class="muted">「最近作答」：✓ 最近一次答對、✗ 最近一次答錯、— 還沒練過。取消收藏後可以按「↩ 復原」，連續取消多次可以一次一次往回復原（重新整理網頁前有效）。</small></div>`;}
+function practiceBox(){const tot=allIds().length,done=allIds().filter(i=>S.rec[RK(i)]).length,good=allIds().filter(i=>S.rec[RK(i)]&&S.rec[RK(i)].l===1&&!S.rec[RK(i)].g).length;
+  const nDue=dueSet().length,nW=wrongSet().length,nS=starSet().length;
+  return `<section class="card pbox" id="pbox">${ringSVG(done,good,tot,`<b>${done}</b><span>/ ${tot}</span>`)}
+   <div class="pinfo"><div class="lab">跑考練習</div>
+    <div class="sub"><span class="dot b"></span>練過 ${done}　<span class="dot g"></span>最近答對 ${good}　今天到期 ${nDue}</div>
+    <div class="chips" style="margin-top:10px"><button class="pill primary" data-act="go" data-r="drill">開始練習</button>${nDue?`<button class="pill" data-act="dquick">複習到期 ${nDue}</button>`:''}<button class="pill${nW?' wb':''}" data-act="go" data-r="wrongbook">錯題本 ${nW}</button><button class="pill" data-act="go" data-r="starbook">⭐ 收藏本 ${nS}</button></div></div></section>`;}
+
+/* ---------- 外框 ---------- */
+const root=document.createElement("div");root.id="app";document.body.appendChild(root);
+function shell(){
+  const c=CH.find(x=>x.id===route);
+  const title=c?c.t:route==="wrongbook"?"錯題本":route==="starbook"?"收藏本":(TABS.find(t=>t[0]===route)||TABS[0])[1];
+  root.innerHTML=`<header class="top"><div class="top-in">
+    ${route!=="home"?'<button class="ibtn" data-act="go" data-r="home" aria-label="回首頁">← 首頁</button>':''}
+    <div class="top-title">${route==="home"?esc(SD.site.topTitle||SD.site.h1):esc(title)}</div>
+    <button class="ibtn" data-act="search" aria-label="搜尋">搜尋</button>
+    <button class="ibtn${S.mask?' on':''}" data-act="mask" aria-pressed="${S.mask}">${S.mask?'遮重點：開':'遮重點'}</button></div></header>
+   <div class="shell"><nav class="side" aria-label="目錄">
+     <div class="cd">距離跑考 ${cdText()}${cdUnit()}</div>
+     <button data-act="go" data-r="home" class="${route==="home"?'on':''}">首頁</button>
+     ${F.atlas?`<div class="sec">章節</div>${CH.map((x,i)=>`<button data-act="go" data-r="${x.id}" class="${route===x.id||(GCH&&x.id===GCH.id&&route==="trays")?'on':''}">${i+1}. ${esc(x.t)}${S.done[x.id]?' ✓':''}</button>`).join("")}`:""}
+     <div class="sec">複習工具</div>${[["key","講義標記（必考）"],["drill","跑考練習"],["wrongbook","錯題本"],["starbook","收藏本"],["mn","口訣總表"],["cmp","易混淆對照"]].filter(t=>(F.drill||!["drill","wrongbook","starbook"].includes(t[0]))&&(t[0]!=="mn"||MN.length)&&(t[0]!=="cmp"||CMP.length)).map(t=>`<button data-act="go" data-r="${t[0]}" class="${route===t[0]?'on':''}">${t[1]}</button>`).join("")}
+   </nav><main class="wrap" id="main"></main></div>
+   <nav class="tabs" aria-label="分頁" style="--tabs:${TABS.length}">${TABS.map(t=>`<button data-act="go" data-r="${t[0]}" class="${route===t[0]||(t[0]==="trays"&&GCH&&route===GCH.id)||(t[0]==="drill"&&(route==="wrongbook"||route==="starbook"))?'on':''}">${t[1]}</button>`).join("")}</nav>`;}
+function render(){
+  stopTimer();
+  document.body.classList.toggle("mask",!!S.mask);
+  document.body.classList.toggle("imgonly",imgOnly);
+  document.body.classList.toggle("nodrill",!F.drill);document.body.classList.toggle("noatlas",!F.atlas);
+  shell();
+  const c=CH.find(x=>x.id===route);
+  let h;
+  if((GCH&&route===GCH.id)||route==="trays")h=traysPage();
+  else if(c)h=chapter(c);
+  else if(route==="key")h=keyPage();
+  else if(route==="drill")h=drillPage();
+  else if(route==="wrongbook")h=wrongPage();
+  else if(route==="starbook")h=starPage();
+  else if(route==="cmp")h=cmpPage();
+  else if(route==="mn")h=mnPage();
+  else h=home();
+  $("#main").innerHTML=h;
+  if(pendingScroll){const el=document.getElementById(pendingScroll);pendingScroll=null;if(el){el.scrollIntoView({block:"start"});window.scrollBy(0,-70);}}
+  if(route==="drill"){const cur=curQ();if(cur&&isOpen(cur))startTimer();}
+}
+function keepScroll(fn){const y=window.scrollY;fn();window.scrollTo(0,y);}
+function toast(t,ms,cls){const o=$(".toast");if(o)o.remove();const d=document.createElement("div");d.className="toast"+(cls?" "+cls:"");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2200);}
+
+/* ---------- 放大 ---------- */
+let LB=null;
+function openLB(btn){const list=[...document.querySelectorAll('#main [data-act="zoom"]')];
+  LB={list:list.map(b=>({img:b.dataset.img,cap:b.dataset.cap||""})),i:Math.max(0,list.indexOf(btn)),z:1};drawLB();}
+function drawLB(){let el=$(".lb");if(!el){el=document.createElement("div");el.className="lb";document.body.appendChild(el);}
+  const cur=LB.list[LB.i],d=DIM[cur.img];const hide=S.mask||route==="drill"||/測驗/.test(cur.cap);
+  el.innerHTML=`<div class="lb-bar"><button data-act="lbprev" aria-label="上一張">‹</button><button data-act="lbout" aria-label="縮小">－</button><button data-act="lbin" aria-label="放大">＋</button><button data-act="lbnext" aria-label="下一張">›</button><button data-act="lbclose">關閉</button></div>
+   <div class="lb-view"><img src="${figSrc(cur.img)}" alt="" style="width:${Math.round(LB.z*100)}%;max-width:${Math.round(d[0]*1.6*LB.z)}px"></div>
+   <div class="lb-cap">${hide?'':esc(cur.cap)+'　'}${LB.i+1} / ${LB.list.length}</div>`;}
+function closeLB(){const el=$(".lb");if(el)el.remove();LB=null;}
+
+/* ---------- 搜尋 ---------- */
+function openSearch(){const el=document.createElement("div");el.className="sheet";el.id="sheet";
+  el.innerHTML=`<div class="sheet-in"><div class="srow"><input id="sq" type="search" placeholder="${esc(LBL.searchHint||"輸入英文或中文")}" aria-label="搜尋"><button class="pill" data-act="sclose">關閉</button></div><div id="shits"></div></div>`;
+  document.body.appendChild(el);const q=$("#sq");q.addEventListener("input",()=>drawHits(q.value));q.focus();drawHits("");}
+function drawHits(v){v=v.trim().toLowerCase();const box=$("#shits");if(!box)return;
+  if(!v){box.innerHTML='<p class="muted">可搜尋'+LBL.item+'名稱、'+LBL.f+'、'+LBL.c+'、'+LBL.group+'清單與口訣。</p>';return;}
+  const hits=[];
+  Object.entries(I).forEach(([id,it])=>{const txt=[it.n,it.z,it.f.join(" "),it.c.join(" "),it.ef||"",it.ec||"",it.hw||""].join(" ").toLowerCase();
+    if(txt.includes(v))hits.push(`<button class="hit" data-act="jump" data-id="${id}"><b>${NM(it)}</b><small>${esc(chOf(id).t)}｜${esc(plainTxt(it.f[0]))}</small></button>`);});
+  Object.entries(T).forEach(([tid,t])=>t.list.forEach(r=>{if((r[1]+" "+r[2]+" "+r[4]+" "+r[6]).toLowerCase().includes(v))hits.push(`<button class="hit" data-act="gotray" data-id="${tid}"><b>${esc(r[1])}(${esc(r[2])})</b><small>${esc(t.z)} ${r[0]} 號</small></button>`);}));
+  MN.forEach(m=>{if((m.topic+m.mn+m.ans).toLowerCase().includes(v))hits.push(`<button class="hit" data-act="gomn" data-id="${m.id}"><b>口訣：${esc(m.mn)}</b><small>${esc(plainTxt(m.topic))}</small></button>`);});
+  box.innerHTML=hits.length?hits.slice(0,60).join(""):'<p class="muted">找不到符合的內容。</p>';}
+function closeSearch(){const el=$("#sheet");if(el)el.remove();}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click",ev=>{try{
+  const k=ev.target.closest(".k");
+  if(k&&S.mask&&!ev.target.closest("[data-act]")){k.classList.toggle("show");return;}
+  if(k&&S.mask&&ev.target.closest('[data-act="jump"],[data-act="go"]')===null&&ev.target.closest("[data-act]")&&!k.classList.contains("show")){/* 交給下方 */}
+  const b=ev.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act;
+  if(a==="go"){closeSearch();chFilter="all";go(b.dataset.r);window.scrollTo(0,0);}
+  else if(a==="mask"){S.mask=!S.mask;save();keepScroll(render);}
+  else if(a==="search")openSearch();
+  else if(a==="sclose")closeSearch();
+  else if(a==="jump"){closeSearch();closeLB();const id=b.dataset.id,c=chOf(id);chFilter="all";go(c.id,"i-"+id);}
+  else if(a==="gotray"){closeSearch();go("trays",b.dataset.id);}
+  else if(a==="gomn"){closeSearch();mnFilter="all";go("mn",b.dataset.id);}
+  else if(a==="scroll"){const el=document.getElementById(b.dataset.id);if(el){el.scrollIntoView({block:"start"});window.scrollBy(0,-70);}}
+  else if(a==="star"){const id=b.dataset.id;if(S.star[id])delete S.star[id];else S.star[id]=Date.now();save();keepScroll(render);}
+  else if(a==="chf"){chFilter=b.dataset.f;keepScroll(render);}
+  else if(a==="imgonly"){imgOnly=!imgOnly;keepScroll(render);}
+  else if(a==="keyf"){keyFilter=b.dataset.f;keepScroll(render);}
+  else if(a==="mnf"){mnFilter=b.dataset.f;keepScroll(render);}
+  else if(a==="zoom")openLB(b);
+  else if(a==="lbclose")closeLB();
+  else if(a==="lbin"){LB.z=Math.min(4,LB.z+0.5);drawLB();}
+  else if(a==="lbout"){LB.z=Math.max(0.5,LB.z-0.5);drawLB();}
+  else if(a==="lbprev"){LB.i=(LB.i-1+LB.list.length)%LB.list.length;LB.z=1;drawLB();}
+  else if(a==="lbnext"){LB.i=(LB.i+1)%LB.list.length;LB.z=1;drawLB();}
+  else if(a==="ans"){const key=b.dataset.c+"#"+b.dataset.i;if(S.quiz[key]!=null)return;S.quiz[key]=+b.dataset.j;save();
+    keepScroll(()=>{render();const d=document.getElementById("quiz-"+b.dataset.c);if(d)d.open=true;});}
+  else if(a==="requiz"){const c=b.dataset.c;Object.keys(S.quiz).forEach(k=>{if(k.startsWith(c+"#"))delete S.quiz[k];});save();
+    keepScroll(()=>{render();const d=document.getElementById("quiz-"+c);if(d)d.open=true;});}
+  else if(a==="done"){const c=b.dataset.c;const qs=QZ[c]||[];const nA=qs.filter((_,i)=>S.quiz[c+"#"+i]!=null).length;
+    if(nA<qs.length){toast(`還有 ${qs.length-nA} 題沒作答`);const d=document.getElementById("quiz-"+c);if(d)d.open=true;return;}
+    if(S.done[c])delete S.done[c];else S.done[c]=1;save();keepScroll(render);}
+  else if(a==="copy"){const t=PROMPT;const ok=()=>toast("已複製提示詞");
+    const fb=()=>{const p=$("#prompt");const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("已選取文字，請按複製");};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();}
+  else if(a==="editdate"){const r=$("#daterow");if(r)r.hidden=!r.hidden;}
+  else if(a==="savedate"){const v=$("#examdate").value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)){S.exam=v;save();render();toast("已更新跑考日期");}else toast("請選一個日期");}
+  else if(a==="resetdate"){S.exam="";save();render();toast("已恢復預設日期");}
+  else if(a==="dunit"){if(b.checked)D.units.add(b.dataset.id);else D.units.delete(b.dataset.id);keepScroll(render);}
+  else if(a==="dall"){D.units=new Set(b.dataset.v==="1"?DCH.map(c=>c.id):[]);keepScroll(render);}
+  else if(a==="dcount"){D.count=b.dataset.v==="all"?"all":+b.dataset.v;keepScroll(render);}
+  else if(a==="dorder"){D.order=b.dataset.v;keepScroll(render);}
+  else if(a==="dmust"){D.must=b.dataset.v==="1";keepScroll(render);}
+  else if(a==="dsec"){D.sec=+b.dataset.v;keepScroll(render);}
+  else if(a==="dstart"){const ids=buildList();if(!ids.length){toast(selIds().length?"這個順序目前沒有可出的題目":"請至少選一個章節");return;}startRun(ids,"");}
+  else if(a==="dfav"){startRun(shuffle(starSet()),"收藏");}
+  else if(a==="dwrong"){startRun(shuffle(nowWrong()),"錯題");}
+  else if(a==="dquick"){startRun(shuffle(dueSet()),"今天到期");}
+  else if(a==="dredo"){startRun(shuffle(D.run.q.filter(x=>x.ok===false).map(x=>x.id)),"重練錯題");}
+  else if(a==="dquit"){D.run.done=true;render();window.scrollTo(0,0);}
+  else if(a==="dhome"){D.run=null;route="drill";try{location.hash="drill";}catch(e){}render();window.scrollTo(0,0);}
+  else if(a==="drf"){D.rf=b.dataset.v;keepScroll(render);}
+  else if(a==="dgo"){D.run.i=+b.dataset.i;render();}
+  else if(a==="dprev"){if(D.run.i>0){D.run.i--;render();window.scrollTo(0,0);}}
+  else if(a==="dnext"){const r=D.run;if(r.q[r.i].ok==null)return;if(r.i===r.q.length-1)r.done=true;else r.i++;render();window.scrollTo(0,0);}
+  else if(a==="dflip"){const cur=curQ();if(cur&&!cur.flip){cur.flip=true;keepScroll(render);}}
+  else if(a==="dopt"){const cur=curQ();if(!cur||cur.ok!=null)return;const it=I[cur.id];cur.pick=+b.dataset.v;cur.flip=true;cur.ok=cur.pick===it.mc.a;record(cur.id,cur.ok,cur.ms);keepScroll(render);}
+  else if(a==="dmode"){D.mode=b.dataset.v;D.run=null;D.confirm=false;D.undo=null;W.sel={};W.out="";B.sel={};B.out="";keepScroll(render);}
+  else if(a==="dloff"){saveOffline("dloff","下載離線版");}
+  else if(a==="dltpl"){(async()=>{let dl=null;try{dl=(window.claude&&window.claude.use)?await window.claude.use("downloads"):null;}catch(e){dl=null;}
+    if(dl){try{await dl.save({filename:"template.html",data:templateHTML()});toast("已下載 template.html");}catch(e){toast(e&&e.code==="declined"?"已取消下載":"無法下載，請改按「複製模板」");}return;}
+    try{const x=document.createElement("a");x.href=URL.createObjectURL(new Blob([templateHTML()],{type:"text/html"}));x.download="template.html";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove();},1000);toast("已下載 template.html");}catch(e){toast("無法下載，請改按「複製模板」");}})();}
+  else if(a==="copytpl"){const t=templateHTML();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast("模板已複製",800,"copied")).catch(()=>toast("複製失敗，請改用下載"));else toast("複製失敗，請改用下載");}
+  else if(a==="dcard"){const cur=curQ();if(!cur||!cur.flip||cur.ok!=null)return;cur.ok=b.dataset.v==="ok";record(cur.id,cur.ok,cur.ms);keepScroll(render);}
+  else if(a==="dguess"){const cur=curQ(),p=cur&&S.rec[RK(cur.id)];if(!cur||!cur.ok||!p)return;
+    if(!cur.g){cur.prev={iv:p.iv,due:p.due};p.iv=0;p.due=twToday()+1;p.g=1;cur.g=true;}
+    else{p.iv=cur.prev.iv;p.due=cur.prev.due;p.g=0;cur.g=false;}save();keepScroll(render);}
+  else if(a==="dstar"){const id=b.dataset.id;if(S.star[id]){delete S.star[id];toast("已取消收藏");}else{S.star[id]=Date.now();toast("已收藏，可在收藏本查看");}save();keepScroll(render);}
+  else if(a==="dx"){const t=outText([b.dataset.id]);D.run.x[b.dataset.id]=t;keepScroll(render);copyText(t);}
+  else if(a==="dpdfround"){const ids=D.run.q.filter(x=>x.ok===false).map(x=>x.id);pdfExport(pdfBlocksI(ids),"這輪錯題",b);}
+  else if(a==="wpdf"){const ids=wrongIds().filter(i=>W.sel[i]);if(!ids.length){toast("先勾選要輸出的"+LBL.item+"");return;}pdfExport(pdfBlocksI(ids),"錯題本",b);}
+  else if(a==="bpdf"){const ids=starIds().filter(i=>B.sel[i]);if(!ids.length){toast("先勾選要輸出的"+LBL.item+"");return;}pdfExport(pdfBlocksI(ids),"收藏本",b);}
+  else if(a==="dxround"){const ids=D.run.q.filter(x=>x.ok===false).map(x=>x.id);const t=outText(ids);D.run.x.round=t;keepScroll(render);copyText(t);}
+  else if(a==="wsort"){W.sort=b.dataset.v;keepScroll(render);}
+  else if(a==="wsel"){W.sel[b.dataset.id]=b.checked;keepScroll(render);}
+  else if(a==="wall"){const ids=wrongSet();const all=ids.every(i=>W.sel[i]);ids.forEach(i=>W.sel[i]=!all);keepScroll(render);}
+  else if(a==="wgo"){const ids=wrongIds().filter(i=>W.sel[i]);if(!ids.length){toast("先勾選要練習的"+LBL.item+"");return;}startRun(shuffle(ids),"錯題本勾選");}
+  else if(a==="wout"){const ids=wrongIds().filter(i=>W.sel[i]);if(!ids.length){toast("先勾選要輸出的"+LBL.item+"");return;}W.out=outText(ids);keepScroll(render);copyText(W.out);}
+  else if(a==="bsort"){B.sort=b.dataset.v;keepScroll(render);}
+  else if(a==="bsel"){B.sel[b.dataset.id]=b.checked;keepScroll(render);}
+  else if(a==="ball"){const ids=starSet();const all=ids.every(i=>B.sel[i]);ids.forEach(i=>B.sel[i]=!all);keepScroll(render);}
+  else if(a==="bgo"){const ids=starIds().filter(i=>B.sel[i]);if(!ids.length){toast("先勾選要練習的"+LBL.item+"");return;}startRun(shuffle(ids),"收藏本勾選");}
+  else if(a==="bout"){const ids=starIds().filter(i=>B.sel[i]);if(!ids.length){toast("先勾選要輸出的"+LBL.item+"");return;}B.out=outText(ids);keepScroll(render);copyText(B.out);}
+  else if(a==="bun"){const ids=starIds().filter(i=>B.sel[i]);if(!ids.length){toast("先勾選要取消收藏的"+LBL.item+"");return;}
+    const u={};ids.forEach(i=>{u[i]=S.star[i];delete S.star[i];});B.undo.push(u);B.out="";save();keepScroll(render);toast(`已取消收藏 ${ids.length} 個，可以按「↩ 復原」`);}
+  else if(a==="bundo"){const u=B.undo.pop();if(!u)return;Object.keys(u).forEach(i=>{S.star[i]=u[i];B.sel[i]=true;});save();keepScroll(render);toast("已復原收藏");}
+  else if(a==="wclear"){if(!modeKeys().length){toast("目前沒有作答紀錄");return;}D.confirm=true;keepScroll(render);}
+  else if(a==="wcancel"){D.confirm=false;keepScroll(render);}
+  else if(a==="wclear2"){const drop={},keep={};Object.keys(S.rec).forEach(k=>{(k.startsWith("C:")===(D.mode==="choice")?drop:keep)[k]=S.rec[k];});D.undo={rec:drop,tavg:S.tavg,known:S.known,sel:W.sel,n:Object.keys(drop).length};S.rec=keep;S.tavg={n:0,s:0};if(D.mode!=="choice")S.known={};W.sel={};W.out="";D.confirm=false;save();keepScroll(render);toast("已清除，可以按「↩ 復原紀錄」救回");}
+  else if(a==="wundo"){if(!D.undo)return;Object.assign(S.rec,D.undo.rec);S.tavg=D.undo.tavg;S.known=D.undo.known;W.sel=D.undo.sel;D.undo=null;save();keepScroll(render);toast("已復原作答紀錄");}
+}catch(e){console.error(e);toast("發生錯誤："+(e&&e.message||e));}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLB();closeSearch();}});
+
+route=parseHash();render();cloudInit();
+})();
+</script>
+</body></html>

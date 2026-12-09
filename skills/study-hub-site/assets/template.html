@@ -1,0 +1,888 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style id="theme">__THEME__</style>
+<style>
+/* 模板固定版面：改風格請改 theme.css，不要改這裡 */
+body {
+  background:
+    radial-gradient(60rem 28rem at 92% -6%, var(--wash), transparent 70%),
+    radial-gradient(40rem 22rem at -8% 104%, var(--wash), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.55;
+  min-height: 100vh;
+}
+.room {
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-block: clamp(24px, 4.5vw, 52px) 36px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: clamp(18px, 3vw, 30px);
+}
+
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.title { display: grid; gap: 10px; min-width: 0; }
+h1 {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(2.1rem, 7vw, 4.2rem);
+  line-height: 1.12;
+  letter-spacing: -.01em;
+}
+h1 span { display: block; }
+h1 em {
+  font-style: normal;
+  background: linear-gradient(transparent 68%, var(--highlight) 68%, var(--highlight) 92%, transparent 92%);
+}
+.lede { margin: 0; font-size: clamp(1rem, 1.8vw, 1.2rem); font-weight: 500; }
+
+.mascot-wrap { position: relative; flex: none; width: clamp(112px, 25vw, 230px); }
+.mascot-wrap svg { display: block; width: 100%; height: auto; }
+.bubble {
+  position: absolute;
+  top: 2%;
+  left: -24%;
+  background: var(--bubble);
+  color: var(--bubble-ink);
+  font-weight: 700;
+  font-size: clamp(.74rem, 1.8vw, 1.05rem);
+  padding: .3em .8em;
+  border-radius: 1em 1em 1em .2em;
+  transform: rotate(-8deg);
+  white-space: nowrap;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(14px, 2.4vw, 24px);
+  box-shadow: 0 18px 44px var(--shadow);
+  display: grid;
+  gap: 16px;
+}
+.panel-head { display: flex; align-items: center; gap: 10px; }
+.panel-head i { width: 12px; height: 12px; border-radius: 50%; background: var(--green); flex: none; }
+.panel-head h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+/* 網站模板面板 */
+.tpl-note { margin: 0; color: var(--ink-soft); font-size: .92rem; line-height: 1.7; }
+.tpl-note b { color: var(--ink); }
+.tpl-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tpl-btn {
+  font: inherit; text-align: left; cursor: pointer;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px 14px; display: grid; gap: 3px;
+}
+.tpl-btn b { font-size: 1rem; font-weight: 700; }
+.tpl-btn span { font-size: .78rem; color: var(--ink-soft); word-break: break-all; }
+.tpl-btn .tpl-ver { font-style: normal; font-size: .78rem; font-weight: 700; color: var(--green); }
+.tpl-btn .tpl-chg { font-size: .74rem; color: var(--ink-soft); line-height: 1.5; }
+.tpl-btn:hover { border-color: var(--green); }
+.tpl-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.tpl-btn[disabled] { opacity: .55; cursor: default; }
+@media (max-width: 720px) { .tpl-list { grid-template-columns: 1fr; } }
+
+/* 網頁製作教學 */
+.howto-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.howto-fold > summary::-webkit-details-marker { display: none; }
+.howto-fold > summary h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.howto-fold > summary .chev { margin-left: auto; font-size: .85rem; color: var(--ink-soft); }
+.howto-fold > summary .chev::after { content: "展開"; }
+.howto-fold[open] > summary .chev::after { content: "收合"; }
+.howto-fold > summary:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 8px; }
+.howto-body { display: grid; gap: 14px; margin-top: 14px; }
+/* 聯絡信箱（data.json 的 contact，可省） */
+.contact-body { display: grid; gap: 8px; margin-top: 14px; }
+.contact-mail { font-size: 1.05rem; font-weight: 700; color: var(--green-ink); word-break: break-all; text-decoration: underline; text-underline-offset: 3px; }
+.contact-mail:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+.contact-text { margin: 0; color: var(--ink-soft); font-size: .92rem; line-height: 1.7; }
+.howto-steps { margin: 0; padding-left: 1.3em; color: var(--ink-soft); font-size: .92rem; line-height: 1.8; }
+.howto-steps b { color: var(--ink); }
+.howto-note { margin: 0; color: var(--ink-soft); font-size: .86rem; line-height: 1.7; }
+.kit { border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.kit > summary {
+  list-style: none; cursor: pointer; padding: 12px 14px;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px;
+}
+.kit > summary::-webkit-details-marker { display: none; }
+.kit > summary::before {
+  content: "+"; align-self: center; flex: none; width: 1.25em; height: 1.25em;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--green); color: #fff; font-size: .8rem; font-weight: 700;
+}
+.kit[open] > summary::before { content: "\2212"; }
+.kit > summary:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.kit-title { font-size: 1rem; font-weight: 700; color: var(--ink); }
+.kit-time { font-size: .78rem; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kit-blurb { flex-basis: 100%; font-size: .8rem; color: var(--ink-soft); line-height: 1.5; padding-left: calc(1.25em + 10px); }
+.kit-body { padding: 0 14px 14px; display: grid; gap: 10px; }
+.kit-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.kit-row button {
+  font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
+  border-radius: 10px; padding: 8px 12px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--ink);
+}
+.kit-row button.main { background: var(--bubble); color: var(--bubble-ink); border-color: transparent; }
+.kit-row button:hover { opacity: .85; }
+.kit-row button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.kit-row button[disabled] { opacity: .55; cursor: default; }
+.kit-chg { margin: 0; font-size: .8rem; color: var(--ink-soft); line-height: 1.6; }
+.kit-pre {
+  margin: 0; max-height: 320px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; font-size: .78rem; line-height: 1.6; color: var(--ink);
+}
+.kit-toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  background: var(--ink); color: var(--panel); padding: 8px 14px; border-radius: 999px;
+  font-size: .88rem; font-weight: 700; box-shadow: 0 8px 24px var(--shadow); z-index: 50;
+}
+
+
+.subjects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.subject {
+  height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .15s ease-out, box-shadow .15s ease-out;
+}
+.subject:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.tile { border-radius: 12px; display: grid; place-items: center; padding: 10px; }
+.tile svg { display: block; width: min(100%, 132px); height: auto; }
+.t-blue { background: var(--tile-blue); }
+.t-yellow { background: var(--tile-yellow); }
+.t-rose { background: var(--tile-rose); }
+.t-lilac { background: var(--tile-lilac); }
+.t-mint { background: var(--tile-mint); }
+.t-peach { background: var(--tile-peach); }
+.t-sky { background: var(--tile-sky); }
+.label { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding-inline: 4px; }
+.label > div { min-width: 0; }
+.label h3 { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.label p { margin: 0; font-size: .8rem; color: var(--ink-soft); line-height: 1.3; }
+.ver { font-size: .78rem; font-weight: 500; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: .25em; }
+.label-two { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 10px; }
+@media (min-width: 481px) { .subject { grid-template-rows: auto 1fr; } }
+.links { display: flex; gap: 8px; min-width: 0; }
+.links a { flex: 1; text-align: center; background: var(--bubble); color: var(--bubble-ink); font-size: 1rem; font-weight: 700; line-height: 1.4; padding: 10px 8px; border-radius: 10px; text-decoration: none; white-space: nowrap; min-width: 0; }
+.links a:hover { opacity: .85; }
+.rows { display: grid; gap: 8px; min-width: 0; }
+.links.final a { background: var(--green); color: var(--btn-final-ink); }
+.links a:focus-visible, .subject a:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.arrow { flex: none; font-size: 1.15rem; font-weight: 700; color: var(--ink-soft); }
+
+/* 插圖 */
+.ln { stroke: var(--art-line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.nf { fill: none; }
+.tooth { fill: var(--art-tooth); }
+.eye { fill: var(--art-line); }
+.shine { fill: #ffffff; }
+.blush { fill: var(--art-blush); }
+.coral { fill: var(--art-coral); }
+.blue { fill: var(--art-blue); }
+.yellow { fill: var(--art-yellow); }
+.green { fill: var(--art-green); }
+.purple { fill: var(--art-purple); }
+.grey { fill: var(--art-grey); }
+.white { fill: #ffffff; }
+
+@media (max-width: 820px) {
+  .subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .subjects { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .subject { grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 10px; }
+  .label { padding-inline: 0; }
+  .links a { font-size: .94rem; padding: 9px 6px; }
+  .tile { padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subject { transition: none; }
+  .subject:hover { transform: none; }
+}
+
+/* 節慶裝飾（site.decor）：預設不顯示；"christmas"＝頂端燈串、飄雪、面板冬青 */
+.decor-lights, .decor-snow { display: none; }
+body.decor-christmas .room { padding-top: calc(clamp(24px, 4.5vw, 52px) + 26px); }
+body.decor-christmas .decor-lights {
+  display: block; position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+  height: 44px; pointer-events: none; z-index: 1; overflow: hidden;
+}
+.decor-lights svg { display: block; width: 100%; height: 44px; }
+.decor-lights .wire { fill: none; stroke: var(--ink-soft); stroke-width: 1.6; opacity: .55; }
+.decor-lights .cap { fill: var(--ink-soft); opacity: .7; }
+.decor-lights .bulb { animation: decor-twinkle 2.4s ease-in-out infinite; }
+@keyframes decor-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+body.decor-christmas .decor-snow {
+  display: block; position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+}
+.decor-snow i {
+  position: absolute; top: -12px; border-radius: 50%; background: var(--snow, #b4c6d8);
+  animation: decor-fall linear infinite; opacity: .85;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .decor-snow i { background: #f4f7fb; opacity: .55; } }
+:root[data-theme="dark"] .decor-snow i { background: #f4f7fb; opacity: .55; }
+@keyframes decor-fall { to { transform: translate3d(var(--dx, 20px), 105vh, 0); } }
+body.decor-christmas .room { position: relative; z-index: 1; }
+.decor-holly { display: none; }
+body.decor-christmas .decor-holly {
+  display: block; position: absolute; top: -20px; left: 18px; width: 64px; height: 44px; pointer-events: none;
+}
+body.decor-christmas .room > .panel:first-of-type { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  .decor-lights .bulb { animation: none; }
+  body.decor-christmas .decor-snow { display: none; }
+}
+
+/* 考試日期晶片與設定視窗 */
+.panel-head { justify-content: flex-start; }
+.exam-edit {
+  margin-left: auto; flex: none; font: inherit; font-size: .84rem; font-weight: 500; cursor: pointer;
+  color: var(--ink-soft); background: transparent; border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 12px;
+}
+.exam-edit:hover { border-color: var(--green); color: var(--ink); }
+.exam-edit:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.label .head { display: grid; gap: 2px; min-width: 0; }
+.exam { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: .82rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.exam:empty { display: none; }
+.exam b { font-weight: 700; color: var(--ink); }
+.exam .d { color: var(--green-ink); font-weight: 700; }
+.exam .soon { color: var(--warn); }
+.exam-mask {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
+  background: rgba(20, 28, 18, .45);
+  padding: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.exam-box {
+  background: var(--panel); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 18px; padding: 18px; width: min(520px, 100%); max-height: 100%; overflow: auto;
+  display: grid; gap: 14px; box-shadow: 0 20px 50px var(--shadow);
+}
+.exam-box h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.exam-box .note { margin: 0; font-size: .86rem; color: var(--ink-soft); }
+.exam-grid { display: grid; gap: 10px; }
+.exam-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.exam-row span { font-weight: 700; min-width: 0; }
+.exam-row input {
+  font: inherit; font-size: .88rem; color: var(--ink); background: var(--card);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-width: 0; width: 9.5rem;
+}
+.exam-row input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.exam-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.exam-acts button {
+  font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; padding: 9px 16px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--ink);
+}
+.exam-acts .save { background: var(--green); border-color: var(--green); color: var(--btn-final-ink); }
+.exam-acts button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+@media (max-width: 480px) {
+  .exam-row { grid-template-columns: minmax(0, 1fr); }
+  .exam-row input { width: auto; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="tooth-body">
+      <path class="tooth ln" d="M60 22C48 14 26 14 20 34C15 52 24 62 27 80C29 94 33 106 41 106C50 106 49 84 60 84C71 84 70 106 79 106C87 106 91 94 93 80C96 62 105 52 100 34C94 14 72 14 60 22Z"/>
+    </g>
+    <g id="tooth-eyes">
+      <circle class="eye" cx="45" cy="50" r="5.5"/><circle class="shine" cx="47" cy="48" r="1.8"/>
+      <circle class="eye" cx="75" cy="50" r="5.5"/><circle class="shine" cx="77" cy="48" r="1.8"/>
+      <ellipse class="blush" cx="35" cy="61" rx="6" ry="3.6"/><ellipse class="blush" cx="85" cy="61" rx="6" ry="3.6"/>
+    </g>
+    <g id="tooth-smile">
+      <path class="ln nf" d="M52 60Q60 69 68 60"/>
+    </g>
+    <g id="tooth-happy">
+      <use href="#tooth-body"/><use href="#tooth-eyes"/><use href="#tooth-smile"/>
+    </g>
+
+    <!-- 吉祥物圖庫（viewBox 0 0 150 140，給標題旁用）：site.mascot 指定 id 後面的名字 -->
+    <g id="mascot-graduate">
+      <g transform="translate(16 18)"><use href="#tooth-body"/><use href="#tooth-eyes"/>
+        <path class="ln coral" d="M51 59Q60 73 69 59Z"/></g>
+      <path class="ln yellow" d="M76 34L46 22L76 10L106 22Z"/>
+      <path class="ln nf" d="M60 28V38Q76 46 92 38V28"/>
+      <path class="ln nf" d="M106 22V38"/><circle class="coral ln" cx="106" cy="42" r="3.5"/>
+      <g transform="rotate(24 130 90)">
+        <rect class="yellow ln" x="124" y="62" width="12" height="44" rx="2"/>
+        <path class="tooth ln" d="M124 106L130 120L136 106Z"/>
+        <rect class="coral ln" x="124" y="56" width="12" height="8" rx="2"/>
+      </g>
+      <path class="ln nf" style="stroke:var(--green)" d="M11 58l3 7M4 66l7 3M18 48l-1 7"/>
+    </g>
+    <g id="mascot-santa">
+      <g transform="translate(16 18)"><use href="#tooth-body"/><use href="#tooth-eyes"/>
+        <path class="ln coral" d="M51 59Q60 73 69 59Z"/></g>
+      <path class="ln coral" d="M50 32Q60 6 94 8Q112 10 118 30L106 32Q100 20 92 20Q74 22 70 32Z"/>
+      <circle class="tooth ln" cx="120" cy="34" r="7"/>
+      <rect class="tooth ln" x="44" y="28" width="66" height="12" rx="6"/>
+      <path class="ln nf" style="stroke:var(--art-blue)" d="M12 52v12M6 58h12M8 54l8 8M16 54l-8 8M132 84v10M127 89h10"/>
+    </g>
+    <g id="mascot-wave">
+      <g transform="translate(16 18)"><use href="#tooth-happy"/></g>
+      <g transform="rotate(18 118 60)">
+        <path class="tooth ln" d="M110 72V46a6 6 0 0 1 12 0v22"/>
+        <path class="ln nf" d="M110 60q10 8 20 0"/>
+      </g>
+      <path class="ln nf" style="stroke:var(--green)" d="M11 58l3 7M4 66l7 3M18 48l-1 7"/>
+    </g>
+
+    <!-- 科目圖卡圖庫（viewBox 0 0 140 112）：subjects[].art 指定 id 後面的名字 -->
+    <g id="art-plain">
+      <g transform="translate(6 2)"><use href="#tooth-happy"/></g>
+      <path class="yellow ln" d="M118 18L122 28L132 32L122 36L118 46L114 36L104 32L114 28Z"/>
+    </g>
+    <g id="art-capsule">
+      <g transform="translate(0 2)"><use href="#tooth-happy"/></g>
+      <g transform="rotate(-35 112 72)">
+        <rect class="white ln" x="96" y="50" width="32" height="44" rx="16"/>
+        <path class="coral ln" d="M96 72V66A16 16 0 0 1 128 66V72Z"/>
+      </g>
+      <circle class="yellow ln" cx="122" cy="24" r="9"/><path class="ln nf" d="M116 24H128"/>
+    </g>
+    <g id="art-mask">
+      <g transform="translate(8 2)"><use href="#tooth-body"/><use href="#tooth-eyes"/>
+        <path class="ln nf" d="M34 58L23 52M86 58L97 52"/>
+        <rect class="blue ln" x="33" y="56" width="54" height="26" rx="8"/>
+        <path class="ln nf" d="M42 65H78M42 73H78"/>
+      </g>
+      <path class="coral ln" d="M122 44C115 34 104 42 110 51L122 62L134 51C140 42 129 34 122 44Z"/>
+    </g>
+    <g id="art-magnifier">
+      <g transform="translate(-2 2)"><use href="#tooth-happy"/></g>
+      <path class="ln nf" d="M104 78L126 102" style="stroke-width:6"/>
+      <circle class="white ln" cx="96" cy="66" r="19"/>
+      <circle class="purple ln" cx="96" cy="66" r="9"/><circle class="eye" cx="93" cy="64" r="2.4"/>
+      <circle class="coral ln" cx="124" cy="26" r="6"/>
+    </g>
+    <g id="art-microscope">
+      <g transform="translate(-2 30) scale(.66)"><use href="#tooth-happy"/></g>
+      <rect class="grey ln" x="78" y="96" width="50" height="10" rx="4"/>
+      <path class="ln nf" d="M116 96C128 78 124 50 104 38" style="stroke-width:7"/>
+      <g transform="rotate(-24 96 40)">
+        <rect class="blue ln" x="88" y="16" width="16" height="38" rx="4"/>
+        <rect class="grey ln" x="91" y="6" width="10" height="12" rx="2"/>
+        <rect class="grey ln" x="91" y="54" width="10" height="8" rx="2"/>
+      </g>
+      <rect class="coral ln" x="76" y="78" width="34" height="6" rx="2"/>
+    </g>
+    <g id="art-shield">
+      <g transform="translate(-4 2)"><use href="#tooth-happy"/></g>
+      <path class="green ln" d="M92 52L110 46L128 52V72C128 86 118 94 110 98C102 94 92 86 92 72Z"/>
+      <path class="ln nf" d="M102 72L108 79L119 64"/>
+      <g class="ln nf"><path d="M124 12V5M124 40V33M110 22H103M145 22H138M114 12L109 7M134 12L139 7M114 32L109 37M134 32L139 37"/></g>
+      <circle class="purple ln" cx="124" cy="22" r="11"/>
+      <circle class="eye" cx="120" cy="21" r="1.9"/><circle class="eye" cx="128" cy="21" r="1.9"/>
+      <path class="ln nf" d="M120 28Q124 24 128 28" style="stroke-width:2"/>
+    </g>
+    <g id="art-mirror">
+      <g transform="translate(0 2)"><use href="#tooth-happy"/>
+        <path class="blue ln" d="M48 25C54 30 66 30 72 25L77 34C68 38 52 38 43 34Z"/></g>
+      <path class="ln nf" d="M112 50L132 104" style="stroke-width:5"/>
+      <circle class="grey ln" cx="108" cy="36" r="16"/>
+      <circle class="white" cx="104" cy="32" r="4"/>
+      <path class="yellow ln" d="M20 8L23 15L30 18L23 21L20 28L17 21L10 18L17 15Z"/>
+    </g>
+    <g id="art-goggles">
+      <g transform="translate(-4 2)"><use href="#tooth-body"/><use href="#tooth-eyes"/><use href="#tooth-smile"/>
+        <rect class="blue ln" x="33" y="40" width="54" height="20" rx="9" style="fill-opacity:.55"/>
+        <path class="ln nf" d="M60 44V56"/>
+      </g>
+      <path class="grey ln" d="M90 98L104 62L116 62L106 100Z"/>
+      <path class="grey ln" d="M104 62L108 48L120 48L116 62Z"/>
+      <path class="ln nf" d="M114 48L126 42" style="stroke-width:4"/>
+      <circle class="white ln" cx="118" cy="22" r="13"/>
+      <rect class="coral ln" x="114" y="3" width="8" height="5" rx="1.5"/>
+      <path class="ln nf" d="M118 22V14M118 22L124 25"/>
+    </g>
+    <g id="art-book">
+      <g transform="translate(-6 2)"><use href="#tooth-happy"/></g>
+      <path class="white ln" d="M90 52h36v44H90Z"/>
+      <path class="ln nf" d="M108 52v44M96 64h8M112 64h8M96 76h8M112 76h8"/>
+      <circle class="green ln" cx="124" cy="30" r="8"/>
+      <path class="ln nf" d="M120 30l3 4 6-7"/>
+    </g>
+    <g id="art-tooth-chart">
+      <g transform="translate(-4 2)"><use href="#tooth-happy"/></g>
+      <rect class="white ln" x="92" y="44" width="40" height="52" rx="4"/>
+      <path class="ln nf" d="M100 86V68M112 86V58M124 86V74"/>
+      <path class="coral ln" d="M104 24h16v10h-16Z"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="decor-snow" id="decor-snow" aria-hidden="true"></div>
+<div class="decor-lights" id="decor-lights" aria-hidden="true"></div>
+<main class="room">
+  <header>
+    <div class="title">
+      <h1 id="site-h1"></h1>
+      <p class="lede" id="site-lede" hidden></p>
+    </div>
+    <div class="mascot-wrap" id="mascot-wrap" hidden>
+      <svg viewBox="0 0 150 140" role="img" id="mascot-svg"><use id="mascot-use" href="#mascot-graduate"/></svg>
+      <div class="bubble" id="mascot-bubble" hidden></div>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="網站連結">
+    <svg class="decor-holly" viewBox="0 0 64 44" aria-hidden="true"><path d="M30 26C22 10 8 14 2 8C6 18 2 24 6 30C12 26 20 32 30 26Z" fill="#2f7d4f" stroke="#1d4d31" stroke-width="1.5"/><path d="M34 26C42 10 56 14 62 8C58 18 62 24 58 30C52 26 44 32 34 26Z" fill="#3a8f5c" stroke="#1d4d31" stroke-width="1.5"/><circle cx="27" cy="30" r="5.5" fill="#c62b3f" stroke="#7d1424" stroke-width="1.2"/><circle cx="37" cy="30" r="5.5" fill="#d93a4d" stroke="#7d1424" stroke-width="1.2"/><circle cx="32" cy="37" r="5.5" fill="#c62b3f" stroke="#7d1424" stroke-width="1.2"/></svg>
+    <div class="panel-head"><i></i><h2 id="panel-title"></h2><button type="button" id="exam-edit" class="exam-edit" hidden>改考試日期</button></div>
+    <ul class="subjects" id="subjects"></ul>
+  </section>
+
+  <section class="panel" id="contact" hidden aria-label="聯絡信箱">
+    <details class="howto-fold">
+      <summary><span class="panel-head"><i></i><h2 id="contact-title">聯絡信箱</h2></span><span class="chev"></span></summary>
+      <div class="contact-body">
+        <a class="contact-mail" id="contact-mail" href="#"></a>
+        <p class="contact-text" id="contact-text" hidden></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel tpl-panel" id="howto" hidden aria-label="網頁製作教學">
+    <details class="howto-fold">
+      <summary><span class="panel-head"><i></i><h2 id="howto-title">網頁製作教學</h2></span><span class="chev"></span></summary>
+      <div class="howto-body">
+        <ol class="howto-steps" id="howto-steps"></ol>
+        <p class="howto-note" id="howto-note"></p>
+        <div id="kits"></div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script id="site-data" type="application/json">__DATA__</script>
+
+<script>
+/* 版面渲染：全部內容來自 site-data，模板不寫死任何科目或連結 */
+window.HUB = (function () {
+  var D = JSON.parse(document.getElementById("site-data").textContent);
+  var S = D.site || {};
+  var subs = D.subjects || [];
+
+  function tag(t, cls, text) {
+    var n = document.createElement(t);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function artSvg(art, box) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", box);
+    svg.setAttribute("aria-hidden", "true");
+    var a = (art || "").trim();
+    if (a.charAt(0) === "<") svg.innerHTML = a;            // data.json 直接給 SVG 內容
+    else svg.innerHTML = '<use href="#' + (a || "art-plain") + '"/>';
+    return svg;
+  }
+
+  // 標題：heading 每個元素一行，最後一行（或 headingEm 指定的那行）加螢光底
+  (function () {
+    var h1 = document.getElementById("site-h1");
+    var lines = S.heading || [S.title || ""];
+    var em = (typeof S.headingEm === "number") ? S.headingEm : lines.length - 1;
+    lines.forEach(function (line, i) {
+      var sp = tag("span");
+      if (i === em) sp.appendChild(tag("em", "", line)); else sp.textContent = line;
+      h1.appendChild(sp);
+    });
+    if (S.lede) { var l = document.getElementById("site-lede"); l.textContent = S.lede; l.hidden = false; }
+  })();
+
+  // 節慶裝飾（site.decor）
+  (function () {
+    if (S.decor !== "christmas") return;
+    document.body.classList.add("decor-christmas");
+    var box = document.getElementById("decor-lights"), NS = "http://www.w3.org/2000/svg";
+    var cols = ["#e23b4e", "#f2c14e", "#2f9e63", "#4a90e2", "#f07f3c"];
+    function draw() {
+      var W = Math.max(320, box.clientWidth || window.innerWidth), gap = 58, n = Math.ceil(W / gap) + 1;
+      var d = "M0 6", s = '<svg viewBox="0 0 ' + W + ' 44" preserveAspectRatio="none">', b = "";
+      for (var i = 0; i < n; i++) {
+        var x0 = i * gap, x1 = x0 + gap, xm = x0 + gap / 2;
+        d += " Q" + xm + " 30 " + x1 + " 6";
+        var c = cols[i % cols.length];
+        b += '<rect class="cap" x="' + (xm - 3) + '" y="16" width="6" height="5" rx="1"/>' +
+             '<ellipse class="bulb" cx="' + xm + '" cy="28" rx="5.5" ry="8" fill="' + c + '" style="animation-delay:' + ((i * 0.37) % 2.4).toFixed(2) + 's"/>';
+      }
+      box.innerHTML = s + '<path class="wire" d="' + d + '"/>' + b + "</svg>";
+    }
+    draw();
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
+    var snow = document.getElementById("decor-snow"), html = "";
+    for (var k = 0; k < 28; k++) {
+      var sz = 3 + (k * 7 % 5), left = (k * 37) % 100, dur = 9 + (k * 13 % 9), del = -((k * 5.3) % dur);
+      html += '<i style="left:' + left + "%;width:" + sz + "px;height:" + sz + "px;animation-duration:" + dur + "s;animation-delay:" + del.toFixed(1) + "s;--dx:" + ((k % 2 ? 1 : -1) * (10 + k % 30)) + 'px"></i>';
+    }
+    snow.innerHTML = html;
+  })();
+
+  // 吉祥物
+  (function () {
+    if (S.mascot === false || S.mascot === "none") return;
+    var wrap = document.getElementById("mascot-wrap");
+    var name = (typeof S.mascot === "string" && S.mascot) ? S.mascot : "mascot-graduate";
+    var svg = document.getElementById("mascot-svg");
+    if (name.charAt(0) === "<") svg.innerHTML = name;
+    else document.getElementById("mascot-use").setAttribute("href", "#" + name);
+    svg.setAttribute("aria-label", S.mascotAlt || "吉祥物");
+    if (S.bubble) { var b = document.getElementById("mascot-bubble"); b.textContent = S.bubble; b.hidden = false; }
+    wrap.hidden = false;
+  })();
+
+  // 科目卡
+  (function () {
+    var pt = document.getElementById("panel-title");
+    pt.textContent = S.panelTitle || "";
+    if (!S.panelTitle) { pt.hidden = true; pt.previousElementSibling.hidden = true; }  // 沒標題時小圓點一起拿掉
+    var ul = document.getElementById("subjects");
+    var newTab = S.newTab !== false;
+    subs.forEach(function (s) {
+      var li = tag("li"), card = tag("div", "subject");
+      var tile = tag("div", "tile t-" + (s.tile || "blue"));
+      tile.appendChild(artSvg(s.art, "0 0 140 112"));
+      card.appendChild(tile);
+
+      var label = tag("div", "label label-two");
+      var head = tag("div", "head");
+      head.appendChild(tag("h3", "", s.name));
+      if (s.note) head.appendChild(tag("p", "", s.note));
+      if (s.exam) { var ex = tag("span", "exam"); ex.setAttribute("data-sub", s.id); head.appendChild(ex); }
+      label.appendChild(head);
+
+      var rows = tag("div", "rows");
+      (s.rows || []).forEach(function (row) {
+        var links = (row.links || []).filter(function (l) { return l && l.url; });
+        if (!links.length) return;
+        var box = tag("div", "links " + (row.style === "final" ? "final" : "mid"));
+        links.forEach(function (l) {
+          var a = tag("a", "", l.label + " ↗");
+          a.href = l.url;
+          if (newTab) { a.target = "_blank"; a.rel = "noopener"; }
+          a.setAttribute("aria-label", "開啟" + s.name + l.label + "網站");
+          box.appendChild(a);
+        });
+        rows.appendChild(box);
+      });
+      label.appendChild(rows);
+      card.appendChild(label);
+      li.appendChild(card);
+      ul.appendChild(li);
+    });
+  })();
+
+  return { D: D, site: S, subs: subs, tag: tag };
+})();
+</script>
+
+<script>
+/* 考試倒數與自訂日期 */
+(function () {
+  var SUBS = HUB.subs.filter(function (s) { return s.exam; }).map(function (s) {
+    return { id: s.id, name: s.name, mid: (s.exam.mid || ""), fin: (s.exam.fin || "") };
+  });
+  var btn = document.getElementById("exam-edit");
+  if (!SUBS.length) return;
+  btn.hidden = false;
+
+  var KEY = HUB.site.storageKey || "study-hub-exam-dates";
+  var DOC = HUB.site.dbDoc || "examDates";
+  var tag = HUB.tag;
+  var custom = read();
+  var remote = null;
+
+  function read() {
+    try { var v = JSON.parse(localStorage.getItem(KEY)); return (v && typeof v === "object") ? v : {}; }
+    catch (e) { return {}; }
+  }
+  function store() {
+    try { localStorage.setItem(KEY, JSON.stringify(custom)); } catch (e) {}
+    if (remote) remote.set({ dates: custom }).catch(function () {});
+  }
+  // 申請瀏覽器不要自動清掉本機存的考試日期（GitHub Pages 版只靠 localStorage）
+  try {
+    var ns = navigator.storage;
+    if (ns && ns.persist && ns.persisted) ns.persisted().then(function (p) { return p || ns.persist(); }).catch(function () {});
+  } catch (e) {}
+  function dateOf(s, which) {
+    var c = custom[s.id] || {};
+    var v = (which in c) ? c[which] : s[which];
+    return /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "";
+  }
+  function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function parse(v) { var p = v.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function days(v) { return Math.round((parse(v) - today()) / 86400000); }
+  function label(v) { var p = v.split("-"); return (+p[1]) + "/" + (+p[2]); }
+
+  function paint() {
+    SUBS.forEach(function (s) {
+      var el = document.querySelector('.exam[data-sub="' + s.id + '"]');
+      if (!el) return;
+      var mid = dateOf(s, "mid"), fin = dateOf(s, "fin");
+      var which = "", v = "";
+      if (mid && days(mid) >= 0) { which = "期中"; v = mid; }
+      else if (fin && days(fin) >= 0) { which = "期末"; v = fin; }
+      else if (fin) { which = "期末"; v = fin; }
+      else if (mid) { which = "期中"; v = mid; }
+      el.textContent = "";
+      if (!v) { el.appendChild(tag("span", "", "考試日期未設定")); return; }
+      el.appendChild(tag("b", "", which + " " + label(v)));
+      var d = days(v);
+      if (d > 1) el.appendChild(tag("span", "d" + (d <= 7 ? " soon" : ""), "還有 " + d + " 天"));
+      else if (d === 1) el.appendChild(tag("span", "d soon", "就是明天"));
+      else if (d === 0) el.appendChild(tag("span", "d soon", "就是今天"));
+      else el.appendChild(tag("span", "", "已考完"));
+    });
+  }
+
+  function open() {
+    var mask = tag("div", "exam-mask");
+    var box = tag("div", "exam-box");
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "修改考試日期");
+    box.appendChild(tag("h3", "", "修改考試日期"));
+    box.appendChild(tag("p", "note", "改完按儲存，倒數會立刻跟著變。日期清空就不顯示那一次考試。"));
+    var grid = tag("div", "exam-grid");
+    SUBS.forEach(function (s) {
+      var row = tag("div", "exam-row");
+      row.appendChild(tag("span", "", s.name));
+      ["mid", "fin"].forEach(function (w) {
+        var wrap = tag("label");
+        wrap.style.display = "grid";
+        wrap.style.gap = "2px";
+        wrap.style.fontSize = ".78rem";
+        wrap.style.color = "var(--ink-soft)";
+        wrap.appendChild(tag("span", "", w === "mid" ? "期中" : "期末"));
+        var inp = document.createElement("input");
+        inp.type = "date";
+        inp.id = "exam-" + s.id + "-" + w;
+        inp.value = dateOf(s, w);
+        wrap.appendChild(inp);
+        row.appendChild(wrap);
+      });
+      grid.appendChild(row);
+    });
+    box.appendChild(grid);
+    var acts = tag("div", "exam-acts");
+    var reset = tag("button", "", "恢復預設");
+    var cancel = tag("button", "", "取消");
+    var save = tag("button", "save", "儲存");
+    acts.appendChild(reset); acts.appendChild(cancel); acts.appendChild(save);
+    box.appendChild(acts);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    box.querySelector("input").focus();
+
+    function close() { mask.remove(); document.removeEventListener("keydown", esc); }
+    function esc(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", esc);
+    mask.addEventListener("click", function (e) { if (e.target === mask) close(); });
+    cancel.addEventListener("click", close);
+    reset.addEventListener("click", function () {
+      SUBS.forEach(function (s) {
+        ["mid", "fin"].forEach(function (w) {
+          var inp = document.getElementById("exam-" + s.id + "-" + w);
+          if (inp) inp.value = s[w];
+        });
+      });
+    });
+    save.addEventListener("click", function () {
+      var next = {};
+      SUBS.forEach(function (s) {
+        var o = {};
+        ["mid", "fin"].forEach(function (w) {
+          var inp = document.getElementById("exam-" + s.id + "-" + w);
+          var v = inp ? inp.value : "";
+          if (v !== s[w]) o[w] = v;
+        });
+        if (Object.keys(o).length) next[s.id] = o;
+      });
+      custom = next;
+      store();
+      paint();
+      close();
+    });
+  }
+
+  btn.addEventListener("click", open);
+  paint();
+  setInterval(paint, 60 * 60 * 1000);
+
+  // 登入的人把自訂日期存進帳號，換裝置也接得上；GitHub Pages 版沒有 window.claude，只會用 localStorage
+  (async function () {
+    if (!window.claude || !window.claude.use) return;
+    try {
+      var db = await window.claude.use("db");
+      var user = await window.claude.use("user");
+      if (!db || !user) return;
+      var id = await user.id();
+      if (!id) return;
+      var ref = db.collection("data/users/" + id).doc(DOC);
+      var snap = await ref.get();
+      remote = ref;
+      var saved = snap && snap.exists ? (snap.data() || {}).dates : null;
+      if (saved && typeof saved === "object" && !Object.keys(custom).length) {
+        custom = saved;
+        try { localStorage.setItem(KEY, JSON.stringify(custom)); } catch (e) {}
+        paint();
+      } else if (Object.keys(custom).length) {
+        ref.set({ dates: custom }).catch(function () {});
+      }
+    } catch (e) {}
+  })();
+})();
+</script>
+
+<script>
+/* 聯絡信箱：data.json 的 contact（可省），開闔方塊，放在教學面板上方 */
+(function(){
+  var C=HUB.D.contact; if(!C||!C.email) return;
+  if(C.title) document.getElementById('contact-title').textContent=C.title;
+  var a=document.getElementById('contact-mail');
+  a.textContent=C.email; a.href='mailto:'+C.email;
+  if(C.text){var t=document.getElementById('contact-text'); t.textContent=C.text; t.hidden=false;}
+  var sec=document.getElementById('contact'); sec.hidden=false;
+  if(C.title) sec.setAttribute('aria-label',C.title);
+})();
+</script>
+
+<script>
+/* 網頁製作教學：複製提示詞／下載模板，檔案來自 kitBase 底下的工具組 */
+(function(){
+  var H=HUB.D.howto; if(!H||!H.kits||!H.kits.length) return;
+  var BASE=H.kitBase||'kit/';
+  var KITS=H.kits.map(function(k){return k.id});
+  var P={}, T={};      // 組好的提示詞、內嵌提示詞的模板
+  var capP=(window.claude&&claude.use)?claude.use('downloads').catch(function(){return null}):Promise.resolve(null);
+
+  var sec=document.getElementById('howto'); sec.hidden=false;
+  if(H.title) document.getElementById('howto-title').textContent=H.title;
+  var ol=document.getElementById('howto-steps');
+  (H.steps||[]).forEach(function(s){var li=document.createElement('li');li.innerHTML=s;ol.appendChild(li)});
+  if(H.note) document.getElementById('howto-note').innerHTML=H.note;
+  var box=document.getElementById('kits');
+  H.kits.forEach(function(k){
+    var d=document.createElement('details'); d.className='kit'; d.setAttribute('data-kit',k.id);
+    d.innerHTML='<summary><span class="kit-title"></span><span class="kit-time" data-time="'+k.id+'">讀取中…</span><span class="kit-blurb"></span></summary>'
+      +'<div class="kit-body"><div class="kit-row">'
+      +'<button type="button" class="main" data-act="copyPrompt" data-k="'+k.id+'">複製提示詞</button>'
+      +'<button type="button" data-act="dlTpl" data-k="'+k.id+'">下載網站模板</button>'
+      +'<button type="button" data-act="copyTpl" data-k="'+k.id+'">複製模板</button>'
+      +'</div><p class="kit-chg" data-chg="'+k.id+'"></p>'
+      +'<pre class="kit-pre" data-pre="'+k.id+'">提示詞讀取中…</pre></div>';
+    d.querySelector('.kit-title').textContent=k.title||k.id;
+    d.querySelector('.kit-blurb').textContent=k.blurb||'';
+    box.appendChild(d);
+  });
+
+  var toastEl=null, toastT=0;
+  function toast(s,ms){
+    if(!toastEl){toastEl=document.createElement('div');toastEl.className='kit-toast';toastEl.setAttribute('role','status');document.body.appendChild(toastEl);}
+    toastEl.textContent=s; toastEl.hidden=false; clearTimeout(toastT);
+    toastT=setTimeout(function(){toastEl.hidden=true},ms||1400);
+  }
+  function txt(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text()})}
+
+  // 不在 Claude 裡（例如 GitHub Pages、離線開檔）時，用瀏覽器自己下載
+  function blobSave(fn,data){
+    try{
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));
+      a.download=fn; document.body.appendChild(a); a.click();
+      setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){}; a.remove()},4000);
+      toast('已下載 '+fn); return true;
+    }catch(e){ toast('無法下載，請改按「複製模板」',2600); return false; }
+  }
+
+  // 和 build.py 一樣：{{SCHEMA}} 換成規範全文，再把提示詞以 JSON 字串放進模板的 /*PROMPT*/ 槽
+  function lit(s){
+    return JSON.stringify(s).replace(/\x3c\//g,'\x3c\\/').replace(/\x3c!--/g,'\\u003c!--').replace(/\x3cscript/g,'\\u003cscript');
+  }
+  function load(k){
+    if(P[k]) return Promise.resolve();
+    var b=BASE+k+'/';
+    return Promise.all([txt(b+'references/prompt.md'),txt(b+'references/schema.md'),txt(b+'assets/template.html')]).then(function(r){
+      var pr=r[0].split('{{SCHEMA}}').join(r[1].trim());
+      var slot='/*PROMPT*/""/*/PROMPT*/';
+      if(r[2].indexOf(slot)<0) throw new Error('模板沒有提示詞欄位');
+      P[k]=pr;
+      T[k]=r[2].replace(slot,function(){return '/*PROMPT*/'+lit(pr)+'/*/PROMPT*/'});
+      var pre=document.querySelector('[data-pre="'+k+'"]'); if(pre) pre.textContent=pr;
+    });
+  }
+
+  fetch(BASE+'manifest.json').then(function(r){return r.json()}).then(function(m){
+    KITS.forEach(function(k){
+      var x=(m.kits||{})[k]||{};
+      var t=document.querySelector('[data-time="'+k+'"]'); if(t) t.textContent=x.updatedAt?('更新 '+x.updatedAt):'';
+      var c=document.querySelector('[data-chg="'+k+'"]'); if(c) c.textContent=x.changes?('這次改了什麼：'+x.changes):'';
+    });
+  }).catch(function(){
+    KITS.forEach(function(k){var t=document.querySelector('[data-time="'+k+'"]'); if(t) t.textContent='';});
+  });
+  KITS.forEach(function(k){
+    load(k).catch(function(){var pre=document.querySelector('[data-pre="'+k+'"]'); if(pre) pre.textContent='提示詞讀取失敗，請重新整理再試一次。';});
+  });
+
+  function copy(s, okMsg, preEl){
+    var fb=function(){
+      if(preEl){var r=document.createRange();r.selectNodeContents(preEl);var sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+        try{if(document.execCommand('copy')){toast(okMsg);return;}}catch(e){}}
+      toast('請長按文字區塊手動複製',2400);
+    };
+    try{navigator.clipboard.writeText(s).then(function(){toast(okMsg)},fb);}catch(e){fb();}
+  }
+
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('button[data-act]'); if(!b) return;
+    var k=b.getAttribute('data-k'), act=b.getAttribute('data-act');
+    var pre=document.querySelector('[data-pre="'+k+'"]');
+    if(act==='copyPrompt'){
+      if(P[k]) copy(P[k],'提示詞已複製',pre); else toast('提示詞還在讀取，稍等一下');
+      return;
+    }
+    if(act==='copyTpl'){
+      if(T[k]) copy(T[k],'模板已複製，貼到文字檔存成 '+k+'_template.html',null); else toast('模板還在讀取，稍等一下');
+      return;
+    }
+    if(act==='dlTpl'){
+      b.disabled=true;
+      var fn=k+'_template.html';
+      Promise.all([capP,load(k)]).then(function(r){
+        var dl=r[0];
+        if(!dl||!dl.save){blobSave(fn,T[k]);return;}
+        return dl.save({filename:fn,data:T[k]}).then(function(){toast('已下載 '+fn)},
+          function(err){ if(err&&err.code==='declined'){toast('已取消下載',2600);return;} blobSave(fn,T[k]); });
+      }).catch(function(){toast('無法下載，請改按「複製模板」',2600)}).then(function(){b.disabled=false});
+    }
+  });
+})();
+</script>

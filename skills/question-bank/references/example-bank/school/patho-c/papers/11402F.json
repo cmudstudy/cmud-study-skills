@@ -1,0 +1,59 @@
+{
+ "schema": "question-bank/1",
+ "paper": {
+  "code": "11402F",
+  "kind": "school",
+  "subject": "patho-c",
+  "title": "CMU病理學C期末_1142_牙醫系",
+  "year": "1142",
+  "exam": "final",
+  "dept": "牙醫系",
+  "raw": 1,
+  "sources": [
+   "網站 patho-c-mid-quiz-1151"
+  ],
+  "answerFrom": "",
+  "inferred": [
+   "考卷資訊由網站 patho-c-mid-quiz-1151 的 papers／yearLabels 推出"
+  ],
+  "missing": {},
+  "note": "",
+  "created": "2026-12-05",
+  "updated": "2026-12-05"
+ },
+ "groups": {},
+ "questions": [
+  {
+   "id": "11402F-3",
+   "no": "3",
+   "type": "mc",
+   "q": "Which change is irreversible cell injury?",
+   "o": [
+    "Membrane blebbing",
+    "Karyolysis",
+    "Fatty change",
+    "Cell swelling"
+   ],
+   "a": [
+    "B"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L01"
+   ],
+   "mainChapter": "L01",
+   "same": [
+    "11401M-1",
+    "11302M-4"
+   ],
+   "flag": null,
+   "note": "",
+   "expl": null
+  }
+ ]
+}

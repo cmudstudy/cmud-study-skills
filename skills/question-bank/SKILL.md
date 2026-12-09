@@ -1,0 +1,144 @@
+---
+name: question-bank
+description: 把考古題、國考題（照片、PDF，或 question-to-word 做好的 Word）轉成題庫 JSON 並管理題庫 repo：建檔、找重複題、標章節、依章節或考卷篩題給刷題網站、把網站寫好的詳解寫回；從已發布的刷題網站抽出題庫也用。
+---
+
+# 題庫 JSON（question-bank）
+
+題庫是所有考古題的**原始資料**：每份考卷完整轉成一個 JSON，不先篩範圍；要做網站時再依章節或考卷篩出來，詳解寫好再存回題庫，下次做別的網站直接重用。
+
+- **一份考卷一個 JSON**，題目與詳解放同一檔（詳解先是 `null`）。
+- 每個科目（或國考類別）一個 `index.json`：考卷清單、章節表、觀念卡。
+- 圖片另外存在 `images/`，JSON 只記檔名。
+
+## 工具組（`<qb>`：有 `github-sync` 時是技能正本 `cmud-study-skills/skills/question-bank/`，沒有時是這份技能資料夾）
+- `references/schema.md`：題庫 JSON 規範，寫 JSON 前必讀。
+- `references/transcription-rules.md`：題目怎麼抄、答案怎麼定、同一題怎麼判定。**和 `question-to-word` 共用同一份**，轉錄前必讀。
+- `scripts/validate_bank.py`：`python3 <qb>/scripts/validate_bank.py <題庫根目錄或科目資料夾或考卷檔> [--fix-index]`，檢查規範；`--fix-index` 順便更新 index.json 的考卷清單與題數；路徑是題庫根目錄時，也把 README「收錄情形」表格（各科考卷數、題數、有詳解、最後更新）改成最新，沒加時只提醒對不上。有 ❌ 不能推。
+- `scripts/find_dups.py`：`python3 <qb>/scripts/find_dups.py <科目資料夾> [--new papers/新卷.json]`，列出可能是同一題的候選（只列、不改檔）。
+- `scripts/query_bank.py`：
+  - `select`：依章節、考卷、學期、題型篩題。
+  - `to-site`：篩題並轉成刷題網站 data.json 的 `qs` 片段（依 `same` 合併重複題、圖片轉 data URI）。
+  - `writeback`：把網站寫好的詳解、章節、觀念卡寫回題庫。
+  - 用法寫在腳本開頭。
+- `scripts/docx_to_bank.py`：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <科目資料夾> --subject <代號> [--name <中文名>] [--code <代碼>]`，把 `question-to-word` 做的 Word 直接轉成考卷 JSON（題目、答案、題組、錯字、缺漏、圖片都照 Word 讀），最後印出待確認。
+- `scripts/extract_from_site.py`：從已發布的刷題網站（index.html 或 data.json）抽出題庫，**只讀網站、不改網站**。
+- `references/example-bank/`：範例題庫（一個科目、三份卷），看不懂規範時照它寫；技能庫自動檢查也拿它測 `validate_bank.py`。
+- `assets/repo-template/`：題庫 repo 的初始檔（README、AGENTS.md、`dot-github/workflows/check.yml`；資料夾名不用點開頭，帳號技能才上傳得了），見「題庫 repo 還沒初始化時」。
+- 取圖：exam-quiz-site 的 `scripts/pdf_figs.py`（PDF 取原始圖檔或連同標註渲染）；docx 用 `pandoc --extract-media`。
+
+## 題庫放哪裡
+獨立的私人題庫 repo（repo 名稱依 `github-sync` 或使用者指定，不分學期）：
+- 校內：`校內/<科目代號>/`，科目代號照學期網站 repo 的 README，去掉 `-mid`／`-final` 與學期，例 `校內/pharm-b1/`。
+- 國考：`國考/<類別>/`，例 `國考/牙醫一/`。
+
+結構見 `references/schema.md`。GitHub 的事（開工問答、clone、推送、被擋時怎麼辦）照 `github-sync` 技能；沒有 `github-sync` 時不碰 GitHub，題庫用檔案交付：把科目資料夾壓成 zip 傳給使用者。
+
+**題庫 repo 還沒初始化時**（clone 下來是空的）：
+1. 把 `<qb>/assets/repo-template/` 整個複製進去，再把 `dot-github/` 改名為 `.github/`。
+2. 把 `<qb>/scripts/validate_bank.py` 複製成 `.github/scripts/validate_bank.py`。
+3. 建空的 `校內/.gitkeep`、`國考/.gitkeep`。
+4. commit「初始化題庫」推 main。
+
+建 repo 本身預設由使用者手動做（Private、不勾 README），除非使用者明確授權代建。
+
+## 開始前一次問完
+使用者多半不守在電腦前：問題在第一則回覆一次問完，收到回答後一路做到完，中間不再問。開工後才遇到的不確定照最合理的做法處理，收進回報最後的「待你確認」。
+
+1. **做什麼**：
+   - 新考卷建檔
+   - 從網站抽題庫
+   - 篩題給刷題網站
+   - 寫回詳解
+   - 國考建檔
+
+   從使用者的話與附檔判斷得出來就不問。
+2. **科目**：哪一科（對到科目代號），學期代號判斷不出來就問。國考問類別（牙醫一、牙醫二…）與這次要建哪幾年、哪幾次。
+3. **考卷來源**：使用者提供的檔案就是來源。國考題由使用者提供考選部的試題與答案 PDF（含更正答案）；沒附就請使用者附上，不要自己上網找了就建。
+4. **也要 Word 嗎**：同一批考卷要不要一併用 `question-to-word` 轉成 Word（內容照題庫 JSON，排版照 question-to-word）。
+5. **GitHub**：照 `github-sync` 的「開工問答」問，會動到的 repo 全部列出來：
+   - 題庫 repo（main）
+   - 抽網站時再列上學期網站 repo（只讀）
+   - 改技能時再列上技能正本 `cmud-study-skills`（main）
+
+## 輸入是哪一種
+使用者可能給**照片／PDF**，也可能給**用 `question-to-word` 做好的 Word**（使用者習慣先轉 Word、再用 Word 建題庫）。看附檔判斷，不用問：
+- **question-to-word 的 Word**（第一行是「CMU科目期中_學期_系名」或國考卷名、最後一頁有「參考答案:」）：走**流程 A-W**，不重新轉錄。
+- **照片、PDF、其他格式的 Word**：走流程 A（國考走 B），直接轉錄。不用先轉成 Word；使用者另外要 Word 再用 `question-to-word` 照 JSON 做。
+- 同時給了 Word 和原卷照片／PDF：以 Word 為準走 A-W，原卷只拿來換更清楚的原圖、核對待確認的題目。
+
+## 流程 A-W：從 question-to-word 的 Word 建檔
+1. **讀規則**：讀 `references/schema.md`（轉錄已經在做 Word 時照轉錄規則做過了）。
+2. **轉檔**：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <題庫>/校內/<科目代號> --subject <科目代號> --name <中文名>`。
+   - 考卷代碼從標題推（1121 期中 → `11201M`）；同學期不同系要加系別字母、或國考卷名推不出來時加 `--code`。
+   - 題幹與選項就是 Word 的文字（錯字已改正），「原卷錯字」寫進 `typo`、「原卷缺漏」寫進 `fill`／`flag`／`note`、「和原答案不同」的題目 `ansFrom` 記 `self`、整題遺失（答案 N、沒有選項）記進 `paper.missing`。
+   - 圖從 Word 取出，`how` 讀圖的替代文字；沒寫的先記 `cropped`。使用者也給了原卷時，用原卷的原圖換掉（`how` 改 `original`）。
+3. **補資料**：腳本印出的待確認逐條處理；每張圖補一句 `desc`；`paper.inferred` 照 Word 交付時說的推斷補上（不知道就問進待確認）；`raw` 和原卷題數不同時改正。
+4. 接著做流程 A 的第 5～8 步（章節、找重複、檢查、推上去）。
+
+## 流程 A：考卷建檔（校內，照片／PDF）
+1. **讀規則**：讀 `references/transcription-rules.md` 與 `references/schema.md`。
+2. **抽文字與圖**：docx 用 `pandoc --extract-media=<資料夾> -t markdown`；PDF 用 `pdftotext -layout`，掃描檔看頁面轉錄。圖照轉錄規則第 13 條取，存進 `images/<代碼>/<題號>-<序>.jpg`：寬 1200px 以內、JPEG 品質 85，線條圖可存 PNG。
+3. **定考卷代碼與資訊**：照 schema 的「考卷代碼與題目 ID」；`title` 照 question-to-word 的標題格式；推斷的資訊寫進 `paper.inferred`。
+4. **逐題轉錄**：照原卷題號順序，**每一題都要有**：
+   - 判題型（`mc`／`written`）。
+   - 定答案與 `ansFrom`；錯字改成正字、原字寫 `typo`，補字寫 `fill`，題組寫 `groups`。
+   - 不能用的題目照收，`flag` 寫原因。
+   - 缺頁、還沒轉的題號寫進 `paper.missing`。
+5. **章節**：科目的 `index.json` 有章節表、而且這份卷的範圍明確時，順便標 `chapters`／`mainChapter`；判斷不了就留空，等做網站時再標，不要硬猜。
+6. **找重複**：跑 `find_dups.py <科目資料夾> --new papers/<新卷>.json`。逐組看：
+   - 照轉錄規則第七節判定；「正解內容」欄是「不同」的多半是新題。
+   - 確認是同一題的，兩題的 `same` 互相寫上對方。
+   - 判斷不確定的列進待確認。
+7. **檢查**：跑 `validate_bank.py <科目資料夾> --fix-index`，❌ 全部修好。⚠️ 逐條看：題數對不起來的，要麼補題，要麼寫進 `missing`。
+8. **推上去**：照 `github-sync` 推題庫 repo 的 main，commit 寫「題庫：<科目> 新增 <代碼>」。
+9. **也要 Word 時**：用 `question-to-word` 照 JSON 產生 Word（題幹已是正字，`typo` 列在最後一頁「原卷錯字」，`note`、`fill`、`flag` 寫進其他兩段）。
+
+## 流程 B：國考建檔
+- 跟流程 A 一樣，差在：
+  - 放 `國考/<類別>/`，考卷代碼 `N<年三碼><次一碼><卷一碼>`。
+  - `paper.year` 寫 `年-次`，`exam` 寫 `national`。
+- **答案以考選部公告為準**，有更正答案就照更正：`ansFrom` 都是 `national`，更正過的題目在 `note` 寫原答案與更正後答案。
+- **完整建置、不先篩**：
+  - 章節先留空；`index.json` 的 `chapters` 可以是 `{}`。
+  - 要用在哪一科時，再用那科的章節表標（同一題可以被不同科各標一次，`chapters` 放那科的代號）。
+- **分批建**：一次一個年度或一個類別，每批推一次，回報建了哪些、還剩哪些。
+
+## 流程 C：從已發布的刷題網站抽題庫
+1. **讀網站**：照 `github-sync` 從學期 repo（只讀）取網站的 `index.html`；拿不到就用 Artifact 讀回來存成檔案。
+2. **抽題**：跑 `extract_from_site.py <index.html> 校內/<科目代號> --subject <代號> --name <中文名> --site <網站資料夾名-學期> --dept <系名>`。
+   - **ID 與考卷代碼都保留網站原本的**，作答紀錄才接得上。
+   - 網站合併過的重複題會拆回各卷。非最舊那卷的文字是抄來的，`note` 標「待用原卷核對」。
+   - 2026-12-05 以前的網站題幹留著原卷錯字（錯字寫在 `n`）：抽出後把題幹改成正字、原字寫進 `typo`。
+   - 網站沒收的題目列進 `paper.missing`。
+   - 網站裡的圖是壓縮過的，`how` 記 `cropped`。
+3. **補考卷資訊**：補上 `extract_from_site.py` 推不出來的考卷資訊（`title`、`exam`、`dept`），推斷的寫進 `inferred`。
+4. **檢查**：跑 `validate_bank.py --fix-index`。
+5. **推上去**：推題庫 repo；回報列出待核對的題號。
+6. **之後拿到原卷**：用原卷補 `missing`、核對抄來的文字、把圖換成原圖（`how` 改 `original`）。
+
+**抽 JSON 只是複製**：不改網站、不重新發布網站。
+
+## 流程 D：給刷題網站篩題、寫回詳解
+**做網站這一段的規則在 `exam-quiz-site`**；這裡只管題庫那一端。
+1. **標章節**：沒標章節的先標。用 `query_bank.py select <科目資料夾> --no-chapter` 找出來，依今年講義標 `chapters`／`mainChapter`，跨章節就列多個。
+2. **篩題**：`query_bank.py to-site <科目資料夾> [國考資料夾] --chapters <這次範圍> --units <章節代號=單元id,…> [--keep-ids 既有網站] --out bank-part.json`。
+   - 更新已發布的網站**一定要給 `--keep-ids`**，網站原有題目的 id 才不會變。
+   - 期末網站收期中卷時用 `--year-key "M=M{year}"`。
+   - 輸出的 `needExpl` 是還沒有詳解的題目，`noUnit` 是對不到單元的題目，交給 exam-quiz-site 寫。
+3. **範圍判斷仍照 exam-quiz-site 的題庫規則**：篩到的題目還要看考點今年有沒有教，沒教的寫進網站的 `excluded`，不是從題庫刪掉。
+4. **寫回**：網站發布後跑 `query_bank.py writeback <網站 data.json> <科目資料夾>... --site <網站資料夾名-學期>`，再跑 `validate_bank.py --fix-index`，推題庫 repo。
+   - 同一題被不同網站重寫，以較新講義的為準，直接覆蓋，舊的留在 git 歷史。
+
+## 回報
+用台灣繁體中文，簡短：
+- **做了什麼**：每份考卷幾題、新增或更新了哪些考卷、寫回幾題詳解。
+- **推上 GitHub 沒有**：附 commit。
+- **待你確認**：最後一段，編號條列，一條一項。每條寫三件事：遇到什麼（哪份卷第幾題）、我怎麼處理、要改會變成怎樣。這些都要列進來：
+  - 推斷的考卷資訊
+  - 自行判斷或和原答案不同的答案
+  - 補字、缺圖、`flag` 的題目
+  - 不確定是不是同一題的配對
+  - 待核對的題號
+
+  沒有就寫「無」。

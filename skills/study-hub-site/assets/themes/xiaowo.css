@@ -1,0 +1,57 @@
+/* 小窩原色：淺綠底、白面板、手繪牙齒插圖用色（現行考前小窩的風格） */
+:root {
+  --bg: #f3f6ef;
+  --wash: #dcebc8;
+  --panel: #fbfcf9;
+  --border: #e4e8df;
+  --card: #ffffff;
+  --ink: #15191c;
+  --ink-soft: #626b6f;
+  --green: #7cb33a;
+  --highlight: #c5e48f;
+  --bubble: #1c2023;
+  --bubble-ink: #e6f6c8;
+  --shadow: rgba(40, 55, 30, .08);
+  --btn-final-ink: #ffffff;
+  --green-ink: #4f7f1c;
+  --warn: #c0531f;
+
+  --tile-blue: #e3eefb;
+  --tile-yellow: #fbf3d9;
+  --tile-rose: #fbe6e8;
+  --tile-lilac: #ece8fb;
+  --tile-mint: #e0f3e2;
+  --tile-peach: #fdecd9;
+  --tile-sky: #dff1f6;
+
+  /* 插圖用色：兩個主題相同，牙齒永遠是白的 */
+  --art-line: #2c3a36;
+  --art-tooth: #ffffff;
+  --art-blush: #f7b6b6;
+  --art-coral: #f08a7b;
+  --art-blue: #8cc0ee;
+  --art-yellow: #f6cf5e;
+  --art-green: #93cf6b;
+  --art-purple: #b49cec;
+  --art-grey: #cfd8d6;
+
+  --sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181a; --wash: #24321c; --panel: #1b2022; --border: #2c3336; --card: #252b2e;
+    --ink: #edf0ec; --ink-soft: #a0aaa9; --green: #9bd052; --highlight: #4d6d26;
+    --bubble: #c5e48f; --bubble-ink: #1c2613; --btn-final-ink: #15191c; --green-ink: #a9d96a; --warn: #f0a071; --shadow: rgba(0, 0, 0, .3);
+    --tile-blue: #cfe0f3; --tile-yellow: #f0e5bd; --tile-rose: #f0d0d4;
+    --tile-lilac: #d8d0f2; --tile-mint: #c9e8cd; --tile-peach: #f5d9b8; --tile-sky: #c8e6ee;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14181a; --wash: #24321c; --panel: #1b2022; --border: #2c3336; --card: #252b2e;
+  --ink: #edf0ec; --ink-soft: #a0aaa9; --green: #9bd052; --highlight: #4d6d26;
+  --bubble: #c5e48f; --bubble-ink: #1c2613; --btn-final-ink: #15191c; --green-ink: #a9d96a; --warn: #f0a071; --shadow: rgba(0, 0, 0, .3);
+  --tile-blue: #cfe0f3; --tile-yellow: #f0e5bd; --tile-rose: #f0d0d4;
+  --tile-lilac: #d8d0f2; --tile-mint: #c9e8cd; --tile-peach: #f5d9b8; --tile-sky: #c8e6ee;
+  color-scheme: dark;
+}

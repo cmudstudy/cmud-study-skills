@@ -1,0 +1,129 @@
+{
+ "schema": "study-hub-site/1",
+ "site": {
+  "title": "某系112級考前入口_1151_by 作者_v1.0",
+  "heading": [
+   "某系112級",
+   "考前入口"
+  ],
+  "bubble": "考試加油！",
+  "mascot": "mascot-graduate",
+  "mascotAlt": "戴學士帽、拿著鉛筆的Q版牙齒",
+  "panelTitle": "1151",
+  "storageKey": "demo-hub-exam-dates",
+  "dbDoc": "examDates",
+  "newTab": true
+ },
+ "subjects": [
+  {
+   "id": "subj-a",
+   "name": "科目 A",
+   "tile": "blue",
+   "art": "art-capsule",
+   "exam": {
+    "mid": "2026-10-28",
+    "fin": "2026-12-23"
+   },
+   "rows": [
+    {
+     "style": "final",
+     "links": [
+      {
+       "label": "期末刷題",
+       "claude": "https://claude.ai/artifact/AAAAAAAAAAAAAAAAAAAAAA",
+       "pages": "subj-a-final-quiz/"
+      },
+      {
+       "label": "期末複習",
+       "claude": "https://claude.ai/artifact/BBBBBBBBBBBBBBBBBBBBBB",
+       "pages": "subj-a-final-review/"
+      }
+     ]
+    },
+    {
+     "style": "mid",
+     "links": [
+      {
+       "label": "期中刷題",
+       "claude": "https://claude.ai/artifact/CCCCCCCCCCCCCCCCCCCCCC",
+       "pages": "subj-a-mid-quiz/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "subj-b",
+   "name": "科目 B",
+   "note": "含實驗課",
+   "tile": "mint",
+   "art": "art-shield",
+   "exam": {
+    "mid": "",
+    "fin": "2027-01-05"
+   },
+   "rows": [
+    {
+     "style": "final",
+     "links": [
+      {
+       "label": "期末刷題",
+       "claude": "https://claude.ai/artifact/DDDDDDDDDDDDDDDDDDDDDD",
+       "pages": "subj-b-final-quiz/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "subj-c",
+   "name": "科目 C 實驗",
+   "tile": "sky",
+   "art": "art-goggles",
+   "rows": [
+    {
+     "style": "mid",
+     "links": [
+      {
+       "label": "期中跑考",
+       "claude": "https://claude.ai/artifact/EEEEEEEEEEEEEEEEEEEEEE",
+       "pages": "subj-c-mid-drill/"
+      },
+      {
+       "label": "圖譜",
+       "url": "https://example.com/atlas"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "howto": {
+  "title": "網頁製作教學",
+  "kitBase": "kit/",
+  "steps": [
+   "選下面要做的網站種類，按<b>「複製提示詞」</b>。",
+   "按<b>「下載網站模板」</b>，檔名會帶種類名（例如 <b>exam-quiz-site_template.html</b>），不用改名；下載沒反應就按<b>「複製模板」</b>，貼到文字檔存成一樣的檔名。",
+   "在 Claude 開一個新對話，<b>貼上提示詞</b>，附上<b>剛下載的模板檔</b>和你自己的講義、考古題、共筆。",
+   "它會先一次問完需要的資訊（科目、考試、風格、標題區），回答後就會做好並發布成一個網址。"
+  ],
+  "note": "需要能執行程式、上傳檔案的 Claude 環境（電腦版或網頁版）。每個提示詞標題旁是它最後更新的時間；提示詞與模板是同一組，請用同一個種類下的兩樣東西。",
+  "kits": [
+   {
+    "id": "exam-quiz-site",
+    "title": "刷題網站",
+    "blurb": "考古題逐選項詳解、非選題翻卡自評、錯題本、記憶曲線複習"
+   },
+   {
+    "id": "interactive-review-site",
+    "title": "互動複習網站",
+    "blurb": "講義做成可讀的複習頁：白話說明、口訣、原圖、每節測驗"
+   },
+   {
+    "id": "image-id-drill-site",
+    "title": "認圖片網站",
+    "blurb": "玻片、器械、標本的圖譜瀏覽與認圖練習"
+   }
+  ]
+ }
+}

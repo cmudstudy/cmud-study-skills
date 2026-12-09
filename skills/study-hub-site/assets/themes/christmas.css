@@ -1,0 +1,57 @@
+/* 聖誕配色（節日用）：奶油雪白底、四角莓紅暈染、松綠期末按鈕、莓紅期中按鈕與對話泡泡、金色螢光底；配 site.decor "christmas" 與 mascot-santa 一起用 */
+:root {
+  --bg: #fbf7ef;
+  --wash: #f3d9d4;
+  --panel: #fffdf8;
+  --border: #eadfd0;
+  --card: #ffffff;
+  --ink: #1e1a17;
+  --ink-soft: #6b625a;
+  --green: #1f6b45;
+  --highlight: #f6d77e;
+  --bubble: #b3263c;
+  --bubble-ink: #fff6ea;
+  --shadow: rgba(90, 30, 30, .09);
+  --btn-final-ink: #ffffff;
+  --green-ink: #1f6b45;
+  --warn: #c2410c;
+
+  --tile-blue: #e1ecf7;
+  --tile-yellow: #fbf0d2;
+  --tile-rose: #f9e0e2;
+  --tile-lilac: #ece6f6;
+  --tile-mint: #dcefe2;
+  --tile-peach: #fbe6d4;
+  --tile-sky: #ddeff2;
+
+  /* 插圖用色：牙齒永遠是白的；腮紅、珊瑚、黃色往聖誕紅金靠一點 */
+  --art-line: #2e2a26;
+  --art-tooth: #ffffff;
+  --art-blush: #f4aeb2;
+  --art-coral: #e0505f;
+  --art-blue: #8cbfe8;
+  --art-yellow: #f2c64f;
+  --art-green: #5fa979;
+  --art-purple: #b49cec;
+  --art-grey: #d6dad6;
+
+  --sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1914; --wash: #3a1820; --panel: #15211b; --border: #2a3a31; --card: #1c2a23;
+    --ink: #f2ede4; --ink-soft: #aab4ac; --green: #63c08b; --highlight: #7a5c14;
+    --bubble: #f08d99; --bubble-ink: #2a0c12; --btn-final-ink: #0f1914; --green-ink: #7fd5a2; --warn: #f3a46e; --shadow: rgba(0, 0, 0, .35);
+    --tile-blue: #cfe0f3; --tile-yellow: #f0e5bd; --tile-rose: #f0d0d4;
+    --tile-lilac: #d8d0f2; --tile-mint: #c9e8cd; --tile-peach: #f5d9b8; --tile-sky: #c8e6ee;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1914; --wash: #3a1820; --panel: #15211b; --border: #2a3a31; --card: #1c2a23;
+  --ink: #f2ede4; --ink-soft: #aab4ac; --green: #63c08b; --highlight: #7a5c14;
+  --bubble: #f08d99; --bubble-ink: #2a0c12; --btn-final-ink: #0f1914; --green-ink: #7fd5a2; --warn: #f3a46e; --shadow: rgba(0, 0, 0, .35);
+  --tile-blue: #cfe0f3; --tile-yellow: #f0e5bd; --tile-rose: #f0d0d4;
+  --tile-lilac: #d8d0f2; --tile-mint: #c9e8cd; --tile-peach: #f5d9b8; --tile-sky: #c8e6ee;
+  color-scheme: dark;
+}

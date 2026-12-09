@@ -1,0 +1,19 @@
+/* 粉彩：奶油底、珊瑚粉主色，整體柔和 */
+:root {
+  --bg: #fdf6f3; --wash: #fbe4dc; --panel: #fffdfc; --border: #f1e3dd; --card: #ffffff; --ink: #2a2023; --ink-soft: #786a6d; --green: #e4846b; --highlight: #fbd6c6; --bubble: #3a2b2f; --bubble-ink: #ffe7dc; --shadow: rgba(90,60,55,.10); --btn-final-ink: #ffffff; --green-ink: #b85c43; --warn: #b4531f;
+  --tile-blue: #e4eff9; --tile-yellow: #fdf2d8; --tile-rose: #fce3e6; --tile-lilac: #eee8fa; --tile-mint: #e2f3e6; --tile-peach: #fdeadb; --tile-sky: #e1f2f7;
+  --art-line: #3b2e30; --art-tooth: #ffffff; --art-blush: #f6b7bb; --art-coral: #ef8c80; --art-blue: #93c3ec; --art-yellow: #f5ce6d; --art-green: #92cf96; --art-purple: #b7a3ea; --art-grey: #d6cdcd;
+  --sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --bg: #191416; --wash: #2e2020; --panel: #1f1a1c; --border: #332a2c; --card: #272022; --ink: #f1e8e6; --ink-soft: #b3a3a1; --green: #ef9d85; --highlight: #5a3528; --bubble: #fbd6c6; --bubble-ink: #2a1a16; --shadow: rgba(0,0,0,.34); --btn-final-ink: #22150f; --green-ink: #f3af99; --warn: #f0a071;
+  --tile-blue: #cfe1f2; --tile-yellow: #f1e4bd; --tile-rose: #f1d1d6; --tile-lilac: #dcd3f1; --tile-mint: #cbe8d2; --tile-peach: #f3dabe; --tile-sky: #c9e6ef;
+  color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #191416; --wash: #2e2020; --panel: #1f1a1c; --border: #332a2c; --card: #272022; --ink: #f1e8e6; --ink-soft: #b3a3a1; --green: #ef9d85; --highlight: #5a3528; --bubble: #fbd6c6; --bubble-ink: #2a1a16; --shadow: rgba(0,0,0,.34); --btn-final-ink: #22150f; --green-ink: #f3af99; --warn: #f0a071;
+  --tile-blue: #cfe1f2; --tile-yellow: #f1e4bd; --tile-rose: #f1d1d6; --tile-lilac: #dcd3f1; --tile-mint: #cbe8d2; --tile-peach: #f3dabe; --tile-sky: #c9e6ef;
+  color-scheme: dark;
+}

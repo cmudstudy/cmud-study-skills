@@ -1,0 +1,19 @@
+/* 勇士隊黃藍：寶藍為主、金黃強調 */
+:root {
+  --bg: #eef1f6; --wash: #dde6f6; --panel: #ffffff; --border: #d5dce7; --card: #f7f9fd; --ink: #1b2433; --ink-soft: #5c6678; --green: #1d428a; --highlight: #ffe49a; --bubble: #1d428a; --bubble-ink: #ffe9b5; --shadow: rgba(27,36,51,.12); --btn-final-ink: #ffffff; --green-ink: #1d428a; --warn: #9a5a00;
+  --tile-blue: #e0eaf8; --tile-yellow: #fff2c7; --tile-rose: #f8e3e6; --tile-lilac: #e7e5f8; --tile-mint: #e0f1e5; --tile-peach: #fbeada; --tile-sky: #ddeff6;
+  --art-line: #1b2433; --art-tooth: #ffffff; --art-blush: #f6b9b9; --art-coral: #ef8a7b; --art-blue: #7fa6ee; --art-yellow: #ffc72c; --art-green: #8ac98f; --art-purple: #a79ce8; --art-grey: #cdd5e0;
+  --sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --bg: #10141c; --wash: #1b2740; --panel: #171d28; --border: #2b3547; --card: #202836; --ink: #e8edf5; --ink-soft: #a2acbf; --green: #ffc72c; --highlight: #3a3112; --bubble: #ffc72c; --bubble-ink: #1b1606; --shadow: rgba(0,0,0,.34); --btn-final-ink: #1b1606; --green-ink: #ffd45e; --warn: #f1c967;
+  --tile-blue: #cbddf3; --tile-yellow: #f0e0a8; --tile-rose: #edcfd3; --tile-lilac: #d4d0ef; --tile-mint: #c7e5cf; --tile-peach: #eed8bd; --tile-sky: #c4e3ee;
+  color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141c; --wash: #1b2740; --panel: #171d28; --border: #2b3547; --card: #202836; --ink: #e8edf5; --ink-soft: #a2acbf; --green: #ffc72c; --highlight: #3a3112; --bubble: #ffc72c; --bubble-ink: #1b1606; --shadow: rgba(0,0,0,.34); --btn-final-ink: #1b1606; --green-ink: #ffd45e; --warn: #f1c967;
+  --tile-blue: #cbddf3; --tile-yellow: #f0e0a8; --tile-rose: #edcfd3; --tile-lilac: #d4d0ef; --tile-mint: #c7e5cf; --tile-peach: #eed8bd; --tile-sky: #c4e3ee;
+  color-scheme: dark;
+}

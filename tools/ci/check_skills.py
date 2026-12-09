@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""公開技能正本 repo（cmud-study-skills）的自動檢查。GitHub Actions 每次推送都會跑；本機也能跑。
+
+usage: python3 tools/ci/check_skills.py [REPO_ROOT]
+
+檢查項目（任何一項 ❌ 就以錯誤結束）：
+  1. 所有腳本（skills/*/scripts/*.py、tools/**/*.py）語法正確
+  2. 三種網站技能：範例資料過 validate.py；用 template＋範例資料＋第一個配色 build 一頁，
+     再用 align_check.py 對自己的技能資料夾檢查，必須「對齊」
+  3. 考前小窩技能：範例資料過 validate.py，claude 版與 pages 版都 build 得出來
+  4. make_dist.py 產生公開通用版不出錯，三個技能資料夾與 AGENTS.md 都有完整檔案
+  5. AGENTS.md 與 README.md 裡用 `…` 寫到的 repo 內路徑都存在
+  6. 題庫技能：skills/question-bank 的範例題庫過 validate_bank.py；
+     它和 skills/question-to-word 的 references/transcription-rules.md 逐字相同
+  7. 公開 repo 安全檢查：不放 firebase-config.json、交接檔、私人 repo 名稱、token 或私鑰
+"""
+import glob, os, re, shutil, subprocess, sys, tempfile
+
+ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', '..'))
+SITE_SKILLS = ['exam-quiz-site', 'interactive-review-site', 'image-id-drill-site']
+ERR, OK = [], []
+
+
+def run(args):
+    r = subprocess.run([sys.executable] + args, capture_output=True, text=True, cwd=ROOT)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def bad(msg, detail=''):
+    ERR.append(msg)
+    print('❌ ' + msg)
+    if detail:
+        print('   ' + detail.replace('\n', '\n   ')[-2000:])
+
+
+def good(msg):
+    OK.append(msg)
+    print('✅ ' + msg)
+
+
+def p(*a):
+    return os.path.join(ROOT, *a)
+
+
+def sp(skill, *a):
+    return os.path.join(ROOT, 'skills', skill, *a)
+
+
+# 1. 語法
+scripts = sorted(glob.glob(p('skills', '*', 'scripts', '*.py')) + glob.glob(p('tools', '**', '*.py'), recursive=True))
+broken = []
+for f in scripts:
+    try:
+        compile(open(f, encoding='utf-8').read(), f, 'exec')
+    except SyntaxError as e:
+        broken.append('%s 第 %s 行：%s' % (os.path.relpath(f, ROOT), e.lineno, e.msg))
+if broken:
+    bad('腳本語法錯誤', '\n'.join(broken))
+else:
+    good('腳本語法：%d 支都正確' % len(scripts))
+
+tmp = tempfile.mkdtemp()
+try:
+    # 2. 三種網站技能
+    for k in SITE_SKILLS:
+        ex = sp(k, 'references', 'example-data.json')
+        code, out = run([sp(k, 'scripts', 'validate.py'), ex])
+        if code:
+            bad('%s：範例資料沒過 validate.py' % k, out)
+            continue
+        themes = sorted(glob.glob(sp(k, 'assets', 'themes', '*.css')))
+        if not themes:
+            bad('%s：assets/themes/ 沒有配色範例' % k)
+            continue
+        page = os.path.join(tmp, k + '.html')
+        code, out = run([sp(k, 'scripts', 'build.py'), sp(k, 'assets', 'template.html'), ex, themes[0], page,
+                         '--prompt', sp(k, 'references', 'prompt.md'), '--no-firebase'])
+        if code:
+            bad('%s：範例網站 build 失敗' % k, out)
+            continue
+        code, out = run([sp(k, 'scripts', 'align_check.py'), page, sp(k)])
+        if code:
+            bad('%s：模板、提示詞、規範沒對齊' % k, out)
+        else:
+            good('%s：範例資料通過、build 成功、align_check 對齊' % k)
+
+    # 3. 考前小窩
+    k = 'study-hub-site'
+    ex = sp(k, 'references', 'example-data.json')
+    code, out = run([sp(k, 'scripts', 'validate.py'), ex])
+    if code:
+        bad('%s：範例資料沒過 validate.py' % k, out)
+    else:
+        theme = sorted(glob.glob(sp(k, 'assets', 'themes', '*.css')))[0]
+        fails = []
+        for target in ('claude', 'pages'):
+            code, out = run([sp(k, 'scripts', 'build.py'), sp(k, 'assets', 'template.html'), ex, theme,
+                             os.path.join(tmp, 'hub-%s.html' % target), '--target', target, '--allow-missing'])
+            if code:
+                fails.append('%s 版：%s' % (target, out))
+        if fails:
+            bad('%s：範例網站 build 失敗' % k, '\n'.join(fails))
+        else:
+            good('%s：範例資料通過、claude 版與 pages 版都 build 成功' % k)
+
+    # 4. 公開通用版（make_dist.py）
+    pub = os.path.join(tmp, 'oss')
+    code, out = run([p('tools', 'make_dist.py'), ROOT, pub])
+    need = ['提示詞.md', 'template.html', 'data-json規範.md', 'example-data.json', 'themes', 'scripts']
+    miss = ['%s/%s' % (s, n) for s in SITE_SKILLS for n in need if not os.path.exists(os.path.join(pub, s, n))]
+    if code:
+        bad('make_dist.py 產生公開通用版失敗', out)
+    elif miss or not os.path.exists(os.path.join(pub, 'AGENTS.md')):
+        bad('公開通用版缺檔', '\n'.join(miss) or 'AGENTS.md')
+    else:
+        good('make_dist.py：公開通用版三個技能資料夾與 AGENTS.md 都產生了')
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+# 5. 文件裡寫到的路徑
+missing = []
+TOP = ('skills/', 'tools/')
+for doc in ('AGENTS.md', 'README.md'):
+    if not os.path.exists(p(doc)):
+        missing.append('%s（檔案本身）' % doc)
+        continue
+    for ref in re.findall(r'`([^`\s]+)`', open(p(doc), encoding='utf-8').read()):
+        if not ref.startswith(TOP) or '<' in ref or '*' in ref:
+            continue
+        if not os.path.exists(p(ref.rstrip('/'))):
+            missing.append('%s 寫到 %s' % (doc, ref))
+if missing:
+    bad('文件寫到的路徑不存在', '\n'.join(sorted(set(missing))))
+else:
+    good('AGENTS.md、README.md 寫到的路徑都存在')
+
+# 6. 題庫技能：範例題庫過 validate_bank.py；question-bank 與 question-to-word 的轉錄規則逐字相同
+code, out = run([sp('question-bank', 'scripts', 'validate_bank.py'), sp('question-bank', 'references', 'example-bank')])
+if code:
+    bad('question-bank：範例題庫沒過 validate_bank.py', out)
+else:
+    good('question-bank：範例題庫通過 validate_bank.py')
+r1 = sp('question-bank', 'references', 'transcription-rules.md')
+r2 = sp('question-to-word', 'references', 'transcription-rules.md')
+if not (os.path.exists(r1) and os.path.exists(r2)):
+    bad('transcription-rules.md 缺檔（skills/question-bank 與 skills/question-to-word 的 references/ 都要有）')
+elif open(r1, 'rb').read() != open(r2, 'rb').read():
+    bad('skills/question-bank 與 skills/question-to-word 的 references/transcription-rules.md 不一樣：改了一份就複製到另一份')
+else:
+    good('question-bank 與 question-to-word 的轉錄規則逐字相同')
+
+# 7. 公開 repo 安全與防洩漏檢查
+SECRET = re.compile(r'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|-----BEGIN [A-Z ]*PRIVATE KEY-----')
+PRIVATE_REF = re.compile(r'claude\.ai/artifact/(?!(.)\1{9,})[A-Za-z0-9]{10,}|[A-Za-z0-9._%+-]+@gmail\.com')
+FORBIDDEN_FILES = {'firebase-config.json', '.env', '交接.md', '工作紀錄.md'}
+secret_hits, file_hits, ref_hits = [], [], []
+self_rel = os.path.relpath(os.path.abspath(__file__), ROOT)
+for dirpath, dirs, files in os.walk(ROOT):
+    dirs[:] = [d for d in dirs if d != '.git']
+    for d in list(dirs):
+        if d in ('handoff', 'docs', 'private-skills'):
+            file_hits.append(os.path.relpath(os.path.join(dirpath, d), ROOT) + '/')
+    for fn in files:
+        f = os.path.join(dirpath, fn)
+        rel = os.path.relpath(f, ROOT)
+        if fn in FORBIDDEN_FILES:
+            file_hits.append(rel)
+        if os.path.getsize(f) > 20 * 1024 * 1024:
+            continue
+        try:
+            s = open(f, encoding='utf-8').read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        if SECRET.search(s):
+            secret_hits.append(rel)
+        if rel != self_rel and PRIVATE_REF.search(s):
+            ref_hits.append(rel)
+if secret_hits:
+    bad('檔案裡有像 token 或私鑰的字串，請移除並到 GitHub 撤銷那組 token', '\n'.join(secret_hits))
+elif file_hits:
+    bad('公開 repo 出現不該放的私人檔案或資料夾', '\n'.join(sorted(set(file_hits))))
+elif ref_hits:
+    bad('公開 repo 出現疑似私人聯絡信箱或 Artifact 網址', '\n'.join(sorted(set(ref_hits))))
+else:
+    good('公開 repo 安全檢查通過（無 token、私人檔案或私人連結）')
+
+print('\n結果：%d 通過，%d 錯誤' % (len(OK), len(ERR)))
+sys.exit(1 if ERR else 0)

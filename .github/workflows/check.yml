@@ -1,0 +1,18 @@
+# 公開技能正本 repo（cmud-study-skills）自動檢查。
+# 每次推送跑 tools/ci/check_skills.py：腳本語法、三種網站與小窩範例 build／對齊、
+# make_dist 產出、題庫範例與轉錄規則一致、公開 repo 防私人資訊洩漏。
+name: 自動檢查
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 檢查技能庫
+        run: python3 tools/ci/check_skills.py .
