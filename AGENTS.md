@@ -14,6 +14,7 @@
 | 考卷轉成固定格式 Word | `skills/question-to-word/SKILL.md` |
 | 決定網站或介面配色風格 | `skills/ui-color-styles/SKILL.md` |
 | 收工、開工與交接紀錄 | `skills/session-wrap-up/SKILL.md` |
+| 製作共筆／詳細解說講義 SG（Word／PDF） | `skills/lecture-review-notes/SKILL.md` |
 
 ## 開發與維護規則
 
