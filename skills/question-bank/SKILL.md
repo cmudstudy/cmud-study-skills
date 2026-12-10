@@ -22,6 +22,7 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 做�
   - `writeback`：把網站寫好的詳解、章節、觀念卡寫回題庫。
   - 用法寫在腳本開頭。
 - `scripts/docx_to_bank.py`：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <科目資料夾> --subject <代號> [--name <中文名>] [--code <代碼>]`，把 `question-to-word` 做的 Word 直接轉成考卷 JSON（題目、答案、題組、錯字、缺漏、圖片都照 Word 讀），最後印出待確認。
+- `scripts/national_pdf_to_bank.py`：`python3 <qb>/scripts/national_pdf_to_bank.py <試題.pdf> <題庫>/國考/<類別> --subject <類別> --paper <卷序> [--dept <系名>]`，**只給考選部有文字層的國考試題 PDF 用**（卷首有「代號」「類科名稱」、卷末附標準答案）：題目、選項、題組、附圖、圖片選項、標準答案與更正答案一次轉好，最後印出待確認。不是考選部格式或是掃描檔會直接停下、不寫檔。需要 `pip install pymupdf`。
 - `scripts/extract_from_site.py`：從已發布的刷題網站（index.html 或 data.json）抽出題庫，**只讀網站、不改網站**。
 - `references/example-bank/`：範例題庫（一個科目、三份卷），看不懂規範時照它寫；技能庫自動檢查也拿它測 `validate_bank.py`。
 - `assets/repo-template/`：題庫 repo 的初始檔（README、AGENTS.md、`dot-github/workflows/check.yml`；資料夾名不用點開頭，帳號技能才上傳得了），見「題庫 repo 還沒初始化時」。
@@ -95,7 +96,14 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 做�
 9. **也要 Word 時**：用 `question-to-word` 照 JSON 產生 Word（題幹已是正字，`typo` 列在最後一頁「原卷錯字」，`note`、`fill`、`flag` 寫進其他兩段）。
 
 ## 流程 B：國考建檔
-- 跟流程 A 一樣，差在：
+- **考選部有文字層的試題 PDF**（一般從考選部網站下載的都是）：先用 `national_pdf_to_bank.py` 一卷跑一次，再接流程 A 的第 5～8 步。跑完要做：
+  - 逐條看程式印的待確認：題幹提到圖卻沒取到圖、選項少於 4 個（原卷缺選項時照轉錄規則寫〔原卷缺漏〕）、答案標＃卻讀不到更正。
+  - 隨機開幾張圖確認沒截錯；圖的 `desc` 是依題幹關鍵字自動給的，要精確再改。
+  - 程式不改錯字、不還原上標（Ca2+ 會變 Ca 2+）、不標章節，看到明顯錯字照轉錄規則補 `typo`。
+  - 原卷的特殊記號是小圖時（例如 Palmer 牙位記號），題幹會缺那一段，要手動補文字並保留截圖。
+  - 第一次用在新的類科時，先挑一卷人工對照原卷，確認版面解析正確再整批跑。
+- **掃描檔、校內考卷、不是考選部格式的 PDF**：程式會停下來，照下面的規則人工轉錄。
+- 其餘跟流程 A 一樣，差在：
   - 放 `國考/<類別>/`，考卷代碼 `N<年三碼><次一碼><卷一碼>`。
   - `paper.year` 寫 `年-次`，`exam` 寫 `national`。
 - **答案以考選部公告為準**，有更正答案就照更正：`ansFrom` 都是 `national`，更正過的題目在 `note` 寫原答案與更正後答案。
