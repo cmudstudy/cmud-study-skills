@@ -1,0 +1,12 @@
+{
+  "peer_repo": "mayshowgunsmore/ai-skills",
+  "peer_branch": "main",
+  "skills": {
+    "session-wrap-up": {
+      "base_hash": "67517b44b77a6f874d9595b4e7f77daf7efb148abf5300921be7231ae4a8be25"
+    },
+    "ui-color-styles": {
+      "base_hash": "9b5b797b9a8b3308f9f32d3758ce72df27166b9aea754f91d26b85b9e402e7a2"
+    }
+  }
+}

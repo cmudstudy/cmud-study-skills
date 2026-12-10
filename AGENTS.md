@@ -26,3 +26,4 @@
 6. **推送前先檢查**：在本機執行 `python3 tools/ci/check_skills.py .`，全數通過再推送。不要 `push --force` main、不要刪 main。
 7. **PR 與合併流程**：一般修改（微調規則、修 bug、更新單一技能）一律走「開分支 → 本機通過 `check_skills.py` → 開 PR → 待 GitHub Actions 全數通過後，直接以 squash 合併進 `main` 並刪除分支」；僅在大型架構重寫或同時影響多個共用模板時，先保留 PR 待使用者審核後再合併。
 8. **搭配私人總部使用時**：若專案另有 `github-sync` 或專屬總部 `AGENTS.md`，同步清單、學期 repo、題庫 repo 與 Firebase 設定路徑以該處為準。
+9. **共享技能雙向同步**：`skills/session-wrap-up/` 與 `skills/ui-color-styles/` 與 `mayshowgunsmore/ai-skills` 採 3-way hash 雙向同步（清單在 `tools/shared-skills.json`，腳本在 `tools/sync_shared_skills.py`）。修改這兩支技能前先確認沒有未合併的 Sync PR，且內容保持通用、不寫死特定組織路徑；合併進 `main` 後由另一邊排程或手動執行 workflow 開 Sync PR 同步。
