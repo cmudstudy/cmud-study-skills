@@ -1,7 +1,7 @@
 {
  "schema": "question-bank/1",
  "paper": {
-  "code": "11402F",
+  "code": "1142F",
   "kind": "school",
   "subject": "patho-c",
   "title": "CMU病理學C期末_1142_牙醫系",
@@ -24,7 +24,7 @@
  "groups": {},
  "questions": [
   {
-   "id": "11402F-3",
+   "id": "1142F-3",
    "no": "3",
    "type": "mc",
    "q": "Which change is irreversible cell injury?",
@@ -48,8 +48,8 @@
    ],
    "mainChapter": "L01",
    "same": [
-    "11401M-1",
-    "11302M-4"
+    "1141M-1",
+    "1132M-4"
    ],
    "flag": null,
    "note": "",

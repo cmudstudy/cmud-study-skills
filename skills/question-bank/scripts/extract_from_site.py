@@ -90,7 +90,8 @@ def save_img(uri, subj, code, no, seq):
 def guess_exam(code):
     if code.startswith('N'):
         return 'national'
-    m = re.match(r'^\d{5}([MF])', code)
+    # 學期四碼（1141M，現行規則）；五碼（11401M）是舊網站代碼，抽網站時照原碼保留
+    m = re.match(r'^(?:\d{4,5}|UNK)([MF])', code)
     return {'M': 'mid', 'F': 'final'}[m.group(1)] if m else None
 
 

@@ -9,8 +9,8 @@
 question-bank/
 ├─ 校內/<科目代號>/            例 校內/pharm-b1/（科目代號照學期 repo README，去掉 -mid／-final 與學期）
 │  ├─ index.json
-│  ├─ papers/<考卷代碼>.json    例 papers/11401M.json
-│  └─ images/<考卷代碼>/<題號>-<序>.jpg   例 images/11401M/12-1.jpg
+│  ├─ papers/<考卷代碼>.json    例 papers/1141M.json
+│  └─ images/<考卷代碼>/<題號>-<序>.jpg   例 images/1141M/12-1.jpg
 └─ 國考/<類別>/                例 國考/牙醫一/、國考/牙醫二/
    ├─ index.json
    ├─ papers/<考卷代碼>.json    例 papers/N11411.json
@@ -18,10 +18,10 @@ question-bank/
 ```
 
 ### 考卷代碼與題目 ID
-- **校內**：學年三碼＋學期兩碼＋`M`（期中）／`F`（期末），例 `11401M`＝114 學年第 1 學期期中。同一科同一次考試有不同系的卷時，代碼後面加系別字母（`D` 牙醫、`P` 藥學…），例 `11401MD`，並在 index 的 `deptCodes` 說明。從既有網站抽出的卷**一律保留網站原本的代碼**。
+- **校內**：學期代號四碼（學年三碼＋學期一碼，和網站、Word 標題用的學期代號相同）＋`M`（期中）／`F`（期末），例 `1141M`＝114 學年第 1 學期期中、`1122F`＝112 學年第 2 學期期末。年度不明的卷用 `UNK`＋`M`／`F`（`UNKF`），`year` 填 `"0000"`，推斷不出年度的依據寫進 `inferred`；同一科有第二份年度不明的同類卷時接序號（`UNKF2`）。同一科同一次考試有不同系的卷時，代碼後面加系別字母（`D` 牙醫、`P` 藥學…），例 `1141MD`，並在 index 的 `deptCodes` 說明。從既有網站抽出的卷**一律保留網站原本的代碼**。
 - **國考**：`N`＋民國年三碼＋第幾次一碼＋第幾卷一碼，例 `N11411`＝114 年第 1 次第 1 卷。
 - 代碼只能有英數，**不能含 `-`**。
-- **題目 ID**＝`<考卷代碼>-<題號>`，例 `11401M-12`。非選題號以 `E` 開頭（`11401M-E1`）；一題拆成兩題時加 a／b（`11401M-5a`）。ID 也是網站作答紀錄的 key，**建好後永遠不改**。
+- **題目 ID**＝`<考卷代碼>-<題號>`，例 `1141M-12`。非選題號以 `E` 開頭（`1141M-E1`）；一題拆成兩題時加 a／b（`1141M-5a`）。ID 也是網站作答紀錄的 key，**建好後永遠不改**。
 
 ### index.json
 ```json
@@ -34,7 +34,7 @@ question-bank/
  "chapters": {"L01": "Introduction(緒論)", "L02": "Pharmacokinetics(藥物動力學)"},
  "chaptersFrom": "1151 上課講義",
  "papers": [
-  {"code": "11401M", "file": "papers/11401M.json", "year": "1141", "exam": "mid", "dept": "牙醫系",
+  {"code": "1141M", "file": "papers/1141M.json", "year": "1141", "exam": "mid", "dept": "牙醫系",
    "count": 50, "explained": 12, "updated": "2026-12-05"}
  ],
  "topics": {}
@@ -55,7 +55,7 @@ question-bank/
 {
  "schema": "question-bank/1",
  "paper": {
-  "code": "11401M", "kind": "school", "subject": "pharm-b1",
+  "code": "1141M", "kind": "school", "subject": "pharm-b1",
   "title": "CMU藥理學B1期中_1141_牙醫系",
   "year": "1141", "exam": "mid", "dept": "牙醫系",
   "raw": 50,
@@ -80,19 +80,19 @@ question-bank/
 | sources | 這份卷是從哪些檔案轉的（檔名就好） |
 | answerFrom | 答案的依據，一句話 |
 | inferred | 不是卷面直接印出來、推斷出來的考卷資訊，每條寫推斷結果與依據（規則見 `transcription-rules.md`） |
-| missing | 原卷有、但這份 JSON 還沒有的題號 → 原因，例 `{"11401M-36":"網站未收錄（題目與選項不符），待用原卷補"}`。補齊後刪掉那一條 |
+| missing | 原卷有、但這份 JSON 還沒有的題號 → 原因，例 `{"1141M-36":"網站未收錄（題目與選項不符），待用原卷補"}`。補齊後刪掉那一條 |
 | groups | 共用題幹，見下 |
 
 ### questions（每題一筆，照原卷題號順序）
 ```json
 {
- "id": "11401M-12", "no": "12", "type": "mc",
+ "id": "1141M-12", "no": "12", "type": "mc",
  "q": "題幹（錯字已改正）", "o": ["選項A", "選項B", "選項C", "選項D"],
  "a": ["C"], "multi": false, "ansFrom": "official",
- "img": [{"file": "11401M/12-1.jpg", "at": "stem", "desc": "肝臟切片 HE 染色", "how": "original"}],
+ "img": [{"file": "1141M/12-1.jpg", "at": "stem", "desc": "肝臟切片 HE 染色", "how": "original"}],
  "group": null, "typo": [], "fill": [],
  "chapters": ["L03"], "mainChapter": "L03",
- "same": ["11302M-8"],
+ "same": ["1132M-8"],
  "flag": null, "note": "",
  "expl": null
 }
