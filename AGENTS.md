@@ -19,7 +19,7 @@
 ## 開發與維護規則
 
 1. **公開 repo 不放私人內容**：不可放入講義、考古題原文、交接紀錄、`firebase-config.json`、任何密碼／token，或特定私人 repo 名稱。
-2. **三個網站技能共用腳本**：`skills/exam-quiz-site/`、`skills/interactive-review-site/`、`skills/image-id-drill-site/` 的 `scripts/align_check.py` 與 `scripts/pdf_figs.py` 內容一致，改其中一份時三份同步改。
+2. **三個網站技能共用腳本**：`skills/exam-quiz-site/`、`skills/interactive-review-site/`、`skills/image-id-drill-site/` 的 `scripts/align_check.py` 與 `scripts/pdf_figs.py` 內容一致，改其中一份時三份同步改；`skills/question-to-word/scripts/pdf_figs.py` 也要和它們逐字相同（`check_skills.py` 會比對）。
 3. **共用轉錄規則**：`skills/question-bank/references/transcription-rules.md` 與 `skills/question-to-word/references/transcription-rules.md` 必須逐字相同。
 4. **模板、提示詞、規範同代**：改了網站模板影響 `data.json` 寫法時，同一次更新 `references/schema.md` 與 `references/prompt.md`。
 5. **產生通用模板版**：改了三個網站技能的模板、提示詞、規範、配色或腳本後，用 `tools/make_dist.py` 更新 `cld-study-site-templates-OSS`（其根目錄 `AGENTS.md` 原稿在 `tools/oss-AGENTS.md`）。

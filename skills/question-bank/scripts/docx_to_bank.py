@@ -25,9 +25,9 @@ try:
 except ImportError:
     Image = None
 
-RE_GROUP = re.compile(r'^(\d+)\s*[-~～－]\s*(\d+)\s*[\.．]\s*(.*)$')
-RE_Q = re.compile(r'^(E?\d+[ab]?)\s*[\.．]\s*(.*)$')
-RE_OPT = re.compile(r'^\(([A-E])\)\s*(.*)$')
+RE_GROUP = re.compile(r'^(\d+)\s*[-~～－]\s*(\d+)\s*[\.．]\s*(.*)$', re.S)
+RE_Q = re.compile(r'^(E?\d+[ab]?)\s*[\.．]\s*(.*)$', re.S)
+RE_OPT = re.compile(r'^\(([A-E])\)\s*(.*)$', re.S)
 RE_SEC = re.compile(r'^[一二三四五六七八九十]+\s*[、.．]\s*(.+)$')
 RE_ANSLINE = re.compile(r'^(\d+)\s*[~～\-－]\s*(\d+)\s+(.+)$')
 RE_ITEM = re.compile(r'^[•・\-]\s*第\s*(E?\d+[ab]?)\s*題\s*[：:]\s*(.*)$')
@@ -86,6 +86,12 @@ def code_from_title(title):
         return ('N%s%s%d' % (m.group(1), m.group(2), vol),
                 {'kind': 'national', 'year': '%s-%s' % (m.group(1), m.group(2)),
                  'exam': 'national', 'dept': ''})
+    # 考選部卷名沒有「卷N」時，用最後一個（一）～（九）當卷序，例「115年第2次專技高考牙醫師（一）牙醫學（二）」
+    m = re.search(r'(\d{3})\s*年\s*第\s*(\d)\s*次.*[（(]([一二三四五六七八九])[）)]\s*$', title)
+    if m:
+        return ('N%s%s%d' % (m.group(1), m.group(2), '一二三四五六七八九'.find(m.group(3)) + 1),
+                {'kind': 'national', 'year': '%s-%s' % (m.group(1), m.group(2)),
+                 'exam': 'national', 'dept': ''})
     return None, {}
 
 
@@ -139,11 +145,14 @@ def main():
                 ext = save_image(blob, ext, os.path.join(img_dir, fn))
             else:
                 ext = 'jpg'
-            at = 'stem'
-            if owner.get('o') and all(str(x).startswith('見圖') for x in owner['o']):
+            m_at = re.search(r'at\s*=\s*(stem|options|answer)', descr)
+            m_desc = re.search(r'desc\s*=\s*(.+)$', descr)
+            at = m_at.group(1) if m_at else 'stem'
+            if not m_at and owner.get('o') and all(str(x).startswith('見圖') for x in owner['o']):
                 at = 'options'
             owner.setdefault('img', []).append(
-                {'file': '%s/%s.%s' % (code, fn, ext), 'at': at, 'desc': '', 'how': how})
+                {'file': '%s/%s.%s' % (code, fn, ext), 'at': at,
+                 'desc': m_desc.group(1).strip() if m_desc else '', 'how': how})
 
     for p in paras[1:] if paras else []:
         t = p.text.strip()
@@ -250,14 +259,17 @@ def main():
         written = c['written'] or not opts
         q = {'id': '%s-%s' % (code, no), 'no': no, 'type': 'written' if written else 'mc', 'q': c['q']}
         if not written:
-            n_int = int(re.sub(r'\D', '', no)) if re.fullmatch(r'\d+', no) else None
+            n_int = int(re.sub(r'\D', '', no)) if re.fullmatch(r'\d+[ab]?', no) else None
             tk = ans.get(n_int) if n_int else None
             if re.fullmatch(r'\d+[ab]', no):
-                todo('第 %s 題是拆題，答案行對不到，請手動填 a' % no)
+                # 拆題（一半選擇、一半非選）：答案行的那一格就是選擇題那一半的答案
+                mates = [c2 for c2 in qs if c2 is not c and re.sub(r'[ab]$', '', c2['no']) == str(n_int)]
+                if any(not (c2['written'] or not (c2['o'] or (groups.get(c2['group']) or {}).get('o'))) for c2 in mates):
+                    todo('第 %s 題是拆題、兩半都是選擇題，答案行對不到，請手動填 a' % no)
+                    tk = None
             if tk is None or tk in ('–', '—', '-'):
                 letters, src = [], default_src
-                if not re.fullmatch(r'\d+[ab]', no):
-                    todo('第 %s 題在參考答案裡沒有答案' % no)
+                todo('第 %s 題在參考答案裡沒有答案' % no)
             elif tk == 'X':
                 letters, src = [], 'none'
             elif tk == 'N':
@@ -265,7 +277,7 @@ def main():
             else:
                 letters = list(tk.strip('()'))
                 src = per_src.get(no, default_src)
-            if no in diff and src not in ('none', 'missing'):
+            if no in diff and src not in ('none', 'missing') and no not in per_src:
                 src = 'self'
             q.update({'o': opts, 'a': letters, 'multi': bool(c['multi'] and len(letters) > 1),
                       'ansFrom': src})
@@ -288,16 +300,31 @@ def main():
                     todo('第 %s 題的原卷錯字「%s」看不出原字與正字' % (no, part.strip()[:20]))
         q['typo'] = tl
         fills = re.findall(r'〔[^〕]*〕', q['q'] + ''.join(q.get('o', [])))
-        by = '；'.join(lack.get(no, [])) or '見 Word「原卷缺漏」'
-        q['fill'] = [{'text': f, 'by': by} for f in fills]
+        fill_by = {}
+        for x in lack.get(no, []):
+            m = re.match(r'^補上((?:〔[^〕]*〕)+)(?:[：:]\s*(.*))?$', x)
+            if m:
+                for f in re.findall(r'〔[^〕]*〕', m.group(1)):
+                    fill_by.setdefault(f, (m.group(2) or '').strip())
+        by = '；'.join(x for x in lack.get(no, []) if not x.startswith('補上〔')) or '見 Word「原卷缺漏」'
+        # 〔 〕只有在「原卷缺漏」寫到的才是補字；原卷題目本身用〔 〕括號的照原文
+        lack_txt = ''.join(lack.get(no, []))
+        q['fill'] = [{'text': f, 'by': fill_by.get(f) or by} for f in fills if f in lack_txt]
+        if any(f not in lack_txt for f in fills):
+            todo('第 %s 題有〔 〕但「原卷缺漏」沒提到，當成原卷本來的括號、不算補字；若是補字請補進原卷缺漏' % no)
         q.update({'chapters': [], 'mainChapter': None, 'same': [], 'flag': None, 'note': ''})
+        lk = [x for x in lack.get(no, []) if not x.startswith('補上〔')]
+        unusable = [x[4:] for x in lk if x.startswith('不能用：')]
+        lk = [x for x in lk if not x.startswith('不能用：')]
         if q.get('ansFrom') == 'missing':
-            q['flag'] = '；'.join(lack.get(no, [])) or '題目不完整（答案 N）'
+            q['flag'] = '；'.join(lk) or '題目不完整（答案 N）'
+        elif unusable:
+            q['flag'] = '；'.join(unusable)
         notes = []
         if no in diff:
             notes += diff[no]
-        if lack.get(no) and not q['flag']:
-            notes += ['原卷缺漏：' + x for x in lack[no]]
+        if lk and q.get('ansFrom') != 'missing':
+            notes += ['原卷缺漏：' + x for x in lk]
         q['note'] = '；'.join(notes)
         q['expl'] = None
         out_qs.append(q)
