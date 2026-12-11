@@ -749,9 +749,11 @@ function qid(secId,i){return secId+'#'+i}
 function isMulti(q){return Array.isArray(q.a)}
 function inAns(q,k){return isMulti(q)?q.a.indexOf(k)>=0:k===q.a}
 function qOK(q,ans){if(ans===undefined||ans===null)return false;
-  if(isMulti(q)){if(!Array.isArray(ans)||ans.length!==q.a.length)return false;const s=q.a.slice().sort((x,y)=>x-y);return ans.slice().sort((x,y)=>x-y).every((v,j)=>v===s[j])}
+  if(isMulti(q)){if(!Array.isArray(ans)||!ans.length)return false;
+    if(q.any)return ans.every(v=>q.a.indexOf(v)>=0); /* any:true 選對其中幾個（不選錯）就算對 */
+    if(ans.length!==q.a.length)return false;const s=q.a.slice().sort((x,y)=>x-y);return ans.slice().sort((x,y)=>x-y).every((v,j)=>v===s[j])}
   return ans===q.a}
-function ansLab(q){return isMulti(q)?q.a.slice().sort((x,y)=>x-y).map(k=>QLAB[k]).join(''):QLAB[q.a]}
+function ansLab(q){return isMulti(q)?q.a.slice().sort((x,y)=>x-y).map(k=>QLAB[k]).join(q.any?' 或 ':''):QLAB[q.a]}
 function selHas(sel,k){return Array.isArray(sel)?sel.indexOf(k)>=0:k===sel}
 const PEND={}; /* 複選題尚未送出的勾選（暫時狀態，不存檔） */
 /* 題目附圖：q.img 可為原圖代號字串或陣列，顯示在題幹下方 */
@@ -795,7 +797,7 @@ function qItemInner(secId,i,show,sel){
       ${q.t?`<p class="trap"><b>易錯</b>${esc(q.t)}</p>`:''}
       <p class="from"><b>出處</b>${esc(F.quizSource==="question"?(q.s||(sec?sec.src:"")):(sec?sec.src:q.s))}</p></div>`;
   }
-  const pk=PEND[qid(secId,i)],sub=(!show&&isMulti(q))?`<div class="qsub"><span class="qhint">複選題：勾選所有正確選項後送出</span><button type="button" class="btn" data-sub="${secId}|${i}"${pk&&pk.size?'':' disabled'}>送出答案</button></div>`:'';
+  const pk=PEND[qid(secId,i)],sub=(!show&&isMulti(q))?`<div class="qsub"><span class="qhint">${q.any?'複選題：選對其中一個以上（不選錯）就算對，勾選後送出':'複選題：勾選所有正確選項後送出'}</span><button type="button" class="btn" data-sub="${secId}|${i}"${pk&&pk.size?'':' disabled'}>送出答案</button></div>`:'';
   return `<div class="qsrc"><span class="qn">Q${i+1}</span>${q.self?'<span class="self">自編</span>':''}${isMulti(q)?'<span class="self multi">複選</span>':''}<span>${esc(q.s)}</span></div>
     <div class="qq">${esc(q.q)}</div>${qImgHTML(q)}
     <div class="qopts">${opts}</div>${sub}${res}
