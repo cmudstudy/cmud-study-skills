@@ -32,6 +32,8 @@ RE_SEC = re.compile(r'^[一二三四五六七八九十]+\s*[、.．]\s*(.+)$')
 RE_ANSLINE = re.compile(r'^(\d+)\s*[~～\-－]\s*(\d+)\s+(.+)$')
 RE_ITEM = re.compile(r'^[•・\-]\s*第\s*(E?\d+[ab]?)\s*題\s*[：:]\s*(.*)$')
 WRITTEN_WORDS = ('問答', '簡答', '申論', '填充', '名詞解釋', '非選')
+# 和 question-to-word build_docx.py 的 LACK_WORDS 相同：含這些字的說明會被排進「原卷缺漏」
+LACK_WORDS = ('缺', '漏', '裁切', '遺失', '遮', '不清', '模糊', '補')
 SRC_WORDS = [('考選部', 'national'), ('參考答案', 'official'), ('答案表', 'official'),
              ('詳解', 'notes'), ('共筆', 'notes'), ('手寫', 'handwritten'), ('自行', 'self')]
 
@@ -325,7 +327,8 @@ def main():
         if no in diff:
             notes += diff[no]
         if lk and q.get('ansFrom') != 'missing':
-            notes += ['原卷缺漏：' + x for x in lk]
+            # 本身已是缺漏說明（含缺、漏、補…）就原樣存回，重排 Word 仍會放回「原卷缺漏」，不再多加前綴
+            notes += [x if any(w in x for w in LACK_WORDS) else '原卷缺漏：' + x for x in lk]
         notes += other.get(no, [])
         q['note'] = '；'.join(notes)
         q['expl'] = None
