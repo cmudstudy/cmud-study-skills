@@ -272,6 +272,11 @@ figure.dg svg.fig{display:block;width:100%;max-width:440px;margin:0 auto;height:
 .qopt .qt{min-width:0}
 .qopt:disabled{cursor:default;color:var(--ink)}
 .qopt.sel{border-color:var(--blue)}
+.qopt.pick{background:var(--blue-soft)}
+.qsub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.qsub .qhint{font-size:.8rem;color:var(--muted)}
+.qitem figure.orig{margin:10px 0}
+.self.multi{background:var(--blue-soft);color:var(--blue)}
 .qopt.correct{background:var(--green-soft);border-color:var(--green)}
 .qopt.correct .qlab{color:var(--good)}
 .qopt.wrong{background:var(--red-soft);border-color:var(--red)}
@@ -740,6 +745,18 @@ function buildSec(sec){
 
 /* ---------- 測驗 ---------- */
 function qid(secId,i){return secId+'#'+i}
+/* 複選題：a 為陣列（例 [2,3]），作答存成排序後的陣列；單選題 a 為整數 */
+function isMulti(q){return Array.isArray(q.a)}
+function inAns(q,k){return isMulti(q)?q.a.indexOf(k)>=0:k===q.a}
+function qOK(q,ans){if(ans===undefined||ans===null)return false;
+  if(isMulti(q)){if(!Array.isArray(ans)||ans.length!==q.a.length)return false;const s=q.a.slice().sort((x,y)=>x-y);return ans.slice().sort((x,y)=>x-y).every((v,j)=>v===s[j])}
+  return ans===q.a}
+function ansLab(q){return isMulti(q)?q.a.slice().sort((x,y)=>x-y).map(k=>QLAB[k]).join(''):QLAB[q.a]}
+function selHas(sel,k){return Array.isArray(sel)?sel.indexOf(k)>=0:k===sel}
+const PEND={}; /* 複選題尚未送出的勾選（暫時狀態，不存檔） */
+/* 題目附圖：q.img 可為原圖代號字串或陣列，顯示在題幹下方 */
+function qImgHTML(q){const a=q.img==null?[]:(Array.isArray(q.img)?q.img:[q.img]);
+  return a.filter(id=>FIG[id]).map(id=>figHTML(id)).join('')}
 function quizIds(secId){const a=Q[secId];return a?a.map((_,i)=>qid(secId,i)):[]}
 function quizAnsweredCount(secId){return quizIds(secId).filter(id=>ST.quiz[id]!==undefined).length}
 function quizDone(secId){const n=quizIds(secId).length;return n===0||quizAnsweredCount(secId)===n}
@@ -756,30 +773,32 @@ function qItemInner(secId,i,show,sel){
   const q=Q[secId][i],sec=SECS[secId];
   const opts=q.o.map((o,k)=>{
     let cls='qopt';
-    if(show){cls+=' lock';if(k===q.a)cls+=' correct';else if(k===sel)cls+=' wrong';if(k===sel)cls+=' sel'}
+    if(show){cls+=' lock';if(inAns(q,k))cls+=' correct';else if(selHas(sel,k))cls+=' wrong';if(selHas(sel,k))cls+=' sel'}
+    else if(isMulti(q)&&PEND[qid(secId,i)]&&PEND[qid(secId,i)].has(k))cls+=' sel pick';
     let exp='';
     if(show&&q.e&&q.e[k]){
       const[vd,body]=expParts(q.e[k]);
       let tag;
-      if(k===q.a)tag=vd||'正解';
-      else if(k===sel)tag=(vd&&vd!=='錯')?'你選的・'+vd:'你選的';
+      if(inAns(q,k))tag=(selHas(sel,k)&&isMulti(q)?'你選的・':'')+(vd||'正解');
+      else if(selHas(sel,k))tag=(vd&&vd!=='錯')?'你選的・'+vd:'你選的';
       else tag=(vd&&vd!=='錯')?vd:'為什麼不是';
       exp=`<span class="exp"><span class="etag">${esc(tag)}</span>${esc(body)}</span>`;
     }
-    return `<button type="button" class="${cls}" data-ans="${secId}|${i}|${k}"${show?' disabled':''}>
+    return `<button type="button" class="${cls}" ${isMulti(q)?'data-pick':'data-ans'}="${secId}|${i}|${k}"${show?' disabled':''}>
       <span class="qlab">${QLAB[k]}</span><span class="qt"><span class="qo">${esc(o)}</span>${exp}</span></button>`}).join('');
   let res='';
   if(show){
-    const ok=sel===q.a;
-    const head=sel===null?`正解是 ${QLAB[q.a]}`:(ok?`✓ 答對了，正解是 ${QLAB[q.a]}`:`✗ 答錯了，正解是 ${QLAB[q.a]}`);
+    const ok=qOK(q,sel),L=ansLab(q);
+    const head=sel===null?`正解是 ${L}`:(ok?`✓ 答對了，正解是 ${L}`:`✗ 答錯了，正解是 ${L}`);
     res=`<div class="qres${sel===null?'':(ok?' ok':' no')}"><b class="vd">${head}</b>
       <p><b>重點</b>${esc(q.k)}</p>
       ${q.t?`<p class="trap"><b>易錯</b>${esc(q.t)}</p>`:''}
       <p class="from"><b>出處</b>${esc(F.quizSource==="question"?(q.s||(sec?sec.src:"")):(sec?sec.src:q.s))}</p></div>`;
   }
-  return `<div class="qsrc"><span class="qn">Q${i+1}</span>${q.self?'<span class="self">自編</span>':''}<span>${esc(q.s)}</span></div>
-    <div class="qq">${esc(q.q)}</div>
-    <div class="qopts">${opts}</div>${res}
+  const pk=PEND[qid(secId,i)],sub=(!show&&isMulti(q))?`<div class="qsub"><span class="qhint">複選題：勾選所有正確選項後送出</span><button type="button" class="btn" data-sub="${secId}|${i}"${pk&&pk.size?'':' disabled'}>送出答案</button></div>`:'';
+  return `<div class="qsrc"><span class="qn">Q${i+1}</span>${q.self?'<span class="self">自編</span>':''}${isMulti(q)?'<span class="self multi">複選</span>':''}<span>${esc(q.s)}</span></div>
+    <div class="qq">${esc(q.q)}</div>${qImgHTML(q)}
+    <div class="qopts">${opts}</div>${sub}${res}
     ${show?`<div class="qfoot"><button type="button" class="btn" data-redo="${secId}|${i}">重做這題</button></div>`:''}`;
 }
 function qItemHTML(secId,i,wrongPage){
@@ -791,15 +810,16 @@ function qItemHTML(secId,i,wrongPage){
 function quizHTML(secId){
   const a=Q[secId];if(!a||!a.length)return '';
   const n=a.length,na=quizAnsweredCount(secId);
-  const correct=a.filter((q,i)=>ST.quiz[qid(secId,i)]===q.a).length;
+  const correct=a.filter((q,i)=>qOK(q,ST.quiz[qid(secId,i)])).length;
   return `<details class="quiz"><summary>本節測驗　${n} 題<span class="qstat">已答 ${na}／${n}・答對 ${correct}</span></summary>
     <div class="quiz-body">${a.map((_,i)=>qItemHTML(secId,i)).join('')}</div></details>`;
 }
 /* 作答 */
 function doAnswer(secId,i,k){
   const id=qid(secId,i),q=Q[secId][i];
-  ST.quiz[id]=k;{const f=lsGet(LS.qfp,{});f[id]=qfp(secId,i);lsSet(LS.qfp,f);}
-  if(k!==q.a){const w=ST.wrong[id]||{n:0};w.n=(w.n||0)+1;ST.wrong[id]=w;}
+  if(Array.isArray(k))k=k.slice().sort((x,y)=>x-y);
+  ST.quiz[id]=k;delete PEND[id];{const f=lsGet(LS.qfp,{});f[id]=qfp(secId,i);lsSet(LS.qfp,f);}
+  if(!qOK(q,k)){const w=ST.wrong[id]||{n:0};w.n=(w.n||0)+1;ST.wrong[id]=w;}
   REDO.delete(id);REVEAL.delete(id);
   save();
 }
@@ -1170,7 +1190,7 @@ function refreshSecFoot(secId){
   const foot=det.querySelector('.sec-foot');if(!foot)return;
   const old=foot.querySelector('[data-done]');if(old)old.outerHTML=doneBtnHTML(SECS[secId]);
   const qd=det.querySelector('.quiz>summary .qstat');
-  if(qd){const a=Q[secId],na=quizAnsweredCount(secId),correct=a.filter((q,i)=>ST.quiz[qid(secId,i)]===q.a).length;
+  if(qd){const a=Q[secId],na=quizAnsweredCount(secId),correct=a.filter((q,i)=>qOK(q,ST.quiz[qid(secId,i)])).length;
     qd.textContent=`已答 ${na}／${a.length}・答對 ${correct}`}
 }
 
@@ -1183,6 +1203,14 @@ document.addEventListener('click',e=>{
     const ans=t.closest('[data-ans]');
     if(ans&&!ans.disabled){const[s,i,k]=ans.dataset.ans.split('|');doAnswer(s,+i,+k);
       rerenderQitem(qid(s,+i));refreshSecFoot(s);
+      const side=document.querySelector('.side');if(side)side.innerHTML=sideHTML(location.hash.slice(1));return}
+    const pick=t.closest('[data-pick]');
+    if(pick&&!pick.disabled){const[s,i,k]=pick.dataset.pick.split('|'),id=qid(s,+i),S=PEND[id]||(PEND[id]=new Set());
+      if(S.has(+k))S.delete(+k);else S.add(+k);
+      const wp=location.hash==='#fav'?'fav':(location.hash==='#wrong'?true:false);rerenderQitem(id,wp);return}
+    const sb=t.closest('[data-sub]');
+    if(sb&&!sb.disabled){const[s,i]=sb.dataset.sub.split('|'),id=qid(s,+i),S=PEND[id];if(!S||!S.size)return;
+      doAnswer(s,+i,[...S]);rerenderQitem(id);refreshSecFoot(s);
       const side=document.querySelector('.side');if(side)side.innerHTML=sideHTML(location.hash.slice(1));return}
     const wc=t.closest('[data-wc]');if(wc){ST.wrongCh=wc.dataset.wc;route();return}
     const fc=t.closest('[data-fc]');if(fc){ST.favCh=fc.dataset.fc;route();return}

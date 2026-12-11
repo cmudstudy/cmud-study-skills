@@ -108,6 +108,10 @@ for sid,lst in D.get('place',{}).items():
         if a!='@end' and i!='@skip':
             n=html.count(a)
             if n!=1: E.append(f'place {sid} 的錨點出現 {n} 次（要剛好 1 次）：{a[:30]}')
+for _sid,_qs in (D.get('quiz') or {}).items():  # 題目附圖（q.img）也算放進網站
+    for _q in (_qs if isinstance(_qs,list) else []):
+        if isinstance(_q,dict) and 'img' in _q:
+            for _x in (_q['img'] if isinstance(_q['img'],list) else [_q['img']]): used[_x]+=1
 for k in figs:
     if used[k]==0: E.append(f'原圖 {k} 沒有放進任何一節')
     elif used[k]>1: E.append(f'原圖 {k} 放了 {used[k]} 次')
@@ -145,9 +149,16 @@ for sid,qs in D.get('quiz',{}).items():
             if f not in q: E.append(f'{tag} 缺少 {f}')
         if 'o' not in q or 'a' not in q or 'e' not in q: continue
         if not isinstance(q['o'],list) or len(q['o'])<2: E.append(f'{tag} 至少要有 2 個選項'); continue
-        if not isinstance(q['a'],int) or isinstance(q['a'],bool) or not 0<=q['a']<len(q['o']): E.append(f'{tag} 答案索引 {q["a"]} 超出選項'); continue
+        okidx=lambda v: isinstance(v,int) and not isinstance(v,bool) and 0<=v<len(q['o'])
+        A=q['a'] if isinstance(q['a'],list) else [q['a']]
+        if isinstance(q['a'],list) and (len(A)<2 or len(set(A))!=len(A)): E.append(f'{tag} 複選題的 a 要列 2 個以上、不重複的索引'); continue
+        if not all(okidx(v) for v in A): E.append(f'{tag} 答案索引 {q["a"]} 超出選項'); continue
         if not isinstance(q['e'],list) or len(q['e'])!=len(q['o']): E.append(f'{tag} 詳解數 ≠ 選項數'); continue
-        if not D.get('verdictPatterns') and not str(q['e'][q['a']]).startswith('正確'): W.append(f'{tag} 正解的詳解沒有以「正確」開頭')
+        if not D.get('verdictPatterns') and not all(str(q['e'][v]).startswith('正確') for v in A): W.append(f'{tag} 正解的詳解沒有以「正確」開頭')
+        if 'img' in q:
+            im=q['img'] if isinstance(q['img'],list) else [q['img']]
+            for x in im:
+                if x not in figs: E.append(f'{tag} img「{x}」不在 figCaptions')
         if len(set(map(str,q['o'])))!=len(q['o']): W.append(f'{tag} 有相同的選項文字')
 print(f'章節 {len(D["chapters"])}・節 {len(SECS)}・原圖 {len(figs)}・口訣 {len(mn)}・示意圖 {len(dg)}・互動圖 {len(wg)}・測驗 {nq} 題（自編 {ns}）・註解 {len(D.get("gloss",{}))}')
 done()
