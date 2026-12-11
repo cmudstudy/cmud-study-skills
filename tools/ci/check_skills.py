@@ -152,6 +152,27 @@ elif open(r1, 'rb').read() != open(r2, 'rb').read():
 else:
     good('question-bank 與 question-to-word 的轉錄規則逐字相同')
 
+# 6b. lecture-review-notes：check_stars.py 認得「有 ★ 條目的小節標題要加 ★、沒有的不加」
+_t = tempfile.mkdtemp()
+try:
+    _md = os.path.join(_t, 'notes.md')
+    _src = ('## 一、甲\n### 1. 有星\n- ★（國考 113-1）重點\n### ★ 2. 沒星\n- ☆ 次要\n'
+            '### 3. 表格\n| 項目 | 值 |\n|---|---|\n| ★ 深度 | 2 mm |\n### 本節相關考古題\n| ★（國考）x |\n'
+            '## 二、說明\n### 資料說明\n- ★＝有根據的重點\n')
+    open(_md, 'w', encoding='utf-8').write(_src)
+    _k = sp('lecture-review-notes', 'scripts', 'check_stars.py')
+    c1, o1 = run([_k, _md])
+    c2, o2 = run([_k, _md, '--fix'])
+    c3, o3 = run([_k, _md])
+    _heads = [l for l in open(_md, encoding='utf-8').read().split('\n') if l.startswith('### ')]
+    _want = ['### ★ 1. 有星', '### 2. 沒星', '### ★ 3. 表格', '### 本節相關考古題', '### 資料說明']
+    if c1 == 0 or c3 != 0 or _heads != _want:
+        bad('lecture-review-notes：check_stars.py 範例沒有照規則抓錯與修正', '\n'.join([o1, o2, o3, str(_heads)]))
+    else:
+        good('lecture-review-notes：check_stars.py 範例抓錯、--fix 修正都正確')
+finally:
+    shutil.rmtree(_t, ignore_errors=True)
+
 # 7. 公開 repo 安全與防洩漏檢查
 SECRET = re.compile(r'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|-----BEGIN [A-Z ]*PRIVATE KEY-----')
 PRIVATE_REF = re.compile(r'claude\.ai/artifact/(?!(.)\1{9,})[A-Za-z0-9]{10,}|[A-Za-z0-9._%+-]+@gmail\.com')
