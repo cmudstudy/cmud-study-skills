@@ -21,12 +21,12 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 做�
   - `to-site`：篩題並轉成刷題網站 data.json 的 `qs` 片段（依 `same` 合併重複題、圖片轉 data URI）。
   - `writeback`：把網站寫好的詳解、章節、觀念卡寫回題庫。
   - 用法寫在腳本開頭。
-- `scripts/docx_to_bank.py`：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <科目資料夾> --subject <代號> [--name <中文名>] [--code <代碼>]`，把 `question-to-word` 做的 Word 直接轉成考卷 JSON（題目、答案、題組、錯字、缺漏、圖片都照 Word 讀），最後印出待確認。
+- `scripts/docx_to_bank.py`：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <科目資料夾> --subject <代號> [--name <中文名>] [--code <代碼>]`，把 `question-to-word` 做的 Word 直接轉成考卷 JSON（題目、答案、題組、錯字、缺漏、圖片都照 Word 讀；圖的位置與描述讀替代文字的 `at=`、`desc=`；〔 〕只有寫在「原卷缺漏」的才算補字），最後印出待確認。
 - `scripts/national_pdf_to_bank.py`：`python3 <qb>/scripts/national_pdf_to_bank.py <試題.pdf> <題庫>/國考/<類別> --subject <類別> --paper <卷序> [--dept <系名>]`，**只給考選部有文字層的國考試題 PDF 用**（卷首有「代號」「類科名稱」、卷末附標準答案）：題目、選項、題組、附圖、圖片選項、標準答案與更正答案一次轉好，最後印出待確認。不是考選部格式或是掃描檔會直接停下、不寫檔。需要 `pip install pymupdf`。
 - `scripts/extract_from_site.py`：從已發布的刷題網站（index.html 或 data.json）抽出題庫，**只讀網站、不改網站**。
 - `references/example-bank/`：範例題庫（一個科目、三份卷），看不懂規範時照它寫；技能庫自動檢查也拿它測 `validate_bank.py`。
 - `assets/repo-template/`：題庫 repo 的初始檔（README、AGENTS.md、`dot-github/workflows/check.yml`；資料夾名不用點開頭，帳號技能才上傳得了），見「題庫 repo 還沒初始化時」。
-- 取圖：exam-quiz-site 的 `scripts/pdf_figs.py`（PDF 取原始圖檔或連同標註渲染）；docx 用 `pandoc --extract-media`。
+- 取圖：question-to-word（或 exam-quiz-site）的 `scripts/pdf_figs.py`（PDF 取原始圖檔或連同標註渲染）；照片、掃描檔用 question-to-word 的 `scripts/scan_tools.py`（整理頁面、座標格線、從原圖裁切）；docx 用 `pandoc --extract-media`。
 
 ## 題庫放哪裡
 獨立的私人題庫 repo（repo 名稱依 `github-sync` 或使用者指定，不分學期）：
@@ -93,7 +93,7 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 做�
    - 判斷不確定的列進待確認。
 7. **檢查**：跑 `validate_bank.py <科目資料夾> --fix-index`，❌ 全部修好。⚠️ 逐條看：題數對不起來的，要麼補題，要麼寫進 `missing`。
 8. **推上去**：照 `github-sync` 推題庫 repo 的 main，commit 寫「題庫：<科目> 新增 <代碼>」。
-9. **也要 Word 時**：用 `question-to-word` 照 JSON 產生 Word（題幹已是正字，`typo` 列在最後一頁「原卷錯字」，`note`、`fill`、`flag` 寫進其他兩段）。
+9. **也要 Word 時**：用 `question-to-word` 的 `scripts/build_docx.py` 直接拿這份考卷 JSON 排 Word（題幹已是正字，`typo` 列在最後一頁「原卷錯字」，`note`、`fill`、`flag` 寫進其他兩段），再用它的 `check_docx.py --source` 驗證讀回來一致。
 
 ## 流程 B：國考建檔
 - **考選部有文字層的試題 PDF**（一般從考選部網站下載的都是）：先用 `national_pdf_to_bank.py` 一卷跑一次，再接流程 A 的第 5～8 步。跑完要做：

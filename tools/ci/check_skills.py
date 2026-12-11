@@ -13,6 +13,9 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
   6. 題庫技能：skills/question-bank 的範例題庫過 validate_bank.py；
      它和 skills/question-to-word 的 references/transcription-rules.md 逐字相同
   7. 公開 repo 安全檢查：不放 firebase-config.json、交接檔、私人 repo 名稱、token 或私鑰
+  8. question-to-word：範例考卷用 build_docx.py 排成 Word，check_docx.py 格式檢查並用
+     question-bank 的 docx_to_bank.py 讀回逐題比對（需要 python-docx、Pillow）；
+     scripts/pdf_figs.py 和三個網站技能的同名檔逐字相同
 """
 import glob, os, re, shutil, subprocess, sys, tempfile
 
@@ -183,6 +186,39 @@ elif ref_hits:
     bad('公開 repo 出現疑似私人聯絡信箱或 Artifact 網址', '\n'.join(sorted(set(ref_hits))))
 else:
     good('公開 repo 安全檢查通過（無 token、私人檔案或私人連結）')
+
+# 8. question-to-word：範例考卷排 Word、來回驗證；pdf_figs.py 四份一致
+figs = [sp(k, 'scripts', 'pdf_figs.py') for k in SITE_SKILLS + ['question-to-word']]
+if any(not os.path.exists(f) for f in figs):
+    bad('pdf_figs.py 缺檔', '\n'.join(os.path.relpath(f, ROOT) for f in figs if not os.path.exists(f)))
+elif len({open(f, 'rb').read() for f in figs}) != 1:
+    bad('三個網站技能與 question-to-word 的 scripts/pdf_figs.py 不一樣：改了一份就複製到其他三份')
+else:
+    good('四個技能的 pdf_figs.py 逐字相同')
+try:
+    import docx  # noqa: F401
+    import PIL  # noqa: F401
+    has_docx = True
+except ImportError:
+    has_docx = False
+    bad('question-to-word：缺 python-docx 或 Pillow，測不了 build_docx.py（pip install python-docx pillow）')
+if has_docx:
+    qw = sp('question-to-word')
+    ex = os.path.join(qw, 'references', 'example-paper', '11402M.json')
+    tmp = tempfile.mkdtemp()
+    try:
+        code, out = run([os.path.join(qw, 'scripts', 'build_docx.py'), ex, tmp])
+        docs = glob.glob(os.path.join(tmp, '*.docx'))
+        if code or not docs:
+            bad('question-to-word：範例考卷 build_docx.py 失敗', out)
+        else:
+            code, out = run([os.path.join(qw, 'scripts', 'check_docx.py'), docs[0], '--source', ex])
+            if code:
+                bad('question-to-word：範例 Word 沒過 check_docx.py（格式或讀回題庫不一致）', out)
+            else:
+                good('question-to-word：範例考卷排成 Word、格式檢查與讀回題庫逐題比對都通過')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 print('\n結果：%d 通過，%d 錯誤' % (len(OK), len(ERR)))
 sys.exit(1 if ERR else 0)

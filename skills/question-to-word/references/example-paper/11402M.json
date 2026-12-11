@@ -1,0 +1,490 @@
+{
+ "schema": "question-bank/1",
+ "paper": {
+  "code": "11402M",
+  "kind": "school",
+  "subject": "demo",
+  "title": "CMU示範科目期中_1142_牙醫系",
+  "year": "1142",
+  "exam": "mid",
+  "dept": "牙醫系",
+  "raw": 17,
+  "sources": [
+   "示範考卷.pdf"
+  ],
+  "answerFrom": "卷末參考答案表；第 3 題依詳解",
+  "inferred": [
+   "學期：卷面沒寫，依檔名「1142」判斷"
+  ],
+  "missing": {
+   "11402M-9": "原卷第 2 頁下緣缺頁，第 9 題整題遺失"
+  },
+  "note": "question-to-word 範例卷：涵蓋題組、多選、非選、拆題、補字、錯字、遺失題、選項圖",
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+ },
+ "sections": [
+  {
+   "before": "1",
+   "title": "一、單選題"
+  },
+  {
+   "before": "10",
+   "title": "二、多選題（全對才給分）"
+  },
+  {
+   "before": "11",
+   "title": "三、單選題"
+  },
+  {
+   "before": "E1",
+   "title": "四、問答題"
+  }
+ ],
+ "groups": {
+  "6-8": {
+   "q": "6-8. 下列基因突變的機轉：",
+   "o": [
+    "Missense",
+    "Nonsense",
+    "Frameshift",
+    "Silent"
+   ],
+   "img": []
+  }
+ },
+ "questions": [
+  {
+   "id": "11402M-1",
+   "no": "1",
+   "type": "mc",
+   "q": "Which change is irreversible cell injury?",
+   "o": [
+    "Cell swelling",
+    "Fatty change",
+    "Karyolysis",
+    "Membrane blebbing"
+   ],
+   "a": [
+    "C"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-2",
+   "no": "2",
+   "type": "mc",
+   "q": "Acetylcholine 作用在下列何種受體？",
+   "o": [
+    "Nicotinic receptor",
+    "β1 receptor",
+    "H1 receptor",
+    "5-HT3 receptor"
+   ],
+   "a": [
+    "A"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [
+    {
+     "from": "Acetylchline",
+     "to": "Acetylcholine"
+    }
+   ],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-3",
+   "no": "3",
+   "type": "mc",
+   "q": "附圖箭頭所指的構造為何？",
+   "o": [
+    "Nucleus",
+    "Mitochondria",
+    "Golgi apparatus",
+    "Lysosome"
+   ],
+   "a": [
+    "B"
+   ],
+   "multi": false,
+   "ansFrom": "notes",
+   "img": [
+    {
+     "file": "11402M/3-1.png",
+     "at": "stem",
+     "desc": "細胞示意圖，X 標記所指構造",
+     "how": "original"
+    }
+   ],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-4",
+   "no": "4",
+   "type": "mc",
+   "q": "下列何者為正常的 S 狀態圖形？",
+   "o": [
+    "見圖 A",
+    "見圖 B",
+    "見圖 C",
+    "見圖 D"
+   ],
+   "a": [
+    "D"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [
+    {
+     "file": "11402M/4-1.png",
+     "at": "options",
+     "desc": "四個選項圖合成一張",
+     "how": "cropped"
+    }
+   ],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-5a",
+   "no": "5a",
+   "type": "mc",
+   "q": "Warfarin 的拮抗劑為何？",
+   "o": [
+    "Vitamin K",
+    "Protamine",
+    "Naloxone",
+    "Flumazenil"
+   ],
+   "a": [
+    "A"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-5b",
+   "no": "5b",
+   "type": "written",
+   "q": "承上題，請說明其作用機轉。",
+   "ans": null,
+   "kw": [],
+   "ansFrom": "none",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-6",
+   "no": "6",
+   "type": "mc",
+   "q": "UAA 取代 CAA 屬於哪一種突變？",
+   "o": [
+    "Missense",
+    "Nonsense",
+    "Frameshift",
+    "Silent"
+   ],
+   "a": [
+    "B"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": "6-8",
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-7",
+   "no": "7",
+   "type": "mc",
+   "q": "插入一個鹼基造成讀框改變屬於哪一種？",
+   "o": [
+    "Missense",
+    "Nonsense",
+    "Frameshift",
+    "Silent"
+   ],
+   "a": [
+    "C"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": "6-8",
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-8",
+   "no": "8",
+   "type": "mc",
+   "q": "GCU 變成 GCC（仍為 Ala）屬於哪一種？",
+   "o": [
+    "Missense",
+    "Nonsense",
+    "Frameshift",
+    "Silent"
+   ],
+   "a": [
+    "D"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": "6-8",
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-10",
+   "no": "10",
+   "type": "mc",
+   "q": "下列何者會使血管擴張？",
+   "o": [
+    "Histamine",
+    "Thromboxane A2",
+    "Nitric oxide",
+    "Endothelin"
+   ],
+   "a": [
+    "A",
+    "C"
+   ],
+   "multi": true,
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-11",
+   "no": "11",
+   "type": "mc",
+   "q": "下列何者是〔receptor〕的拮抗劑？",
+   "o": [
+    "Atropine",
+    "Pilocarpine",
+    "Bethanechol",
+    "Carbachol"
+   ],
+   "a": [
+    "A"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [
+    {
+     "text": "〔receptor〕",
+     "by": "1132 卷同題"
+    }
+   ],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-12",
+   "no": "12",
+   "type": "mc",
+   "q": "下列何者屬於第一型過敏反應？",
+   "o": [
+    "Anaphylaxis",
+    "Serum sickness",
+    "Contact dermatitis",
+    "Goodpasture syndrome"
+   ],
+   "a": [
+    "A",
+    "B"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "詳解答 A、卷面手寫 B，兩者都說得通；若老師認定 A，以 A 為準",
+   "expl": null
+  },
+  {
+   "id": "11402M-13",
+   "no": "13",
+   "type": "mc",
+   "q": "下列何者為 DNA 聚合酶的功能？",
+   "o": [
+    "合成 RNA 引子",
+    "3′→5′ 外切修正",
+    "連接岡崎片段",
+    "解開雙股"
+   ],
+   "a": [],
+   "multi": false,
+   "ansFrom": "none",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "四個選項都不完全正確，此題無解",
+   "expl": null
+  },
+  {
+   "id": "11402M-14",
+   "no": "14",
+   "type": "mc",
+   "q": "下列何者（題幹後半被裁切）",
+   "o": [
+    "A1",
+    "B1",
+    "C1",
+    "D1"
+   ],
+   "a": [
+    "A"
+   ],
+   "multi": false,
+   "ansFrom": "self",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": "題幹缺字無法還原",
+   "note": "沒有答案來源，依選項自行判斷",
+   "expl": null
+  },
+  {
+   "id": "11402M-E1",
+   "no": "E1",
+   "type": "written",
+   "q": "試述可逆性與不可逆性細胞損傷在形態學上的差異。（10 分）",
+   "ans": null,
+   "kw": [],
+   "ansFrom": "none",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  },
+  {
+   "id": "11402M-E2",
+   "no": "E2",
+   "type": "written",
+   "q": "名詞解釋：apoptosis。（5 分）",
+   "ans": null,
+   "kw": [],
+   "ansFrom": "none",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [],
+   "mainChapter": null,
+   "same": [],
+   "flag": null,
+   "note": "",
+   "expl": null
+  }
+ ]
+}
