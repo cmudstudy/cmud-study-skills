@@ -2,9 +2,9 @@
 
 轉錄時先把考卷寫成這份 JSON，再用 `scripts/build_docx.py` 排成 Word。格式和 question-bank 的題庫考卷檔（`papers/<代碼>.json`，規範 `question-bank/1`）**相同**，所以：
 - 題庫裡已經有的考卷，直接拿題庫的 JSON 排 Word，不用重新轉錄。
-- 這份 JSON 之後也能直接放進題庫（建題庫的事照 question-bank 技能做）。
+- 這份 JSON 直接放進題庫（question-bank 的 `paper_to_bank.py`，拿掉 `sections`、圖照題庫規範壓縮），不用再從 Word 轉回來。
 
-範例：`references/example-paper/11402M.json`（涵蓋分段標題、題組、多選、非選、拆題、補字、錯字、遺失題、選項圖、不能用的題目），圖放在同資料夾的 `images/`。
+範例：`references/example-paper/11402M.json`（涵蓋分段標題、題組、多選、非選、拆題、補字、錯字、遺失題、選項圖、不能用的題目、其他說明），圖放在同資料夾的 `images/`。
 
 ## 整份
 ```json
@@ -44,6 +44,6 @@
 | `typo` | 原卷錯字 `[{"from": "原字", "to": "正字"}]` → 最後一頁「原卷錯字」 |
 | `fill` | 補上的字 `[{"text": "〔receptor〕", "by": "1132 卷同題"}]`，題幹裡也用〔 〕括起來 → 「原卷缺漏」寫「補上〔receptor〕：1132 卷同題」 |
 | `flag` | 這題不能用的原因 → 「原卷缺漏」寫「不能用：…」；答案 N 的題目直接寫原因 |
-| `note` | 一句說明。自行判斷、X、多答案的題目寫在這裡的理由會印進「和原答案不同、或自行判斷的題目」；講缺漏的會印進「原卷缺漏」；其他的 Word 不印（build_docx 會提醒） |
+| `note` | 一句說明。自行判斷、X、多答案的題目寫在這裡的理由會印進「和原答案不同、或自行判斷的題目」；講缺漏的會印進「原卷缺漏」；其他的印進「其他說明」 |
 
 題庫用的欄位（`chapters`、`mainChapter`、`same`、`expl`、`ans`、`kw`）Word 不印，轉錄時給空值即可：`[]`、`null`、`[]`、`null`；非選題 `"ans": null, "kw": []`。

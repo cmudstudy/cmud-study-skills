@@ -1,6 +1,6 @@
 ---
 name: question-bank
-description: 把考古題、國考題（照片、PDF，或 question-to-word 做好的 Word）轉成題庫 JSON 並管理題庫 repo：建檔、找重複題、標章節、依章節或考卷篩題給刷題網站、把網站寫好的詳解寫回；從已發布的刷題網站抽出題庫也用。
+description: 把考古題、國考題（照片、PDF，或 question-to-word 的考卷 JSON／Word）轉成題庫 JSON 並管理題庫 repo：建檔、找重複題、標章節、依章節或考卷篩題給刷題網站、把網站寫好的詳解寫回；從已發布的刷題網站抽出題庫也用。
 ---
 
 # 題庫 JSON（question-bank）
@@ -21,6 +21,7 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 做�
   - `to-site`：篩題並轉成刷題網站 data.json 的 `qs` 片段（依 `same` 合併重複題、圖片轉 data URI）。
   - `writeback`：把網站寫好的詳解、章節、觀念卡寫回題庫。
   - 用法寫在腳本開頭。
+- `scripts/paper_to_bank.py`：`python3 <qb>/scripts/paper_to_bank.py <考卷.json> <科目資料夾> --subject <代號> [--name <中文名>] [--images <圖片根目錄>] [--update]`，把 `question-to-word` 的考卷 JSON 直接放進題庫：拿掉 `sections`、補 `subject` 與日期、圖照規範壓縮後放進 `images/<代碼>/`；題庫已有這份卷時加 `--update`，章節、`same`、詳解沿用題庫的。
 - `scripts/docx_to_bank.py`：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <科目資料夾> --subject <代號> [--name <中文名>] [--code <代碼>]`，把 `question-to-word` 做的 Word 直接轉成考卷 JSON（題目、答案、題組、錯字、缺漏、圖片都照 Word 讀；圖的位置與描述讀替代文字的 `at=`、`desc=`；〔 〕只有寫在「原卷缺漏」的才算補字），最後印出待確認。
 - `scripts/national_pdf_to_bank.py`：`python3 <qb>/scripts/national_pdf_to_bank.py <試題.pdf> <題庫>/國考/<類別> --subject <類別> --paper <卷序> [--dept <系名>]`，**只給考選部有文字層的國考試題 PDF 用**（卷首有「代號」「類科名稱」、卷末附標準答案）：題目、選項、題組、附圖、圖片選項、標準答案與更正答案一次轉好，最後印出待確認。不是考選部格式或是掃描檔會直接停下、不寫檔。需要 `pip install pymupdf`。
 - `scripts/extract_from_site.py`：從已發布的刷題網站（index.html 或 data.json）抽出題庫，**只讀網站、不改網站**。
@@ -63,16 +64,25 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 做�
    - 改技能時再列上技能正本 `cmud-study-skills`（main）
 
 ## 輸入是哪一種
-使用者可能給**照片／PDF**，也可能給**用 `question-to-word` 做好的 Word**（使用者習慣先轉 Word、再用 Word 建題庫）。看附檔判斷，不用問：
-- **question-to-word 的 Word**（第一行是「CMU科目期中_學期_系名」或國考卷名、最後一頁有「參考答案:」）：走**流程 A-W**，不重新轉錄。
+使用者可能給**照片／PDF**，也可能給**用 `question-to-word` 做好的考卷 JSON 或 Word**。看附檔判斷，不用問：
+- **照片、PDF，而且也要 Word**：交給 `question-to-word` 做（原卷只轉一次成考卷 JSON → 排 Word → 同一份 JSON 走**流程 A-J** 進題庫）。
+- **question-to-word 的考卷 JSON**（這次對話剛做的，或使用者給的）：走**流程 A-J**。
+- **question-to-word 的 Word、沒有考卷 JSON**（第一行是「CMU科目期中_學期_系名」或國考卷名、最後一頁有「參考答案:」；或使用者自己改過 Word）：走**流程 A-W**，不重新轉錄。
 - **照片、PDF、其他格式的 Word**：走流程 A（國考走 B），直接轉錄。不用先轉成 Word；使用者另外要 Word 再用 `question-to-word` 照 JSON 做。
 - 同時給了 Word 和原卷照片／PDF：以 Word 為準走 A-W，原卷只拿來換更清楚的原圖、核對待確認的題目。
 
-## 流程 A-W：從 question-to-word 的 Word 建檔
+**修正錯字或答案**：改考卷 JSON（題庫裡的就改題庫檔，題庫是正本），要 Word 時用 `question-to-word` 的 `build_docx.py` 重排；同一份工作 JSON 改完用 `paper_to_bank.py --update` 重放。使用者自己改了 Word 才走 A-W 讀回來比對。
+
+## 流程 A-J：從 question-to-word 的考卷 JSON 建檔
+1. **讀規則**：讀 `references/schema.md`（轉錄時已照轉錄規則做過）。
+2. **放進題庫**：`python3 <qb>/scripts/paper_to_bank.py <代碼>.json <題庫>/校內/<科目代號> --subject <科目代號> --name <中文名> --images <工作資料夾>/images`（國考放 `國考/<類別>`）。印出的待確認逐條處理。
+3. 接著做流程 A 的第 5～8 步（章節、找重複、檢查、推上去）。
+
+## 流程 A-W：從 question-to-word 的 Word 建檔（沒有考卷 JSON、或使用者自己改過 Word）
 1. **讀規則**：讀 `references/schema.md`（轉錄已經在做 Word 時照轉錄規則做過了）。
 2. **轉檔**：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <題庫>/校內/<科目代號> --subject <科目代號> --name <中文名>`。
    - 考卷代碼從標題推（1121 期中 → `11201M`）；同學期不同系要加系別字母、或國考卷名推不出來時加 `--code`。
-   - 題幹與選項就是 Word 的文字（錯字已改正），「原卷錯字」寫進 `typo`、「原卷缺漏」寫進 `fill`／`flag`／`note`、「和原答案不同」的題目 `ansFrom` 記 `self`、整題遺失（答案 N、沒有選項）記進 `paper.missing`。
+   - 題幹與選項就是 Word 的文字（錯字已改正），「原卷錯字」寫進 `typo`、「原卷缺漏」寫進 `fill`／`flag`／`note`、「其他說明」寫進 `note`、「和原答案不同」的題目 `ansFrom` 記 `self`、整題遺失（答案 N、沒有選項）記進 `paper.missing`。
    - 圖從 Word 取出，`how` 讀圖的替代文字；沒寫的先記 `cropped`。使用者也給了原卷時，用原卷的原圖換掉（`how` 改 `original`）。
 3. **補資料**：腳本印出的待確認逐條處理；每張圖補一句 `desc`；`paper.inferred` 照 Word 交付時說的推斷補上（不知道就問進待確認）；`raw` 和原卷題數不同時改正。
 4. 接著做流程 A 的第 5～8 步（章節、找重複、檢查、推上去）。
@@ -93,7 +103,7 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 做�
    - 判斷不確定的列進待確認。
 7. **檢查**：跑 `validate_bank.py <科目資料夾> --fix-index`，❌ 全部修好。⚠️ 逐條看：題數對不起來的，要麼補題，要麼寫進 `missing`。
 8. **推上去**：照 `github-sync` 推題庫 repo 的 main，commit 寫「題庫：<科目> 新增 <代碼>」。
-9. **也要 Word 時**：用 `question-to-word` 的 `scripts/build_docx.py` 直接拿這份考卷 JSON 排 Word（題幹已是正字，`typo` 列在最後一頁「原卷錯字」，`note`、`fill`、`flag` 寫進其他兩段），再用它的 `check_docx.py --source` 驗證讀回來一致。
+9. **也要 Word 時**：用 `question-to-word` 的 `scripts/build_docx.py` 直接拿這份考卷 JSON 排 Word（題幹已是正字，`typo` 列在最後一頁「原卷錯字」，`note`、`fill`、`flag` 寫進其他三段），再用它的 `check_docx.py --source` 驗證讀回來一致。
 
 ## 流程 B：國考建檔
 - **考選部有文字層的試題 PDF**（一般從考選部網站下載的都是）：先用 `national_pdf_to_bank.py` 一卷跑一次，再接流程 A 的第 5～8 步。跑完要做：

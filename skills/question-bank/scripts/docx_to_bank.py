@@ -6,7 +6,7 @@
                           [--code <考卷代碼>] [--kind school|national] [--dry-run]
 
 - 只讀 question-to-word 的固定格式（標題、題號、(A)～(E)、題組、分段標題、
-  參考答案頁的「答案依據／原卷缺漏／原卷錯字／和原答案不同…」）。別的 Word 格式請走流程 A 人工轉錄。
+  參考答案頁的「答案依據／原卷缺漏／原卷錯字／和原答案不同…／其他說明」）。別的 Word 格式請走流程 A 人工轉錄。
 - 考卷代碼從標題推（校內「CMU科目期中_1121_牙醫系」→ 11201M；國考「114年第1次…卷一」→ N11411），
   推不出來或同學期不同系要加系別字母時用 --code 指定。
 - 圖片從 Word 取出存進 <科目資料夾>/images/<代碼>/，取法（how）讀圖片的替代文字 how=…；讀不到記 cropped 並提醒。
@@ -170,7 +170,7 @@ def main():
             if m and sec_name is None:
                 ans_lines.append((int(m.group(1)), int(m.group(2)), m.group(3)))
                 continue
-            for nm in ('原卷缺漏', '原卷錯字', '和原答案不同'):
+            for nm in ('原卷缺漏', '原卷錯字', '和原答案不同', '其他說明'):
                 if t.startswith(nm):
                     sec_name = nm
                     sec_items.setdefault(nm, {})
@@ -245,6 +245,7 @@ def main():
     lack = sec_items.get('原卷缺漏', {})
     typos = sec_items.get('原卷錯字', {})
     diff = sec_items.get('和原答案不同', {})
+    other = sec_items.get('其他說明', {})  # 2026-12-11 起才有的第四段；舊 Word 沒有
 
     out_qs, missing = [], {}
     for c in qs:
@@ -325,6 +326,7 @@ def main():
             notes += diff[no]
         if lk and q.get('ansFrom') != 'missing':
             notes += ['原卷缺漏：' + x for x in lk]
+        notes += other.get(no, [])
         q['note'] = '；'.join(notes)
         q['expl'] = None
         out_qs.append(q)

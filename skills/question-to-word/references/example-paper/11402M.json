@@ -19,7 +19,7 @@
   "missing": {
    "11402M-9": "原卷第 2 頁下緣缺頁，第 9 題整題遺失"
   },
-  "note": "question-to-word 範例卷：涵蓋題組、多選、非選、拆題、補字、錯字、遺失題、選項圖",
+  "note": "question-to-word 範例卷：涵蓋題組、多選、非選、拆題、補字、錯字、遺失題、選項圖、其他說明",
   "created": "2026-12-11",
   "updated": "2026-12-11"
  },
@@ -278,7 +278,7 @@
    "mainChapter": null,
    "same": [],
    "flag": null,
-   "note": "",
+   "note": "承上題，附圖同第 4 題",
    "expl": null
   },
   {
