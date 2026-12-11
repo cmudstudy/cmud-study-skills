@@ -152,6 +152,7 @@ for sid,qs in D.get('quiz',{}).items():
         okidx=lambda v: isinstance(v,int) and not isinstance(v,bool) and 0<=v<len(q['o'])
         A=q['a'] if isinstance(q['a'],list) else [q['a']]
         if isinstance(q['a'],list) and (len(A)<2 or len(set(A))!=len(A)): E.append(f'{tag} 複選題的 a 要列 2 個以上、不重複的索引'); continue
+        if 'any' in q and (not isinstance(q['a'],list) or not isinstance(q['any'],bool)): E.append(f'{tag} any 只能用在複選題，值為 true／false')
         if not all(okidx(v) for v in A): E.append(f'{tag} 答案索引 {q["a"]} 超出選項'); continue
         if not isinstance(q['e'],list) or len(q['e'])!=len(q['o']): E.append(f'{tag} 詳解數 ≠ 選項數'); continue
         if not D.get('verdictPatterns') and not all(str(q['e'][v]).startswith('正確') for v in A): W.append(f'{tag} 正解的詳解沒有以「正確」開頭')
