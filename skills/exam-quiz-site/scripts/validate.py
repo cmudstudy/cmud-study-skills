@@ -116,7 +116,7 @@ for q in D['qs']:
             if f in q: err(f'{i} 非選題不要給 {f}（{why}）')
         for f in ('e','kw'):
             if f in q and not isinstance(q[f],list): err(f'{i} 非選題的 {f} 要是陣列')
-        if not any(re.match(r'^[^-]+-E\d+$',s) for s in q['src'][:1]): warn(f'{i} 非選題的出處題號建議用 E 開頭（例 11401M-E1）')
+        if not any(re.match(r'^[^-]+-E\d+$',s) for s in q['src'][:1]): warn(f'{i} 非選題的出處題號建議用 E 開頭（例 1141M-E1）')
     else:
         if not isinstance(q['o'],list) or not isinstance(q['a'],list) or not isinstance(q['e'],list): err(f'{i} 的 o、a、e 都要是陣列'); continue
         n=len(q['o'])
