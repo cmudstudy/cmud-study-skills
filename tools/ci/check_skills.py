@@ -14,8 +14,8 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
      它和 skills/question-to-word 的 references/transcription-rules.md 逐字相同
   7. 公開 repo 安全檢查：不放 firebase-config.json、交接檔、私人 repo 名稱、token 或私鑰
   8. question-to-word：範例考卷用 build_docx.py 排成 Word，check_docx.py 格式檢查並用
-     question-bank 的 docx_to_bank.py 讀回逐題比對（需要 python-docx、Pillow）；
-     scripts/pdf_figs.py 和三個網站技能的同名檔逐字相同
+     question-bank 的 docx_to_bank.py 讀回逐題比對（需要 python-docx、Pillow）；同一份考卷 JSON
+     用 paper_to_bank.py 放進題庫並過 validate_bank.py；scripts/pdf_figs.py 和三個網站技能的同名檔逐字相同
 """
 import glob, os, re, shutil, subprocess, sys, tempfile
 
@@ -217,6 +217,18 @@ if has_docx:
                 bad('question-to-word：範例 Word 沒過 check_docx.py（格式或讀回題庫不一致）', out)
             else:
                 good('question-to-word：範例考卷排成 Word、格式檢查與讀回題庫逐題比對都通過')
+        # 同一份考卷 JSON 直接放進題庫（paper_to_bank.py），要過 validate_bank.py
+        sub = os.path.join(tmp, 'bank', '校內', 'demo')
+        code, out = run([sp('question-bank', 'scripts', 'paper_to_bank.py'), ex, sub,
+                         '--subject', 'demo', '--name', '示範'])
+        if code:
+            bad('question-bank：範例考卷 JSON 用 paper_to_bank.py 放進題庫失敗', out)
+        else:
+            code, out = run([sp('question-bank', 'scripts', 'validate_bank.py'), sub, '--fix-index'])
+            if code:
+                bad('question-bank：paper_to_bank.py 放進題庫的範例沒過 validate_bank.py', out)
+            else:
+                good('question-bank：範例考卷 JSON 直接放進題庫（paper_to_bank.py）並通過 validate_bank.py')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

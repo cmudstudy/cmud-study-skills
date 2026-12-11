@@ -321,7 +321,7 @@ def main():
     mc_src = [q.get('ansFrom') for q in qs if q['type'] == 'mc' and q.get('ansFrom') not in ('none', 'missing', 'self')]
     default = collections.Counter(mc_src).most_common(1)[0][0] if mc_src else 'official'
     diff, lack, typo = collections.OrderedDict(), collections.OrderedDict(), collections.OrderedDict()
-    dropped = []
+    other = collections.OrderedDict()
     for q in qs:
         no, note = q['no'], (q.get('note') or '').strip()
         if q.get('typo'):
@@ -342,7 +342,7 @@ def main():
         elif needs_diff:
             diff[no] = [note or default_reason(q)]
         elif note:
-            dropped.append(no)
+            other[no] = [note]
         if lk:
             lack[no] = lk
     for no, why in miss.items():
@@ -366,16 +366,14 @@ def main():
         line += '（%s）' % '；'.join('第 %s 題依%s' % ('、'.join(v), k) for k, v in exc.items())
     add_text(doc.add_paragraph(), line)
 
-    for name, sec in (('原卷缺漏:', lack), ('原卷錯字:', typo), ('和原答案不同、或自行判斷的題目:', diff)):
+    for name, sec in (('原卷缺漏:', lack), ('原卷錯字:', typo), ('和原答案不同、或自行判斷的題目:', diff),
+                      ('其他說明:', other)):
         add_text(doc.add_paragraph(), name)
         if not sec:
             add_text(doc.add_paragraph(), '無')
         for no, lst in sec.items():
             for s in lst:
                 add_text(doc.add_paragraph(), '• 第 %s 題：%s' % (no, s.replace('\n', ' ')))
-    if dropped:
-        todo('有 %d 題的 note 不屬於三段的任何一段，Word 沒有印（第 %s 題）' % (
-            len(dropped), '、'.join(dropped[:15]) + ('…' if len(dropped) > 15 else '')))
 
     os.makedirs(a.out_dir, exist_ok=True)
     fn = re.sub(r'[\\/:*?"<>|]', '_', title) + '.docx'

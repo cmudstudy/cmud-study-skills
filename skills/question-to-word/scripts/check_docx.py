@@ -7,7 +7,7 @@
 一、格式檢查（只要 python-docx）：
   標題（第一段、粗體、12 號）＝檔名＝文件屬性標題；題號與題幹粗體、選項 (A)～(E) 非粗體且縮排；
   題目與選項設了「與下段同頁／段落中不分頁」；圖寬 ≤ 15 cm、替代文字有 how=；
-  參考答案頁從新的一頁開始，答案行每行 10 題，三段（原卷缺漏／原卷錯字／和原答案不同…）都在。
+  參考答案頁從新的一頁開始，答案行每行 10 題，四段（原卷缺漏／原卷錯字／和原答案不同…／其他說明）都在。
 二、來回驗證（找得到 question-bank 的 docx_to_bank.py 時）：
   用 docx_to_bank.py 把 Word 讀回題庫 JSON，印出待確認；有 --source 時逐題比對
   題號、題型、題幹、選項、答案、多選、答案依據、題組、錯字、補字、圖（位置與取法），
@@ -82,7 +82,7 @@ def fmt_check(path):
                 if n != hi - lo + 1:
                     bad('答案行「%s」有 %d 個答案，應該是 %d 個' % (t, n, hi - lo + 1))
                 ans_lines.append((lo, hi))
-            for nm in ('原卷缺漏:', '原卷錯字:', '和原答案不同、或自行判斷的題目:'):
+            for nm in ('原卷缺漏:', '原卷錯字:', '和原答案不同、或自行判斷的題目:', '其他說明:'):
                 if t == nm:
                     seen_secs.add(nm)
             if t.startswith('答案依據'):
@@ -110,6 +110,8 @@ def fmt_check(path):
     for nm in ('答案依據', '原卷缺漏:', '原卷錯字:', '和原答案不同、或自行判斷的題目:'):
         if in_ans and nm not in seen_secs:
             bad('參考答案頁缺「%s」' % nm)
+    if in_ans and '其他說明:' not in seen_secs:
+        warn('參考答案頁沒有「其他說明:」（2026-12-11 前的舊格式；用 build_docx.py 重排就會有）')
     n_img = 0
     for dr in d.element.body.iter(qn('w:drawing')):
         n_img += 1
