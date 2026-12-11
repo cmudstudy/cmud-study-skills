@@ -16,7 +16,8 @@ usage:
 - 題號、題幹、選項 A～E、題組（「依序回答下列 N 題」）、附圖（連同標註渲染成 JPEG，切條圖拼回一張）、
   圖片選項（合成一張「選項圖」，選項寫「見圖 A」）、「承上題」沿用上一題附圖。
 - 答案照卷末標準答案；「備註」的更正（一律給分、答 X 或 Y 均給分）寫進 a，原文寫進 note。
-- 字型問題：圈號被編成西里爾字母（ћќѝў…→①②③④…）、相容漢字（NFC）、PDF 重疊輸出的重複字都會修正。
+- 字型問題：圈號被編成西里爾字母（ћќѝў…→①②③④…）、相容漢字（NFC）、康熙部首字形（⽤⼀⼝…→用一口…）、
+  PDF 重疊輸出的重複字都會修正；題組小題前的「1.」「2.」小題號會去掉。
 - 不會做的事：改錯字（typo）、還原上標（Ca2+ 會變 Ca 2+）、標章節。這些照 SKILL.md 處理。
 最後印出「待確認」，逐條看過再推。
 
@@ -31,12 +32,15 @@ from PIL import Image
 
 FIX = {"ћ": "①", "ќ": "②", "ѝ": "③", "ў": "④", "џ": "⑤", "Ѡ": "⑥", "ѡ": "⑦",
        "\x88": "‡", "\xad": "-", "\xa0": " ", "　": " "}
+RADICAL = {"⻑": "長", "⺠": "民", "⻝": "食", "⻘": "青", "⻤": "鬼", "⻄": "西", "⻆": "角", "⻩": "黃"}
 CN = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8}
 
 
 def clean(t):
     t = unicodedata.normalize("NFC", t)
     t = "".join(FIX.get(c, c) for c in t)
+    # 康熙部首／部首補充字形（⽤⼀⼝⻑⺠…）換成一般漢字，搜尋與比對重複題才找得到
+    t = "".join(RADICAL.get(c) or (unicodedata.normalize("NFKC", c) if 0x2F00 <= ord(c) <= 0x2FDF else c) for c in t)
     t = t.replace("ö ", "ö")
     return t
 
@@ -311,6 +315,8 @@ def convert(pdf, folder, subject, paper=None, code=None, title=None, dept="", to
             if not sub: warn.append(f"第{no}題題組題幹後沒有小題敘述")
         if group_pending and no <= group_pending[1]:
             q["group"] = group_pending[0]
+            # 題組小題前的「1.」「2.」小題號不留
+            q["q"] = re.sub(r"^\d{1,2}\s*[.．]\s*", "", q["q"])
         # 圖：這題範圍內的圖塊
         spans = {}
         for (pi, y0, y1, x0, t) in rows:
