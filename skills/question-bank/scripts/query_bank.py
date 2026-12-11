@@ -13,7 +13,7 @@ usage:
 
 篩選條件（可以疊加，同一個條件給多個值用逗號）：
   --chapters L01,L02     題目 chapters 任一個符合就收（跨章節的題目也會收進來）
-  --papers 11401M,11302M 只收這些考卷
+  --papers 1141M,1132M 只收這些考卷
   --years 1141,1132      只收這些學期（paper.year）；國考寫 114-1
   --exam mid,final,national
   --type mc|written

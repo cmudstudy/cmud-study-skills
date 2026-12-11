@@ -16,6 +16,8 @@ import glob, json, os, re, sys, datetime
 
 ERR, WARN = [], []
 CODE_RE = re.compile(r'^[A-Za-z0-9]+$')
+SCHOOL_CODE_RE = re.compile(r'^(\d{4}|UNK)([MF])[A-Z]?\d*$')
+NAT_CODE_RE = re.compile(r'^N\d{3}[12]\d$')
 NO_RE = re.compile(r'^E?\d+[a-z]?$')
 LETTERS = 'ABCDE'
 ANS_FROM = {'official', 'notes', 'handwritten', 'self', 'national', 'none', 'missing'}
@@ -229,6 +231,15 @@ def check_paper(path, subj_dir=None, index=None):
         err(where, 'paper.kind 要是 school 或 national')
     if p.get('kind') == 'national' and not code.startswith('N'):
         err(where, '國考考卷代碼要以 N 開頭')
+    elif p.get('kind') == 'national' and not NAT_CODE_RE.match(code):
+        warn(where, '國考考卷代碼建議是「N＋年三碼＋次一碼＋卷一碼」（例 N11411），目前是 %s' % code)
+    if p.get('kind') == 'school':
+        m = SCHOOL_CODE_RE.match(code)
+        if not m:
+            warn(where, '校內考卷代碼建議是「學期代號四碼＋M／F」（例 1141M、年度不明 UNKF），目前是 %s；'
+                        '從舊網站抽出、保留網站原碼的卷可忽略' % code)
+        elif m.group(1) != 'UNK' and str(p.get('year', '')) != m.group(1):
+            warn(where, 'paper.year（%s）和考卷代碼的學期（%s）不同' % (p.get('year'), m.group(1)))
     if p.get('exam') not in ('mid', 'final', 'national'):
         err(where, 'paper.exam 要是 mid／final／national')
     for k in ('title', 'year', 'subject'):

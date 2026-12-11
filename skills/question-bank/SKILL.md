@@ -81,7 +81,7 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 的�
 ## 流程 A-W：從 question-to-word 的 Word 建檔（沒有考卷 JSON、或使用者自己改過 Word）
 1. **讀規則**：讀 `references/schema.md`（轉錄已經在做 Word 時照轉錄規則做過了）。
 2. **轉檔**：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <題庫>/校內/<科目代號> --subject <科目代號> --name <中文名>`。
-   - 考卷代碼從標題推（1121 期中 → `11201M`）；同學期不同系要加系別字母、或國考卷名推不出來時加 `--code`。
+   - 考卷代碼從標題推（1121 期中 → `1121M`）；同學期不同系要加系別字母、或國考卷名推不出來時加 `--code`。
    - 題幹與選項就是 Word 的文字（錯字已改正），「原卷錯字」寫進 `typo`、「原卷缺漏」寫進 `fill`／`flag`／`note`、「其他說明」寫進 `note`、「和原答案不同」的題目 `ansFrom` 記 `self`、整題遺失（答案 N、沒有選項）記進 `paper.missing`。
    - 圖從 Word 取出，`how` 讀圖的替代文字；沒寫的先記 `cropped`。使用者也給了原卷時，用原卷的原圖換掉（`how` 改 `original`）。
 3. **補資料**：腳本印出的待確認逐條處理；每張圖補一句 `desc`；`paper.inferred` 照 Word 交付時說的推斷補上（不知道就問進待確認）；`raw` 和原卷題數不同時改正。

@@ -225,7 +225,7 @@ except ImportError:
     bad('question-to-word：缺 python-docx 或 Pillow，測不了 build_docx.py（pip install python-docx pillow）')
 if has_docx:
     qw = sp('question-to-word')
-    ex = os.path.join(qw, 'references', 'example-paper', '11402M.json')
+    ex = os.path.join(qw, 'references', 'example-paper', '1142M.json')
     tmp = tempfile.mkdtemp()
     try:
         code, out = run([os.path.join(qw, 'scripts', 'build_docx.py'), ex, tmp])

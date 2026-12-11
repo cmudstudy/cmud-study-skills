@@ -11,8 +11,8 @@
  "chaptersFrom": "範例（從範例刷題網站抽出）",
  "papers": [
   {
-   "code": "11302M",
-   "file": "papers/11302M.json",
+   "code": "1132M",
+   "file": "papers/1132M.json",
    "year": "1132",
    "exam": "mid",
    "dept": "牙醫系",
@@ -21,8 +21,8 @@
    "updated": "2026-12-05"
   },
   {
-   "code": "11401M",
-   "file": "papers/11401M.json",
+   "code": "1141M",
+   "file": "papers/1141M.json",
    "year": "1141",
    "exam": "mid",
    "dept": "牙醫系",
@@ -31,8 +31,8 @@
    "updated": "2026-12-05"
   },
   {
-   "code": "11402F",
-   "file": "papers/11402F.json",
+   "code": "1142F",
+   "file": "papers/1142F.json",
    "year": "1142",
    "exam": "final",
    "dept": "牙醫系",
