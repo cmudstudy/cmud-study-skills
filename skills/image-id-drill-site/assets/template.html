@@ -46,6 +46,9 @@ h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
   background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 5px,transparent 5px 10px)}
 .hero h1{font-size:1.7rem;font-weight:900;letter-spacing:.01em}
 .hero h1 .mk{background:linear-gradient(transparent 62%,var(--hi) 62%,var(--hi) 92%,transparent 92%)}
+.hublink{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-family:var(--hand);font-size:.92rem;font-weight:700;color:var(--blue);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:40px;transition:background .15s,border-color .15s}
+.hublink:hover{border-color:var(--blue);background:var(--blue-soft)}
+.hublink:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .eyebrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:.74rem;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
 .hero p{margin:8px 0 0;color:var(--muted)}
 .folds{margin-top:12px;display:flex;flex-direction:column}
@@ -437,6 +440,14 @@ function templateHTML(){const g=id=>document.getElementById(id).textContent;cons
   return '<!doctype html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover"><title>__TITLE__</title>\n<style id="theme">'+g("theme")+'</style>\n<style id="base">'+g("base")+'</style>\n</head><body>\n<script id="site-data" type="application/json">__DATA__'+E+'\n<script id="app-code">'+g("app-code")+E+'\n</body></html>\n';}
 const KEY=SD.site.storageKey;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// 回入口站（考前小窩）的連結：site.hub 可以是網址字串，或 {label, claude, pages}
+// 兩個網址同時給時，GitHub Pages 版用 pages（相對路徑），其他（Claude 版、離線版）用 claude
+function hubUrl(H){if(!H)return"";if(typeof H==="string")return H;
+  var onPages=/(^|\.)github\.io$/i.test(location.hostname);
+  return (onPages?(H.pages||H.claude):(H.claude||H.pages))||""}
+function hubLink(H){var u=hubUrl(H);if(!u)return"";
+  var t=(typeof H==="object"&&H.label)||"回考前小窩";
+  return '<a class="hublink" href="'+esc(u)+'" target="_blank" rel="noopener">← '+esc(t)+'</a>'}
 const fmt=s=>esc(s).replace(/==(.+?)==/g,'<span class="k">$1</span>');
 const plainTxt=s=>String(s).replace(/==/g,"");
 const $=s=>document.querySelector(s);
@@ -671,6 +682,7 @@ function doneCount(){return CH.filter(c=>S.done[c.id]).length;}
 function home(){
   const custom=!!S.exam&&S.exam!==EXAM;
   return `<div class="stack">
+  ${hubLink(SD.site.hub)}
   <section class="card tape hero">
     <div class="eyebrow"><span>${esc((SD.site.band||[])[0]||"")}</span><span>${esc((SD.site.band||[])[1]||"")}</span></div>
     <h1><span class="mk">${esc(SD.site.h1)}</span><span class="ver">${esc(SD.site.version)}</span></h1>
