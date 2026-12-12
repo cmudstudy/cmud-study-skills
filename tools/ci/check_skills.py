@@ -16,6 +16,7 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
   8. question-to-word：範例考卷用 build_docx.py 排成 Word，check_docx.py 格式檢查並用
      question-bank 的 docx_to_bank.py 讀回逐題比對（需要 python-docx、Pillow）；同一份考卷 JSON
      用 paper_to_bank.py 放進題庫並過 validate_bank.py；五個技能（三個網站技能、question-to-word、question-bank）的 scripts/pdf_figs.py 逐字相同
+     question-to-word 與 question-bank 的 scripts/scan_tools.py 逐字相同
 """
 import glob, os, re, shutil, subprocess, sys, tempfile
 
@@ -216,6 +217,13 @@ elif len({open(f, 'rb').read() for f in figs}) != 1:
     bad('三個網站技能、question-to-word 與 question-bank 的 scripts/pdf_figs.py 不一樣：改了一份就複製到其他四份')
 else:
     good('五個技能的 pdf_figs.py 逐字相同')
+scans = [sp(k, 'scripts', 'scan_tools.py') for k in ('question-to-word', 'question-bank')]
+if any(not os.path.exists(f) for f in scans):
+    bad('scan_tools.py 缺檔', '\n'.join(os.path.relpath(f, ROOT) for f in scans if not os.path.exists(f)))
+elif len({open(f, 'rb').read() for f in scans}) != 1:
+    bad('question-to-word 與 question-bank 的 scripts/scan_tools.py 不一樣：改了一份就複製到另一份')
+else:
+    good('question-to-word 與 question-bank 的 scan_tools.py 逐字相同')
 try:
     import docx  # noqa: F401
     import PIL  # noqa: F401
