@@ -7,7 +7,7 @@ SG（詳細解說講義）版型：
   估計放得進一頁的小節整節不跨頁；頁尾「標題　頁碼 / 總頁數」。
 - @@FIG:<檔名>|<圖說>@@；圖後面緊接的一般段落視為「判讀句」（灰色小字，跟圖綁在一起）。
 - 整行斜體「*出處：...*」＝出處（小字靠右）。「> **老師說**／**老師強調**」＝老師說（淺底色、左邊線）。
-用法: python3 build_docx.py notes.md "sg06_amalgam1_OD_115_AI.docx" --pdf "sg06_amalgam1_OD_115_AI.pdf" \
+用法: python3 build_docx.py notes.md "sg06_amalgam1_OD_1151_AI.docx" --pdf "sg06_amalgam1_OD_1151_AI.pdf" \
         --footer "sg06 Amalgam I (汞齊一)" [--color 1d4f8c] [--font "Noto Sans CJK TC"]
 """
 import argparse, os, re, subprocess, tempfile, time
