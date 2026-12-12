@@ -28,6 +28,7 @@
 | heroLine | 接在網站名稱後的一行說明（可空），例 `　1151 學年・醫學系　範圍：共筆 n01–n08` |
 | examName / examDefault | **必填**。考試名稱與預設日期 `YYYY-MM-DD`，倒數用 |
 | storageKey / dbDoc | **必填**。存檔名稱（英數小寫加連字號，**結尾加學期代號**，例 `school-patho-fin-1152`、`pathofinrv1152`；網頁版所有學期共用同一個網域，不帶學期會和別學期的同名網站接在一起）。**發布後永遠不可改**，否則進度會不見 |
+| hub | 可省。頁面最上方「← 回考前小窩」按鈕的連結，沒寫就不出現。可以是網址字串，或 `{"label":"回考前小窩","claude":"https://claude.ai/artifact/xxxx","pages":"../study-hub-site-1151/"}`；兩個都給時，GitHub Pages 版（網域 github.io）用 `pages`、其他（Claude 版、離線版）用 `claude`。`label` 可省，預設「回考前小窩」 |
 | contentVersion | 可選。**內容大改版、節的切法變動時才換一個新值**（例 `2026-11-15`）。值一變，使用者下次開啟會做一次性進度搬移：有 `secMap` 就只保留 map 裡對應得到的節，沒有就只保留仍存在的節 id；題目集合會變所以測驗與錯題一律清掉，考試倒數日期保留。本機與雲端兩條路徑都會搬。沒設這個欄位的網站完全不受影響 |
 | secMap | 可選，搭配 `contentVersion` 用：`{"舊節 id":"新節 id"}`。節重新切分或改代號時給它，進度才對得上；沒給就只留仍存在的節 id |
 | chapterHeading / foot | 首頁章節區標題、頁尾小字（可放版權提醒） |

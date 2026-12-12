@@ -25,6 +25,11 @@ button.ghost:hover{color:var(--hema);border-color:transparent;background:var(--h
 .spread{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 1px 0 var(--line)}
 
+/* ---------- 回入口站按鈕 ---------- */
+.hublink{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-family:var(--hand);font-size:.92rem;font-weight:700;color:var(--hema);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:40px;transition:background .15s,border-color .15s}
+.hublink:hover{border-color:var(--hema);background:var(--hema-soft)}
+.hublink:focus-visible{outline:3px solid var(--label);outline-offset:2px}
+
 /* ---------- slide header ---------- */
 .slide{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px -18px rgba(20,40,90,.35)}
 .slide .band{background:var(--label);color:var(--label-ink);font-family:var(--mono);font-weight:700;font-size:.78rem;letter-spacing:.06em;padding:10px 22px;display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
@@ -356,6 +361,14 @@ const $=s=>document.querySelector(s);
 const ANS=D.answerSources||{};
 const fill=(t,o)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const PROMPT=/*PROMPT*/""/*/PROMPT*/;
+// 回入口站（考前小窩）的連結：site.hub 可以是網址字串，或 {label, claude, pages}
+// 兩個網址同時給時，GitHub Pages 版用 pages（相對路徑），其他（Claude 版、離線版）用 claude
+function hubUrl(H){if(!H)return"";if(typeof H==="string")return H;
+  var onPages=/(^|\.)github\.io$/i.test(location.hostname);
+  return (onPages?(H.pages||H.claude):(H.claude||H.pages))||""}
+function hubLink(H){var u=hubUrl(H);if(!u)return"";
+  var t=(typeof H==="object"&&H.label)||"回考前小窩";
+  return '<a class="hublink" href="'+esc(u)+'" target="_blank" rel="noopener">← '+esc(t)+'</a>'}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function inYears(q){return q.ys.some(y=>state.years.has(y));}
 function srcOf(s){
@@ -700,6 +713,7 @@ function setupHTML(){
     cram:"不管排程，依不熟程度出題：最近答錯 → 用猜的 → 答得慢 → 沒寫過 → 答對次數少。時間不夠時，熟的題目自然排在最後。",
     new:"先出沒寫過的題目，再出錯題，最後才是答對過的。",only:"只出還沒寫過的題目。",wrong:"先出最近答錯的題目，再出沒寫過的，最後才是答對過的。",rand:"選定範圍內完全隨機出題。"};
   return `
+  ${hubLink(D.site.hub)}
   <header class="slide">
     <div class="band"><span>${esc(D.site.band[0]||"")}</span><span>${esc(D.site.band[1]||"")}</span></div>
     <div class="glass">

@@ -37,6 +37,8 @@ description: "把教材（今年上課講義、共筆等）與題庫做成手機
 
 已發布的網站在 build 時就把當時的提示詞與模板固定在頁面裡（網站上的「下載網站模板」就是它自己），所以正本更新不會自動改變已發布的網站。**每次修改既有網站都要順便升級到最新**：用 `<kit>` 的模板、提示詞、規範重新 build，不沿用原網頁的模板；改完後正本、網站、小窩、備份 repo 各處一致。
 
+有入口站（`study-hub-site` 考前小窩）的系列網站，在 data.json 的 `site.hub` 填入口站連結（Claude 版網址＋ Pages 版相對路徑），頁面最上方就會出現「← 回考前小窩」按鈕；没有入口站就省略這個欄位。詳見 `references/schema.md` 的 `site.hub`。
+
 **舊模板升級**（原網頁的模板程式和 `<kit>` 不同時）：
 1. 存檔鍵不變：`site.storageKey`、`site.dbDoc` 和章節、題目、項目的 id 照舊，使用者的進度才接得上。
 2. 外觀不變：新模板裡改成可設定、或預設值和舊網站顯示不同的地方，在 data.json 填上舊網站原本的字樣（例如舊網站寫死的「共筆」字樣：`labels.must`、`labels.keySub`、`sprint.fixTitle`、`sprint.fixHead`、`sprint.extraTitle`）；新模板新增、預設開著的功能照用，列進回報。

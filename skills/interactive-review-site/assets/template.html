@@ -76,6 +76,9 @@ details.xcard .xgo{display:block;text-align:right;font-size:.82rem;margin-top:6p
 .card.tape::before{content:"";position:absolute;top:-11px;left:22px;width:76px;height:22px;background:var(--tape);
   opacity:.85;transform:rotate(-2.5deg);
   background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 5px,transparent 5px 10px)}
+.hublink{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-family:var(--hand);font-size:.92rem;font-weight:700;color:var(--blue);background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:8px 16px;min-height:40px;margin-bottom:12px}
+.hublink:hover{border-color:var(--blue);background:var(--blue-soft)}
+.hublink:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .hero h1{font-size:clamp(1.4rem,6vw,2.1rem);font-weight:900;letter-spacing:.01em;margin-top:6px}
 .hero h1 .u{background:linear-gradient(transparent 62%,var(--hi) 62%,var(--hi) 92%,transparent 92%);padding:0 2px}
 .hero .ver{font:600 .78rem var(--mono);color:var(--muted);margin-left:6px}
@@ -655,6 +658,14 @@ document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="pgFile"){e
 /* ---------- 工具 ---------- */
 const SECS={};CH.forEach(c=>c.secs.forEach(s=>{s.ch=c;SECS[s.id]=s}));
 const ALLSECS=Object.keys(SECS);
+// 回入口站（考前小窩）的連結：site.hub 可以是網址字串，或 {label, claude, pages}
+// 兩個網址同時給時，GitHub Pages 版用 pages（相對路徑），其他（Claude 版、離線版）用 claude
+function hubUrl(H){if(!H)return"";if(typeof H==="string")return H;
+  var onPages=/(^|\.)github\.io$/i.test(location.hostname);
+  return (onPages?(H.pages||H.claude):(H.claude||H.pages))||""}
+function hubLink(H){var u=hubUrl(H);if(!u)return"";
+  var t=(typeof H==="object"&&H.label)||"回考前小窩";
+  return '<a class="hublink" href="'+esc(u)+'" target="_blank" rel="noopener">← '+esc(t)+'</a>'}
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 function mark(h){return String(h).replace(/==([^=]+)==/g,'<span class="k">$1</span>')}
 const LBL=Object.assign({must:'教材標必考',keySub:'只收教材明寫的字樣，引用原文並附頁碼；不含本站自行判斷的重點',sprintSub:'考古題重複出現的考點、教材疑誤、教材以外但考過的內容',mnSub:'全部為本站自編，不是教材或老師提供；開啟遮重點可以蓋住解答來默背',freq:'高頻必考',freqTip:'依考古題重複出現的次數判定（同一考點出現在 3 份以上考卷），只代表常考，不等於教材或老師標的必考。'},SD.labels||{});
@@ -851,7 +862,7 @@ function pageHome(){
     return `<a class="ch-card" href="#${c.id}"><header><b>${c.no}</b><span>${c.date}・${ids.length} 節</span></header>
     <h3>${esc(c.t)}</h3><p>${esc(c.en)}　${esc(c.teacher)}</p>
     <div class="bar"><span style="width:${p}%"></span></div><p class="num">${p}% 完成</p></a>`}).join('');
-  return `<div class="card tape hero">
+  return `${hubLink(SD.site.hub)}<div class="card tape hero">
     <h1><span class="u">${esc(SD.site.h1)}</span><span class="ver">${SITE.ver}</span></h1>
     <p>${esc(SITE.name)}${SD.site.heroLine||""}</p>
   <details class="fold"><summary>${OFFLINE?"離線版（目前使用中）":"下載離線版"}</summary><div class="body">

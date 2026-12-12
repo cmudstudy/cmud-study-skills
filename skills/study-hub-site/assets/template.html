@@ -182,6 +182,8 @@ h1 em {
 .label p { margin: 0; font-size: .8rem; color: var(--ink-soft); line-height: 1.3; }
 .ver { font-size: .78rem; font-weight: 500; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: .25em; }
 .label-two { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 10px; }
+/* 只有一列按鈕的科目（例實驗課）：按鈕貼齊科目名，不被推到卡片底部 */
+.label-two.one { justify-content: flex-start; }
 @media (min-width: 481px) { .subject { grid-template-rows: auto 1fr; } }
 .links { display: flex; gap: 8px; min-width: 0; }
 .links a { flex: 1; text-align: center; background: var(--bubble); color: var(--bubble-ink); font-size: 1rem; font-weight: 700; line-height: 1.4; padding: 10px 8px; border-radius: 10px; text-decoration: none; white-space: nowrap; min-width: 0; }
@@ -591,6 +593,7 @@ window.HUB = (function () {
         });
         rows.appendChild(box);
       });
+      if (rows.children.length < 2) label.classList.add("one");  // 只一列按鈕就貼齊標題
       label.appendChild(rows);
       card.appendChild(label);
       li.appendChild(card);
