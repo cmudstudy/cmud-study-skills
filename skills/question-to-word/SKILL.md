@@ -115,4 +115,4 @@ description: "把考古題考卷（PDF/照片）的題目轉成 Word 檔（.docx
 22. 有 `question-bank` 技能時，交付訊息寫明題庫的狀態：已推進題庫就附 commit；第 4 問回不要的，最後提一句「回『推』就把這份放進題庫」（只是提醒，不等回答）。
 
 ## 正本
-這份技能的正本在 `cmudstudy/cmud-study-skills` 的 `skills/question-to-word/`（2026-12-05 前叫 exam-to-word；`references/transcription-rules.md` 與 `skills/question-bank/references/transcription-rules.md` 必須逐字相同；`scripts/pdf_figs.py` 和三個網站技能的同名檔逐字相同）；有 `github-sync` 時照它先改正本再更新帳號技能。
+這份技能的正本在 `cmudstudy/cmud-study-skills` 的 `skills/question-to-word/`（2026-12-05 前叫 exam-to-word；`references/transcription-rules.md` 與 `skills/question-bank/references/transcription-rules.md` 必須逐字相同；`scripts/pdf_figs.py` 和另外四個技能（三個網站技能與 `question-bank`）的同名檔逐字相同）；有 `github-sync` 時照它先改正本再更新帳號技能。

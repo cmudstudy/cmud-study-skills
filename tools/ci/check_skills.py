@@ -15,7 +15,7 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
   7. 公開 repo 安全檢查：不放 firebase-config.json、交接檔、私人 repo 名稱、token 或私鑰
   8. question-to-word：範例考卷用 build_docx.py 排成 Word，check_docx.py 格式檢查並用
      question-bank 的 docx_to_bank.py 讀回逐題比對（需要 python-docx、Pillow）；同一份考卷 JSON
-     用 paper_to_bank.py 放進題庫並過 validate_bank.py；scripts/pdf_figs.py 和三個網站技能的同名檔逐字相同
+     用 paper_to_bank.py 放進題庫並過 validate_bank.py；五個技能（三個網站技能、question-to-word、question-bank）的 scripts/pdf_figs.py 逐字相同
 """
 import glob, os, re, shutil, subprocess, sys, tempfile
 
@@ -208,14 +208,14 @@ elif ref_hits:
 else:
     good('公開 repo 安全檢查通過（無 token、私人檔案或私人連結）')
 
-# 8. question-to-word：範例考卷排 Word、來回驗證；pdf_figs.py 四份一致
-figs = [sp(k, 'scripts', 'pdf_figs.py') for k in SITE_SKILLS + ['question-to-word']]
+# 8. question-to-word：範例考卷排 Word、來回驗證；pdf_figs.py 五份一致
+figs = [sp(k, 'scripts', 'pdf_figs.py') for k in SITE_SKILLS + ['question-to-word', 'question-bank']]
 if any(not os.path.exists(f) for f in figs):
     bad('pdf_figs.py 缺檔', '\n'.join(os.path.relpath(f, ROOT) for f in figs if not os.path.exists(f)))
 elif len({open(f, 'rb').read() for f in figs}) != 1:
-    bad('三個網站技能與 question-to-word 的 scripts/pdf_figs.py 不一樣：改了一份就複製到其他三份')
+    bad('三個網站技能、question-to-word 與 question-bank 的 scripts/pdf_figs.py 不一樣：改了一份就複製到其他四份')
 else:
-    good('四個技能的 pdf_figs.py 逐字相同')
+    good('五個技能的 pdf_figs.py 逐字相同')
 try:
     import docx  # noqa: F401
     import PIL  # noqa: F401
