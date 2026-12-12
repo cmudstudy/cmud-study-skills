@@ -27,7 +27,8 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 的�
 - `scripts/extract_from_site.py`：從已發布的刷題網站（index.html 或 data.json）抽出題庫，**只讀網站、不改網站**。
 - `references/example-bank/`：範例題庫（一個科目、三份卷），看不懂規範時照它寫；技能庫自動檢查也拿它測 `validate_bank.py`。
 - `assets/repo-template/`：題庫 repo 的初始檔（README、AGENTS.md、`dot-github/workflows/check.yml`；資料夾名不用點開頭，帳號技能才上傳得了），見「題庫 repo 還沒初始化時」。
-- 取圖：question-to-word（或 exam-quiz-site）的 `scripts/pdf_figs.py`（PDF 取原始圖檔或連同標註渲染）；照片、掃描檔用 question-to-word 的 `scripts/scan_tools.py`（整理頁面、座標格線、從原圖裁切）；docx 用 `pandoc --extract-media`。
+- `scripts/pdf_figs.py`：`python3 <qb>/scripts/pdf_figs.py <考卷.pdf> <輸出資料夾> [--pages 3-5]`，從有文字層的 PDF 取內嵌原始圖檔；圖上疊了標號、箭頭時連同標註依位置渲染。輸出 `figs.json` 記每張圖的頁碼、取法與上方最近一行字，方便對題號。**和 `question-to-word`、三個網站技能的同名檔逐字相同**，改了一份就複製到其他四份（技能庫自動檢查會比對）。
+- 其他取圖來源：照片、掃描檔用 `question-to-word` 的 `scripts/scan_tools.py`（整理頁面、座標格線、從原圖裁切）；docx 用 `pandoc --extract-media`。
 
 ## 題庫放哪裡
 獨立的私人題庫 repo（repo 名稱依 `github-sync` 或使用者指定，不分學期）：
