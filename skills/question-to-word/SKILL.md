@@ -12,7 +12,7 @@ description: "把考古題考卷（PDF/照片）的題目轉成 Word 檔（.docx
 - `references/transcription-rules.md`：題目怎麼抄、答案怎麼定（和 question-bank 共用同一份）。
 - `references/paper-json.md`：考卷 JSON 的寫法（和題庫考卷檔同一種格式）；範例在 `references/example-paper/`。
 - `scripts/pdf_figs.py`：`python3 <qw>/scripts/pdf_figs.py <考卷.pdf> <輸出資料夾> [--pages 3-5]`，從有文字層的 PDF 取內嵌原始圖檔；圖上疊了標號、箭頭時連同標註依位置渲染。輸出 `figs.json` 記每張圖的頁碼、取法與上方最近一行字，方便對題號。
-- `scripts/scan_tools.py`：照片與掃描檔用。
+- `scripts/scan_tools.py`：照片與掃描檔用（和 `question-bank` 的同名檔逐字相同）。
   - `pages`：每頁存成原解析度頁面圖（照片依 EXIF 轉正；掃描 PDF 取原始掃描圖）。
   - `grid`：縮小預覽圖疊上原圖像素座標格線，看圖時直接讀出要裁的範圍。
   - `crop`：從原解析度頁面裁圖（how=cropped）。
@@ -115,4 +115,4 @@ description: "把考古題考卷（PDF/照片）的題目轉成 Word 檔（.docx
 22. 有 `question-bank` 技能時，交付訊息寫明題庫的狀態：已推進題庫就附 commit；第 4 問回不要的，最後提一句「回『推』就把這份放進題庫」（只是提醒，不等回答）。
 
 ## 正本
-這份技能的正本在 `cmudstudy/cmud-study-skills` 的 `skills/question-to-word/`（2026-12-05 前叫 exam-to-word；`references/transcription-rules.md` 與 `skills/question-bank/references/transcription-rules.md` 必須逐字相同；`scripts/pdf_figs.py` 和另外四個技能（三個網站技能與 `question-bank`）的同名檔逐字相同）；有 `github-sync` 時照它先改正本再更新帳號技能。
+這份技能的正本在 `cmudstudy/cmud-study-skills` 的 `skills/question-to-word/`（2026-12-05 前叫 exam-to-word；`references/transcription-rules.md` 與 `skills/question-bank/references/transcription-rules.md` 必須逐字相同；`scripts/pdf_figs.py` 和另外四個技能（三個網站技能與 `question-bank`）的同名檔逐字相同；`scripts/scan_tools.py` 和 `question-bank` 的同名檔逐字相同）；有 `github-sync` 時照它先改正本再更新帳號技能。
