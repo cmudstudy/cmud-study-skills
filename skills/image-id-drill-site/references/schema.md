@@ -23,6 +23,7 @@
 | heroLine | 大標下一行說明，可用 `{items}`、`{groups}`、`{mn}`、`{diag}`、`{cmp}`、`{chapters}` |
 | examDefault | **必填**。預設考試日 `YYYY-MM-DD` |
 | storageKey / dbDoc | **必填**。存檔名稱（英數小寫加連字號，**結尾加學期代號**，例 `school-patho-lab-mid-1152`、`patholabmid1152`；網頁版所有學期共用同一個網域，不帶學期會和別學期的同名網站接在一起）。**發布後永遠不可改** |
+| hub | 可省。頁面最上方「← 回考前小窩」按鈕的連結，沒寫就不出現。可以是網址字串，或 `{"label":"回考前小窩","claude":"https://claude.ai/artifact/xxxx","pages":"../study-hub-site-1151/"}`；兩個都給時，GitHub Pages 版（網域 github.io）用 `pages`、其他（Claude 版、離線版）用 `claude`。`label` 可省，預設「回考前小窩」 |
 
 ### features（開工前問答的結果）
 `{"atlas":true,"drill":true,"modes":["choice","flash"]}`
