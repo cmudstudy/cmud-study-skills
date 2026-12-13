@@ -59,6 +59,12 @@ h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
 .folds details[open] summary::before{content:"－"}
 .folds .body{padding:0 0 14px;font-size:.95rem}
 .folds .body ul{margin:6px 0;padding-left:1.2em}
+.folds .body ul.reslist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.reslist a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);text-decoration:none;color:var(--blue);transition:border-color .15s,background .15s}
+.reslist a:hover{border-color:var(--blue);background:var(--blue-soft)}
+.reslist a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.reslist a b{font-size:.92rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reslist a small{font-size:.82rem;color:var(--muted);font-weight:400;line-height:1.5}
 .prompt{white-space:pre-wrap;font-family:var(--mono);font-size:.78rem;line-height:1.6;background:var(--surface2);border:1.5px solid var(--line);border-radius:4px;padding:12px;max-height:320px;overflow:auto;margin:8px 0 0}
 
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -448,6 +454,10 @@ function hubUrl(H){if(!H)return"";if(typeof H==="string")return H;
 function hubLink(H){var u=hubUrl(H);if(!u)return"";
   var t=(typeof H==="object"&&H.label)||"回考前小窩";
   return '<a class="hublink" href="'+esc(u)+'" target="_blank" rel="noopener">← '+esc(t)+'</a>'}
+function resourcesHTML(list){
+  var rs=(Array.isArray(list)?list:[]).filter(r=>r&&typeof r.label==="string"&&r.label.trim()&&typeof r.url==="string"&&/^https?:\/\//i.test(r.url.trim()));
+  if(!rs.length)return"";
+  return `<details><summary>資源共享</summary><div class="body"><ul class="reslist">${rs.map(r=>`<li><a href="${esc(r.url.trim())}" target="_blank" rel="noopener"><b><span>${esc(r.label.trim())}</span><span aria-hidden="true">↗</span></b>${r.desc?`<small>${esc(r.desc)}</small>`:""}</a></li>`).join("")}</ul></div></details>`;}
 const fmt=s=>esc(s).replace(/==(.+?)==/g,'<span class="k">$1</span>');
 const plainTxt=s=>String(s).replace(/==/g,"");
 const $=s=>document.querySelector(s);
@@ -688,6 +698,7 @@ function home(){
     <h1><span class="mk">${esc(SD.site.h1)}</span><span class="ver">${esc(SD.site.version)}</span></h1>
     ${SD.site.heroLine?`<p>${fillN(SD.site.heroLine)}</p>`:""}
     <div class="folds">
+      ${resourcesHTML(SD.resources)}
       <details><summary>${OFFLINE?"離線版（目前使用中）":"下載離線版"}</summary><div class="body">${offlineNote()}${OFFLINE?"":`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"><button class="pill primary" data-act="dloff" id="dloff">下載離線版</button></div>`}</div></details>
       <details id="pgDet"><summary>進度備份（下載／上傳）</summary><div class="body" id="pgBody">${progBoxInner()}</div></details>
       <details><summary>網頁提示詞</summary><div class="body">通用版，任何要認圖的科目都能用：複製提示詞並下載網站模板，連同你的講義交給 Claude。下載沒反應時改按「複製模板」，貼到文字檔存成 template.html。

@@ -13,9 +13,12 @@ if D.get('schema')!='image-id-drill-site/1': W.append(f'schema 應為 image-id-d
 for k,t in (('site',dict),('features',dict),('labels',dict),('items',dict),('chapters',list)):
     if k not in D: E.append('缺少欄位 '+k)
     elif not isinstance(D[k],t): E.append(f'{k} 要是{"物件" if t is dict else "陣列"}')
-for k,t in (('groups',dict),('mnemonics',list),('cmp',list),('doubt',list),('quiz',dict),('dims',dict),('diagrams',dict),('info',list),('howto',list)):
+for k,t in (('groups',dict),('mnemonics',list),('cmp',list),('doubt',list),('quiz',dict),('dims',dict),('diagrams',dict),('resources',list),('info',list),('howto',list)):
     if k in D and not isinstance(D[k],t): E.append(f'{k} 要是{"物件" if t is dict else "陣列"}')
 if E: done()
+for x in D.get('resources',[]):
+    if not isinstance(x,dict) or not isinstance(x.get('label'),str) or not x['label'].strip() or not isinstance(x.get('url'),str) or not re.match(r'^https?://',x['url'].strip(),re.I): E.append('resources 每一筆要有非空 label 與 http(s):// 開頭的 url')
+    elif 'desc' in x and x['desc'] is not None and not isinstance(x['desc'],str): E.append('resources 的 desc 要是文字')
 S=D['site']
 for k in ('pageTitle','h1','version','examDefault','storageKey','dbDoc'):
     if k not in S: E.append('site 缺少 '+k)

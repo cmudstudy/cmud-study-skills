@@ -8,7 +8,7 @@
 ```json
 {
  "schema": "exam-quiz-site/1",
- "site": {...}, "info": [...], "answerSources": {...}, "exams": [...],
+ "site": {...}, "resources": [...], "info": [...], "answerSources": {...}, "exams": [...],
  "units": [...], "lectures": [...], "yearGroups": [...], "yearLabels": {...},
  "papers": {...}, "excluded": {...}, "alias": {}, "coverageExtra": [...], "coverageNote": "",
  "qs": [...], "topics": {...}
@@ -27,6 +27,9 @@
 | storageKey | **必填**。瀏覽器存檔前綴，英數小寫加連字號，**結尾加學期代號**，例 `school-patho-mid-1152`。**發布後永遠不可改**，否則使用者進度會不見 |
 | dbDoc | **必填**。帳號與雲端存檔名稱，**結尾加學期代號**，例 `pathomid1152`。**發布後永遠不可改** |
 | hub | 可省。頁面最上方「← 回考前小窩」按鈕的連結，沒寫就不出現。可以是網址字串，或 `{"label":"回考前小窩","claude":"https://claude.ai/artifact/xxxx","pages":"../study-hub-site-1151/"}`；兩個都給時，GitHub Pages 版（網域 github.io）用 `pages`、其他（Claude 版、離線版）用 `claude`。`label` 可省，預設「回考前小窩」 |
+
+### resources（「資源共享」連結清單，可省略）
+首頁開闔說明欄最上方的「資源共享」連結清單，沒寫或為空陣列就不顯示：`[{"label":"連結名稱","url":"https://...","desc":"選填說明"}]`；`label` 與 `url`（須為 `http://` 或 `https://` 開頭）必填、`desc` 可省略，皆為純文字。
 
 ### info（「網頁說明」段落）
 `[{"h":"收錄範圍","t":"…共 {total} 題…"}, {"h":"答案來源","t":"…"}, {"h":"功能","t":"…"}]`；`{total}` 會換成題數。

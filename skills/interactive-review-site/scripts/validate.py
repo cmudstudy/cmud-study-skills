@@ -13,9 +13,12 @@ if D.get('schema')!='interactive-review-site/1': W.append(f'schema 應為 intera
 for k in ('site','chapters'):
     if k not in D: E.append('缺少欄位 '+k)
 if E: done()
-for k,t in (('site',dict),('chapters',list),('labels',dict),('tagDefs',dict),('info',list),('howto',list),('sprint',dict),('figCaptions',dict),('figSize',dict),('mnemonics',dict),('diagrams',dict),('widgets',dict),('place',dict),('key',list),('fix',list),('extra',list),('hot',list),('doubt',list),('cmp',list),('num',list),('gloss',dict),('quiz',dict),('features',dict),('verdictPatterns',list)):
+for k,t in (('site',dict),('chapters',list),('labels',dict),('tagDefs',dict),('resources',list),('info',list),('howto',list),('sprint',dict),('figCaptions',dict),('figSize',dict),('mnemonics',dict),('diagrams',dict),('widgets',dict),('place',dict),('key',list),('fix',list),('extra',list),('hot',list),('doubt',list),('cmp',list),('num',list),('gloss',dict),('quiz',dict),('features',dict),('verdictPatterns',list)):
     if k in D and not isinstance(D[k],t): E.append(f'{k} 要是{"物件" if t is dict else "陣列"}')
 if E: done()
+for x in D.get('resources',[]):
+    if not isinstance(x,dict) or not isinstance(x.get('label'),str) or not x['label'].strip() or not isinstance(x.get('url'),str) or not re.match(r'^https?://',x['url'].strip(),re.I): E.append('resources 每一筆要有非空 label 與 http(s):// 開頭的 url')
+    elif 'desc' in x and x['desc'] is not None and not isinstance(x['desc'],str): E.append('resources 的 desc 要是文字')
 S=D['site']
 for k in ('pageTitle','name','version','title','sub','h1','examName','examDefault','storageKey','dbDoc'):
     if k not in S: E.append('site 缺少 '+k)
