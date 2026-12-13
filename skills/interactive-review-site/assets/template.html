@@ -112,6 +112,12 @@ details.fold[open]>summary::before{content:"▾"}
 .fold .body{padding:0 0 14px;font-size:.92rem;line-height:1.7;color:var(--ink)}
 .fold .body p{margin:8px 0}
 .fold .body ul{margin:6px 0;padding-left:1.2em}
+.fold .body ul.reslist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.reslist a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);text-decoration:none;color:var(--blue);transition:border-color .15s,background .15s}
+.reslist a:hover{border-color:var(--blue);background:var(--blue-soft)}
+.reslist a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.reslist a b{font-size:.92rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reslist a small{font-size:.82rem;color:var(--muted);font-weight:400;line-height:1.5}
 pre.prompt{white-space:pre-wrap;word-break:break-word;background:var(--surface2);border:1px solid var(--line);
   border-radius:4px;padding:12px;font:400 .82rem/1.6 var(--sans);max-height:300px;overflow:auto;margin:8px 0}
 .ch-card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1.5px solid var(--line);
@@ -666,6 +672,10 @@ function hubUrl(H){if(!H)return"";if(typeof H==="string")return H;
 function hubLink(H){var u=hubUrl(H);if(!u)return"";
   var t=(typeof H==="object"&&H.label)||"回考前小窩";
   return '<a class="hublink" href="'+esc(u)+'" target="_blank" rel="noopener">← '+esc(t)+'</a>'}
+function resourcesHTML(list){
+  var rs=(Array.isArray(list)?list:[]).filter(r=>r&&typeof r.label==="string"&&r.label.trim()&&typeof r.url==="string"&&/^https?:\/\//i.test(r.url.trim()));
+  if(!rs.length)return"";
+  return `<details class="fold"><summary>資源共享</summary><div class="body"><ul class="reslist">${rs.map(r=>`<li><a href="${esc(r.url.trim())}" target="_blank" rel="noopener"><b><span>${esc(r.label.trim())}</span><span aria-hidden="true">↗</span></b>${r.desc?`<small>${esc(r.desc)}</small>`:""}</a></li>`).join("")}</ul></div></details>`;}
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 function mark(h){return String(h).replace(/==([^=]+)==/g,'<span class="k">$1</span>')}
 const LBL=Object.assign({must:'教材標必考',keySub:'只收教材明寫的字樣，引用原文並附頁碼；不含本站自行判斷的重點',sprintSub:'考古題重複出現的考點、教材疑誤、教材以外但考過的內容',mnSub:'全部為本站自編，不是教材或老師提供；開啟遮重點可以蓋住解答來默背',freq:'高頻必考',freqTip:'依考古題重複出現的次數判定（同一考點出現在 3 份以上考卷），只代表常考，不等於教材或老師標的必考。'},SD.labels||{});
@@ -865,6 +875,7 @@ function pageHome(){
   return `${hubLink(SD.site.hub)}<div class="card tape hero">
     <h1><span class="u">${esc(SD.site.h1)}</span><span class="ver">${SITE.ver}</span></h1>
     <p>${esc(SITE.name)}${SD.site.heroLine||""}</p>
+  ${resourcesHTML(SD.resources)}
   <details class="fold"><summary>${OFFLINE?"離線版（目前使用中）":"下載離線版"}</summary><div class="body">
     <p>${offlineNote()}</p>${OFFLINE?"":`<div class="row"><button class="btn" type="button" id="dloff">下載離線版</button></div>`}</div></details>
   <details class="fold" id="pgDet"><summary>進度備份（下載／上傳）</summary><div class="body" id="pgBody">${progBoxInner()}</div></details>

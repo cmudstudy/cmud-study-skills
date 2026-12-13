@@ -11,7 +11,7 @@
 
 ### 最上層
 ```json
-{"schema":"interactive-review-site/1","site":{},"labels":{},"tagDefs":{},"info":[],"howto":[],"keyTip":"","sprint":{},"css":"",
+{"schema":"interactive-review-site/1","site":{},"labels":{},"tagDefs":{},"resources":[],"info":[],"howto":[],"keyTip":"","sprint":{},"css":"",
  "chapters":[],"figSize":{},"figCaptions":{},"mnemonics":{},"diagrams":{},"widgets":{},"place":{},
  "key":[],"fix":[],"extra":[],"hot":[],"doubt":[],"cmp":[],"num":[],"gloss":{},"quiz":{},
  "features":{},"favNote":"","wrongNote":"","verdictPatterns":[]}
@@ -53,6 +53,7 @@
 例：以共筆為主 → `{"must":"共筆標必考","keySub":"只收共筆明寫的字樣…"}`。依考古題頻率判定的重點不要塞進 `must`，改用內建的 `freq`（見下方 tags 與 key），兩種標記可以並存。
 
 ### 首頁文字
+- `resources`：「資源共享」連結清單，可省略（沒寫或空陣列就不顯示）。每筆 `{"label":"連結名稱","url":"https://...","desc":"選填說明"}`；`label` 與 `url`（須為 `http://` 或 `https://` 開頭）必填、`desc` 可省略，皆為純文字。
 - `info`：「網頁說明」段落 `[{"h":"範圍","t":"HTML"}]`。可用代換：`{chapters}` 份數、`{secs}` 節數、`{figs}` 原圖、`{keys}` 必考標記、`{quizSecs}` 有測驗的節、`{qTotal}` 題數、`{qSelf}` 自編題、`{gloss}` 註解、`{mn}` 口訣、`{diag}` 示意圖、`{wg}` 互動圖。
 - `howto`：「怎麼用」每一條（HTML），可用 `{examDefaultMD}`（預設考試日 M/D）。
 - `keyTip`：必考頁「全部／可先略過」時顯示的提示框 HTML，可空。

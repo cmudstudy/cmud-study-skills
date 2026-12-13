@@ -8,7 +8,7 @@
 
 ### 最上層
 ```json
-{"schema":"image-id-drill-site/1","site":{},"features":{},"labels":{},"info":[],"howto":[],"keyNote":"",
+{"schema":"image-id-drill-site/1","site":{},"features":{},"labels":{},"resources":[],"info":[],"howto":[],"keyNote":"",
  "items":{},"groups":{},"chapters":[],"mnemonics":[],"cmp":[],"doubt":[],"quiz":{},"dims":{},"diagrams":{}}
 ```
 **必填**：`site`、`features`、`labels`、`items`、`chapters`。其餘可省略（省略時當成空的）。
@@ -45,6 +45,7 @@
 | searchHint | 搜尋框提示 | |
 
 ### 首頁文字
+- `resources`：「資源共享」連結清單，可省略（沒寫或空陣列就不顯示）。每筆 `{"label":"連結名稱","url":"https://...","desc":"選填說明"}`；`label` 與 `url`（須為 `http://` 或 `https://` 開頭）必填、`desc` 可省略，皆為純文字。
 - `info`：「網頁說明」每一條（可用上面的代換）。要寫範圍與依據、譯名說明、原圖數量、必考標記來源、哪些是自編與沒有老師審閱、遮標註的方式、進度存在哪裡。
 - `howto`：「怎麼用」每一條。
 - `keyNote`：必考頁上方的提醒（例如標記來源、沒標到的一樣可能考）。

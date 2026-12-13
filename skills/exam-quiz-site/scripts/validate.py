@@ -16,7 +16,7 @@ if D.get('schema')!='exam-quiz-site/1': warn(f'schema 應為 exam-quiz-site/1（
 for k,t in (('site',dict),('units',list),('exams',list),('yearGroups',list),('yearLabels',dict),('papers',dict),('answerSources',dict),('qs',list)):
     if k not in D: err('缺少欄位 '+k)
     elif not isinstance(D[k],t): err(f'{k} 要是{"物件" if t is dict else "陣列"}')
-for k,t in (('info',list),('lectures',list),('excluded',dict),('alias',dict),('coverageExtra',list),('topics',dict)):
+for k,t in (('resources',list),('info',list),('lectures',list),('excluded',dict),('alias',dict),('coverageExtra',list),('topics',dict)):
     if k in D and not isinstance(D[k],t): err(f'{k} 要是{"物件" if t is dict else "陣列"}')
 if E: done()
 # site
@@ -84,6 +84,9 @@ for k in D.get('excluded',{}):
     if k.split('-')[0] not in D['papers']: warn(f'excluded {k} 的考卷代碼不在 papers')
 for x in D.get('coverageExtra',[]):
     if not isinstance(x,dict) or not x.get('name') or not x.get('prefix'): err('coverageExtra 每一列要有 name 與 prefix')
+for x in D.get('resources',[]):
+    if not isinstance(x,dict) or not isinstance(x.get('label'),str) or not x['label'].strip() or not isinstance(x.get('url'),str) or not re.match(r'^https?://',x['url'].strip(),re.I): err('resources 每一筆要有非空 label 與 http(s):// 開頭的 url')
+    elif 'desc' in x and x['desc'] is not None and not isinstance(x['desc'],str): err('resources 的 desc 要是文字')
 for x in D.get('info',[]):
     if not isinstance(x,dict) or 'h' not in x or 't' not in x: err('info 每一段要有 h 與 t')
 # questions

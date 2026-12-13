@@ -197,6 +197,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .infos{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
 .infotxt p{margin:8px 0 0;font-size:.88rem}
 .lecs{margin:8px 0 0;padding-left:1.2em;font-size:.86rem;font-family:var(--mono);color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.reslist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.reslist a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--hema);transition:border-color .15s,background .15s}
+.reslist a:hover{border-color:var(--hema);background:var(--hema-soft)}
+.reslist a:focus-visible{outline:3px solid var(--label);outline-offset:2px}
+.reslist a b{font-size:.92rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reslist a small{font-size:.82rem;color:var(--muted);font-weight:400;line-height:1.5}
 .dots button{flex:1;min-width:0;height:12px;border-radius:4px;background:var(--line);border:0;padding:0;cursor:pointer}
 .dots button.ok{background:var(--good)}.dots button.no{background:var(--bad)}
 .dots button.now{outline:2.5px solid var(--hema);outline-offset:1px;background:var(--hema-soft)}
@@ -369,6 +375,10 @@ function hubUrl(H){if(!H)return"";if(typeof H==="string")return H;
 function hubLink(H){var u=hubUrl(H);if(!u)return"";
   var t=(typeof H==="object"&&H.label)||"回考前小窩";
   return '<a class="hublink" href="'+esc(u)+'" target="_blank" rel="noopener">← '+esc(t)+'</a>'}
+function resourcesHTML(list){
+  var rs=(Array.isArray(list)?list:[]).filter(r=>r&&typeof r.label==="string"&&r.label.trim()&&typeof r.url==="string"&&/^https?:\/\//i.test(r.url.trim()));
+  if(!rs.length)return"";
+  return `<details class="info"><summary>資源共享</summary><div class="muted infotxt"><ul class="reslist">${rs.map(r=>`<li><a href="${esc(r.url.trim())}" target="_blank" rel="noopener"><b><span>${esc(r.label.trim())}</span><span aria-hidden="true">↗</span></b>${r.desc?`<small>${esc(r.desc)}</small>`:""}</a></li>`).join("")}</ul></div></details>`;}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function inYears(q){return q.ys.some(y=>state.years.has(y));}
 function srcOf(s){
@@ -722,6 +732,7 @@ function setupHTML(){
       </div>
       ${D.site.deco==="pill"?`<div class="pill" aria-hidden="true"><i></i><i></i></div>`:D.site.deco==="tissue"?`<div class="tissue" aria-hidden="true"></div>`:""}
       <div class="infos">
+        ${resourcesHTML(D.resources)}
         <details class="info"><summary>${OFFLINE?"離線版（目前使用中）":"下載離線版"}</summary><div class="muted infotxt"><p>${offlineNote()}</p>${OFFLINE?"":`<div class="row"><button class="xbtn" id="dlOff">下載離線版</button></div>`}</div></details>
         <details class="info" id="pgDet"><summary>進度備份（下載／上傳）</summary><div class="muted infotxt" id="pgBody">${progBoxInner()}</div></details>
         <details class="info lede-box"><summary>網頁提示詞</summary><div class="promptbox"><div class="row"><button class="xbtn" id="copyPrompt">複製提示詞</button><button id="dlTpl">下載網站模板</button><button class="ghost" id="copyTpl">複製模板</button></div><small class="muted">通用版，任何科目都能用：複製提示詞並下載網站模板，連同你的講義、考古題交給 Claude。下載沒反應時改按「複製模板」，貼到文字檔存成 template.html。</small><pre class="promptpre" id="promptText">${esc(PROMPT)}</pre></div></details>
