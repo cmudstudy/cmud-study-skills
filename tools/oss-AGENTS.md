@@ -19,7 +19,7 @@
 - `data-json規範.md`：資料格式（已包含在提示詞裡，方便單獨查）。
 - `example-data.json`：範例資料，可先拿來組一次看看。
 - `themes/`：現成配色（theme.css）。使用者想要的風格跟其中一個接近時可以直接用，也可以照提示詞「theme.css（風格）」一段自己寫一份。
-- `scripts/`：`build.py` 組裝、`validate.py` 檢查、`align_check.py` 發布前對齊檢查、`pdf_figs.py` 從 PDF 取圖。
+- `scripts/`：`build.py` 組裝、`validate.py` 檢查、`align_check.py` 發布前對齊檢查、`pdf_figs.py` 從 PDF 取圖；複習網站另有 `coverage_check.py`（新資料清單涵蓋度檢查）。
 
 ## 做網站的流程
 

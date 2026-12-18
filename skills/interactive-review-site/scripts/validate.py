@@ -69,6 +69,26 @@ for c in D['chapters']:
         if not isinstance(s.get('tags',[]),list): E.append(f'節 {s.get("id")} 的 tags 要是陣列'); continue
         for t in s.get('tags',[]):
             if t not in ('must','freq','past','nat','imp') and t not in TAGDEF: W.append(f'節 {s.get("id")} 標籤 {t} 不是 must/freq/past/nat/imp 或 tagDefs 定義的標籤')
+# 節 id：測驗作答存成「節id#題號」，所以節 id 不能有 #、空白
+SUBRE=re.compile(r'^(.+-\d+)[a-z]$')
+for c in D['chapters']:
+    if not isinstance(c,dict) or not isinstance(c.get('secs',[]),list): continue
+    order=[s.get('id') for s in c.get('secs',[]) if isinstance(s,dict)]
+    for i,s in enumerate(c.get('secs',[])):
+        sid=str(s.get('id'))
+        if '#' in sid or re.search(r'\s',sid): E.append(f'節 id {sid} 不能有 # 或空白（測驗作答存成「節id#題號」）')
+        elif not re.match(r'^[A-Za-z0-9][A-Za-z0-9_-]*$',sid): W.append(f'節 id {sid} 建議只用英數字、連字號與底線')
+        if 'overview' in s and not isinstance(s['overview'],bool): E.append(f'節 {sid} 的 overview 只能是 true／false')
+        if s.get('overview') and i!=0: W.append(f'總覽卡 {sid} 要放在該章第一張')
+        m=SUBRE.match(sid)
+        if m and m.group(1) in SECS:
+            par=m.group(1)
+            if par not in order: E.append(f'子卡 {sid} 要和原節 {par} 在同一章'); continue
+            between=order[order.index(par)+1:i]
+            if order.index(par)>i or any(not (isinstance(x,str) and x.startswith(par) and SUBRE.match(x) and SUBRE.match(x).group(1)==par) for x in between):
+                W.append(f'子卡 {sid} 要緊接在原節 {par}（與它前面的子卡）後面')
+_noov=[c.get('id') for c in D['chapters'] if isinstance(c,dict) and isinstance(c.get('secs'),list) and len(c['secs'])>=3 and not (isinstance(c['secs'][0],dict) and c['secs'][0].get('overview'))]
+if _noov: W.append('這些章沒有總覽卡（該章第一節設 overview:true，列出本章各卡與彼此關係）：'+'、'.join(map(str,_noov)))
 if 'secMap' in S:
     if not isinstance(S['secMap'],dict): E.append('site.secMap 要是物件')
     else:
@@ -144,7 +164,6 @@ nq=0;ns=0
 for sid,qs in D.get('quiz',{}).items():
     if sid not in SECS: E.append(f'測驗的節 {sid} 不存在'); continue
     if not isinstance(qs,list): E.append(f'{sid} 的測驗要是陣列'); continue
-    if not 3<=len(qs)<=8: W.append(f'{sid} 測驗 {len(qs)} 題（建議 3～8 題）')
     for i,q in enumerate(qs):
         nq+=1; ns+=bool(q.get('self'))
         tag=f'{sid} 第 {i+1} 題'
@@ -164,5 +183,27 @@ for sid,qs in D.get('quiz',{}).items():
             for x in im:
                 if x not in figs: E.append(f'{tag} img「{x}」不在 figCaptions')
         if len(set(map(str,q['o'])))!=len(q['o']): W.append(f'{tag} 有相同的選項文字')
+# 每張卡（節）的份量：一卡一個完整觀念，300～700 字為參考，超過 800 字、超過 4 張原圖、測驗不在 1～4 題時提醒
+import html as _h
+def _chars(s): return len(re.sub(r'\s','',_h.unescape(re.sub(r'<[^>]+>',' ',str(s.get('html',''))))+str(s.get('plain',''))))
+_Q=D.get('quiz') or {}
+_figcnt=collections.Counter(sid for sid,lst in D.get('place',{}).items() if isinstance(lst,list) for x in lst if isinstance(x,list) and len(x)==2 and x[1] in figs)
+_long=[];_many=[];_qn=[];_ovq=[];_nosrc=[]
+for sid,s in SECS.items():
+    if not isinstance(s,dict): continue
+    n=len(_Q.get(sid) or [])
+    if not re.search(r'p\.?\s*\d',str(s.get('src',''))): _nosrc.append(sid)
+    if s.get('overview'):
+        if n: _ovq.append(sid)
+        continue
+    c=_chars(s)
+    if c>800: _long.append(f'{sid}（{c} 字）')
+    if _figcnt[sid]>4: _many.append(f'{sid}（{_figcnt[sid]} 張）')
+    if not 1<=n<=4: _qn.append(f'{sid}（{n} 題）')
+if _long: W.append(f'{len(_long)} 張卡超過 800 字（照講義小標切成一卡一觀念；整張大表、流程圖放同一卡可以忽略）：'+'、'.join(_long))
+if _many: W.append(f'{len(_many)} 張卡放了超過 4 張原圖：'+'、'.join(_many))
+if _qn: W.append(f'{len(_qn)} 張卡測驗不在 1～4 題：'+'、'.join(_qn))
+if _ovq: W.append('總覽卡不放測驗：'+'、'.join(_ovq))
+if _nosrc: W.append('這些卡的 src 沒有講義頁碼範圍（例 L08-1 p.2–9）：'+'、'.join(_nosrc))
 print(f'章節 {len(D["chapters"])}・節 {len(SECS)}・原圖 {len(figs)}・口訣 {len(mn)}・示意圖 {len(dg)}・互動圖 {len(wg)}・測驗 {nq} 題（自編 {ns}）・註解 {len(D.get("gloss",{}))}')
 done()

@@ -149,6 +149,8 @@ h2.h::before{content:"";width:14px;height:14px;border-radius:50%;background:var(
 .btn.on{background:var(--hi);border-color:var(--hi-ink);color:#2E2A24}
 .btn.primary{background:var(--main);border-color:var(--main);color:var(--on-main)}
 .sec{background:var(--surface);border:1.5px solid var(--line);border-radius:4px;box-shadow:2px 3px 0 var(--line);overflow:hidden}
+.sec.sub{margin-left:18px;border-left:4px solid var(--main)}
+.grid>.sec.sub,details.xcard .xbody .sec.sub{margin-left:0}
 .sec>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:4px 8px;
   padding:13px 14px 13px 16px;align-items:start;min-height:58px}
 .sec>summary::-webkit-details-marker{display:none}
@@ -664,6 +666,9 @@ document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="pgFile"){e
 /* ---------- 工具 ---------- */
 const SECS={};CH.forEach(c=>c.secs.forEach(s=>{s.ch=c;SECS[s.id]=s}));
 const ALLSECS=Object.keys(SECS);
+// 子卡（上線後回補）：節 id＝同一章原節 id＋一個小寫字母（例 n06-1a），排在原節後面並縮排
+const SUBRE=/^(.+-\d+)[a-z]$/;
+function isSubSec(s){const m=SUBRE.exec(s.id);return !!(m&&SECS[m[1]]&&SECS[m[1]].ch===s.ch)}
 // 回入口站（考前小窩）的連結：site.hub 可以是網址字串，或 {label, claude, pages}
 // 兩個網址同時給時，GitHub Pages 版用 pages（相對路徑），其他（Claude 版、離線版）用 claude
 function hubUrl(H){if(!H)return"";if(typeof H==="string")return H;
@@ -924,7 +929,7 @@ function doneBtnHTML(s){
 }
 function secHTML(s,open){
   const done=!!ST.done[s.id],star=!!ST.star[s.id],nq=quizIds(s.id).length;
-  return `<details class="sec${done?' read':''}" id="${s.id}"${open?' open':''}>
+  return `<details class="sec${done?' read':''}${isSubSec(s)?' sub':''}" id="${s.id}"${open?' open':''}>
   <summary><h3>${esc(s.t)}</h3>${icon(I.chev).replace('<svg','<svg class="chev"')}
   <div class="meta">${(s.tags||[]).map(chip).join('')}<span class="chip page">${esc(s.src)}</span>${nq?`<span class="chip quiz">測驗 ${nq} 題</span>`:''}${F.fav?cardFavBtn(s.id):''}</div></summary>
   <div class="sec-body">
