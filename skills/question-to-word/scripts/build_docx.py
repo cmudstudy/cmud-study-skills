@@ -318,8 +318,14 @@ def main():
             s = ''.join(seq[:5]) + (' ' + ''.join(seq[5:]) if len(seq) > 5 else '')
             add_text(doc.add_paragraph(), '%s~%s %s' % (str(lo).zfill(width), str(end).zfill(width), s))
 
-    mc_src = [q.get('ansFrom') for q in qs if q['type'] == 'mc' and q.get('ansFrom') not in ('none', 'missing', 'self')]
-    default = collections.Counter(mc_src).most_common(1)[0][0] if mc_src else 'official'
+    mc_all = [q.get('ansFrom') for q in qs if q['type'] == 'mc']
+    mc_src = [s for s in mc_all if s not in ('none', 'missing', 'self')]
+    if mc_src:
+        default = collections.Counter(mc_src).most_common(1)[0][0]
+    elif 'self' in mc_all:
+        default = 'self'
+    else:
+        default = 'official'
     diff, lack, typo = collections.OrderedDict(), collections.OrderedDict(), collections.OrderedDict()
     other = collections.OrderedDict()
     for q in qs:
