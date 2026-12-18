@@ -16,6 +16,7 @@
 | 收工、開工與交接紀錄 | `skills/session-wrap-up/SKILL.md` |
 | 製作共筆／詳細解說講義 SG（Word／PDF） | `skills/lecture-review-notes/SKILL.md` |
 | 依今年大綱與講義比對歷屆共筆可用性（產出避雷比對表） | `skills/past-notes-audit/SKILL.md` |
+| 把考古題做成逐題詳解共筆 | `skills/exam-explanation-notes/SKILL.md` |
 
 ## 開發與維護規則
 

@@ -18,6 +18,7 @@
 | `skills/session-wrap-up/` | 跨對話收工／開工交接流程（支援本機記憶與 GitHub 正本交接） |
 | `skills/lecture-review-notes/` | 詳細解說講義 SG／共筆製作（逐頁詳解、原圖、★☆ 優先記號、自繪圖、Word／PDF 同步產出） |
 | `skills/past-notes-audit/` | 歷屆共筆可用性比對（依今年大綱與講義掃描教師、殘缺、術語覆蓋率與跨屆相似度，產出避雷比對表） |
+| `skills/exam-explanation-notes/` | 考古題逐題詳解共筆（題號代碼、答案、各選項詳解、出處、本題需知道、考古重複） |
 
 ## 使用方式
 
