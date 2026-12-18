@@ -35,6 +35,7 @@ SRC_LABEL = {'official': '卷末參考答案表', 'notes': '詳解共筆', 'hand
              'self': '自行判斷', 'national': '考選部公告'}
 LACK_WORDS = ('缺', '漏', '裁切', '遺失', '遮', '不清', '模糊', '補')
 RE_GROUP_PREFIX = re.compile(r'^\d+\s*[-~～－]\s*\d+\s*[\.．]')
+RE_TROW = re.compile(r'^\|.*\|$')
 MAX_W_CM = 15.0
 LATIN_FONT, CJK_FONT = 'Times New Roman', '新細明體'
 
@@ -72,6 +73,88 @@ def add_text(p, text, bold=False, size=12):
         set_fonts(r, size, bold)
         if i < len(str(text).split('\n')) - 1:
             r.add_break()
+
+
+
+def split_blocks(text):
+    """把題幹拆成文字段與表格段。表格：連續的 |a|b|c| 行；儲存格內換行寫 <br>，
+    `^` 表示和上一列同欄合併（直向合併）。"""
+    blocks, buf, rows = [], [], []
+    for line in str(text).split('\n'):
+        if RE_TROW.match(line.strip()):
+            if buf:
+                blocks.append(('text', '\n'.join(buf)))
+                buf = []
+            rows.append([c.strip() for c in line.strip().strip('|').split('|')])
+        else:
+            if rows:
+                blocks.append(('table', rows))
+                rows = []
+            buf.append(line)
+    if rows:
+        blocks.append(('table', rows))
+    if buf and '\n'.join(buf).strip():
+        blocks.append(('text', '\n'.join(buf)))
+    return blocks or [('text', str(text))]
+
+
+def _cell_raw(rows, i, j):
+    r = rows[i]
+    return r[j] if j < len(r) else ''
+
+
+def add_table(doc, rows, keep_next=True):
+    ncol = max(len(r) for r in rows)
+    t = doc.add_table(rows=len(rows), cols=ncol)
+    try:
+        t.style = 'Table Grid'
+    except KeyError:
+        pass
+    for i in range(len(rows)):
+        trpr = t.rows[i]._tr.get_or_add_trPr()
+        trpr.append(OxmlElement('w:cantSplit'))
+        for j in range(ncol):
+            cell = t.cell(i, j)
+            pf = cell.paragraphs[0].paragraph_format
+            pf.keep_with_next = keep_next
+            pf.keep_together = True
+            pf.space_after = Pt(0)
+            val = _cell_raw(rows, i, j)
+            if val != '^':
+                add_text(cell.paragraphs[0], val.replace('<br>', '\n'), bold=(i == 0))
+    for j in range(ncol):
+        i = 0
+        while i < len(rows):
+            if _cell_raw(rows, i, j) == '^':
+                i += 1
+                continue
+            k = i + 1
+            while k < len(rows) and _cell_raw(rows, k, j) == '^':
+                k += 1
+            if k > i + 1:
+                m = t.cell(i, j).merge(t.cell(k - 1, j))
+                for extra in list(m.paragraphs)[1:]:
+                    extra._p.getparent().remove(extra._p)
+            i = k
+    return t
+
+
+def add_stem(doc, first_para, prefix, text, keep_last):
+    """題幹（含表格）寫進 first_para 起的區塊；回傳最後一個段落是否已建立。"""
+    blocks = split_blocks(text)
+    if len(blocks) > 1:
+        first_para.paragraph_format.keep_with_next = True
+    for n, (kind, val) in enumerate(blocks):
+        keep = keep_last or n < len(blocks) - 1
+        if n == 0:
+            add_text(first_para, prefix + (val if kind == 'text' else ''), bold=True)
+            if kind == 'table':
+                add_table(doc, val, keep)
+            continue
+        if kind == 'table':
+            add_table(doc, val, keep)
+        else:
+            add_text(para(doc, keep), val, bold=True)
 
 
 def para(doc, keep_next=True, indent_cm=0.0):
@@ -251,7 +334,7 @@ def main():
             else:
                 gq = g.get('q') or ''
                 gp = para(doc, True)
-                add_text(gp, gq if RE_GROUP_PREFIX.match(gq) else '%s. %s' % (gk, gq), bold=True)
+                add_stem(doc, gp, '' if RE_GROUP_PREFIX.match(gq) else '%s. ' % gk, gq, True)
                 for i, o in enumerate(g.get('o') or []):
                     add_text(para(doc, True, 1.0), '(%s) %s' % (LETTERS[i], o))
                 for im in g.get('img') or []:
@@ -276,7 +359,7 @@ def main():
                 todo('第 %s 題有 %d 個選項，Word 只標到 (E)' % (no, len(opts)))
         tail += [('img', im) for im in opt_imgs]
         qp = para(doc, bool(tail) or in_group_next)
-        add_text(qp, '%s. %s' % (no, q.get('q', '')), bold=True)
+        add_stem(doc, qp, '%s. ' % no, q.get('q', ''), bool(tail) or in_group_next)
         for j, (t, v) in enumerate(tail):
             keep = j < len(tail) - 1 or in_group_next
             if t == 'img':

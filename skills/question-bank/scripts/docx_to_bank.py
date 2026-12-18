@@ -18,6 +18,8 @@ import argparse, datetime, io, json, os, re, sys
 try:
     import docx
     from docx.oxml.ns import qn
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
 except ImportError:
     sys.exit('需要 python-docx：pip install python-docx --break-system-packages')
 try:
@@ -104,6 +106,40 @@ def src_of(text):
     return None
 
 
+
+def iter_blocks(doc):
+    """照文件順序走段落與表格（build_docx 會把題幹裡的表格排成真正的 Word 表格）。"""
+    for child in doc.element.body.iterchildren():
+        if child.tag == qn('w:p'):
+            yield Paragraph(child, doc)
+        elif child.tag == qn('w:tbl'):
+            yield Table(child, doc)
+
+
+def table_to_lines(tbl):
+    """Word 表格 → 考卷 JSON 的 |a|b|c| 寫法；直向合併的儲存格寫 ^，格內換行寫 <br>。"""
+    from docx.table import _Cell
+    lines = []
+    for tr in tbl._tbl.tr_lst:
+        cells = []
+        for tc in tr.tc_lst:
+            tcpr = tc.find(qn('w:tcPr'))
+            vm = tcpr.find(qn('w:vMerge')) if tcpr is not None else None
+            span = 1
+            if tcpr is not None:
+                gs = tcpr.find(qn('w:gridSpan'))
+                if gs is not None:
+                    span = int(gs.get(qn('w:val')) or 1)
+            if vm is not None and (vm.get(qn('w:val')) or 'continue') != 'restart':
+                cells.append('^')
+            else:
+                txt = '\n'.join(p.text for p in _Cell(tc, tbl).paragraphs).strip()
+                cells.append(txt.replace('\n', '<br>'))
+            cells.extend([''] * (span - 1))
+        lines.append('|' + '|'.join(cells) + '|')
+    return lines
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('docx')
@@ -156,7 +192,14 @@ def main():
                 {'file': '%s/%s.%s' % (code, fn, ext), 'at': at,
                  'desc': m_desc.group(1).strip() if m_desc else '', 'how': how})
 
-    for p in paras[1:] if paras else []:
+    first_p = paras[0]._p if paras else None
+    for p in iter_blocks(doc):
+        if isinstance(p, Table):
+            if not in_ans and cur is not None:
+                cur['q'] += '\n' + '\n'.join(table_to_lines(p))
+            continue
+        if first_p is not None and p._p is first_p:
+            continue
         t = p.text.strip()
         imgs = para_images(p, doc)
         if not in_ans and t.replace(' ', '').startswith('參考答案'):
