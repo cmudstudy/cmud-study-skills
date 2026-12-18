@@ -1,5 +1,5 @@
 ---
-name: question-bank
+name: "question-bank"
 description: 把考古題、國考題（照片、PDF，或 question-to-word 的考卷 JSON／Word）轉成題庫 JSON 並管理題庫 repo：建檔、找重複題、標章節、依章節或考卷篩題給刷題網站、把網站寫好的詳解寫回；從已發布的刷題網站抽出題庫也用。
 ---
 
