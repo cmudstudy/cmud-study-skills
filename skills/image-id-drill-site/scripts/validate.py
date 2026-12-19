@@ -35,6 +35,12 @@ F=D['features']; modes=F.get('modes',[])
 if not F.get('atlas') and not F.get('drill'): E.append('features 的 atlas 和 drill 至少要開一個')
 if F.get('drill') and (not isinstance(modes,list) or not modes or any(m not in ('flash','choice') for m in modes)): E.append('features.modes 只能是 flash、choice（至少一個）')
 I=D['items']; G=D.get('groups',{}); dims=D.get('dims',{})
+TAGDEFS=D.get('tagDefs',{})
+if not isinstance(TAGDEFS,dict): E.append('tagDefs 要是物件（key 是標籤代號，值是 {"label":"顯示名稱"}）')
+else:
+    for k,v in TAGDEFS.items():
+        if not isinstance(v,dict) or not isinstance(v.get('label',''),str):
+            E.append(f'tagDefs 的「{k}」要是物件，且 label 要是文字')
 LB=D['labels']
 for k in ('item','f','c','nameOrder'):
     if k not in LB: E.append('labels 缺少 '+k)
@@ -59,6 +65,12 @@ for id,it in I.items():
     for im in (it.get('img'),it.get('orig')):
         if im and im not in dims: E.append(f'{id} 的圖 {im} 沒有 dims（寬高）')
     if 'must' in it and not (it['must'] is True or isinstance(it['must'],str)): W.append(f'{id} 的 must 要是 true 或一段說明文字')
+    if 'tags' in it:
+        if not isinstance(it['tags'],list) or not all(isinstance(x,str) for x in it['tags']):
+            W.append(f'{id} 的 tags 要是字串陣列')
+        else:
+            for k in it['tags']:
+                if k not in TAGDEFS: W.append(f'{id} 的 tags 用了沒定義的標籤「{k}」，要先寫進最外層 tagDefs')
     mc=it.get('mc')
     if mc is not None and not isinstance(mc,dict): E.append(f'{id} 的 mc 要是物件')
     elif mc: mccheck(f'{id} 的 mc',mc,True)
@@ -120,5 +132,5 @@ for cid,qs in D.get('quiz',{}).items():
         mccheck(tag,q,False)
         if q.get('img') and q['img'] not in dims: E.append(f'{tag} 圖片沒有 dims')
 nmc=sum(1 for it in I.values() if isinstance(it,dict) and it.get('mc')); nmust=sum(1 for it in I.values() if isinstance(it,dict) and it.get('must'))
-print(f'項目 {len(I)}・章節 {len(cids)}・組合圖 {len(G)}・選擇題 {nmc}・必考 {nmust}・章節測驗 {nq} 題・口訣 {len(D.get("mnemonics",[]))}・示意圖 {len(D.get("diagrams",{}))}')
+print(f'項目 {len(I)}・章節 {len(cids)}・組合圖 {len(G)}・選擇題 {nmc}・必考 {nmust}・章節測驗 {nq} 題・標籤 {len(TAGDEFS)}・口訣 {len(D.get("mnemonics",[]))}・示意圖 {len(D.get("diagrams",{}))}')
 done()

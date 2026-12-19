@@ -97,6 +97,8 @@ h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
 .tag.rd{background:var(--red-soft);color:var(--red)}
 .tag.gn{background:var(--green-soft);color:var(--green)}
 .tag.pg{background:var(--surface2);color:var(--muted);font-family:var(--mono)}
+.tag.src{background:var(--blue-soft);color:var(--blue);opacity:.85}
+.pill[disabled]{opacity:.38;cursor:not-allowed}
 
 .pagehead h2{font-size:1.4rem;font-weight:900}
 .pagehead .en{color:var(--muted);font-size:.85rem}
@@ -662,7 +664,7 @@ function instCard(id){const it=I[id];if(!it)return "";
     <button class="photo" data-act="zoom" data-img="${it.orig||it.img}" data-cap="${NM(it)}" aria-label="放大圖片">${img(it.orig||it.img)}</button>
     <div>
       <h3>${hl?'<span class="st" title="講義有標記">★</span> ':''}${nameK(it.n,it.z)}</h3>
-      <div class="row">${it.must?`<span class="tag hl">必考${it.must===true?"":"・"+esc(it.must)}</span>`:''}${hl&&!it.must?'<span class="tag hl">講義清單有螢光筆</span>':''}${it.hw?'<span class="tag hw">有手寫註記</span>':''}<span class="tag pg">p.${it.p}${it.pp?`（印 ${it.pp}）`:""}</span></div>
+      <div class="row">${it.must?`<span class="tag hl">必考${it.must===true?"":"・"+esc(it.must)}</span>`:''}${(it.tags||[]).filter(k=>TAGD[k]).map(k=>`<span class="tag src">${esc(TAGD[k].label||k)}</span>`).join("")}${hl&&!it.must?'<span class="tag hl">講義清單有螢光筆</span>':''}${it.hw?'<span class="tag hw">有手寫註記</span>':''}<span class="tag pg">p.${it.p}${it.pp?`（印 ${it.pp}）`:""}</span></div>
       <dl><dt>${LBL.f}</dt><dd><ul>${it.f.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></dd>
       <dt>${LBL.c}</dt><dd><ul>${it.c.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></dd></dl>
       ${it.hw?`<div class="note b"><b>講義手寫：</b>${esc(it.hw)}</div>`:''}
@@ -929,11 +931,18 @@ function ringSVG(a,b,tot,inner,big){const R=34,C=2*Math.PI*R,arc=(v,col)=>`<circ
 
 /* ---------- 跑考練習：設定 ---------- */
 const DCH=CH.filter(c=>c.items.length);
-let D={mode:F.modes[0]||"flash",units:new Set(DCH.map(c=>c.id)),count:20,order:"new",must:false,sec:0,run:null,rf:"all",confirm:false,undo:null};
+let D={mode:F.modes[0]||"flash",units:new Set(DCH.map(c=>c.id)),count:20,order:"new",must:false,tags:new Set(),sec:0,run:null,rf:"all",confirm:false,undo:null};
 const HASMUST=Object.values(I).some(x=>x.must);
+/* 標籤：data.json 的 tagDefs 定義順序與名稱，項目的 tags 是標籤 key 的陣列 */
+const TAGD=SD.tagDefs||{},TAGK=Object.keys(TAGD).filter(k=>Object.values(I).some(x=>(x.tags||[]).includes(k)));
+const tagsOf=id=>(I[id].tags||[]).filter(k=>TAGD[k]);
+function tagCount(k,ids){return ids.filter(i=>(I[i].tags||[]).includes(k)).length;}
 function weak(id){const p=S.rec[RK(id)];if(!p)return 2;if(p.l===0)return 5;if(p.g)return 4;if(p.sl)return 3;if((p.c||0)<=1)return 1;return 0;}
 function unitIds(){return allIds().filter(i=>D.units.has(chOf(i).id));}
-function selIds(){const ids=unitIds();return D.must&&HASMUST?ids.filter(i=>I[i].must):ids;}
+function selIds(){let ids=unitIds();
+  if(D.must&&HASMUST)ids=ids.filter(i=>I[i].must);
+  if(D.tags.size)ids=ids.filter(i=>(I[i].tags||[]).some(k=>D.tags.has(k)));
+  return ids;}
 function buildList(){let ids=shuffle(selIds());const o=D.order,rank=f=>ids.sort((a,b)=>f(a)-f(b));
   if(o==="due")ids=ids.filter(isDue);
   else if(o==="only")ids=ids.filter(i=>!S.rec[RK(i)]);
@@ -986,7 +995,7 @@ function drillSetup(){
    <section class="card"><div class="spread"><h3><span class="step">1</span>選擇範圍</h3><div class="row"><button class="ghost" data-act="dall" data-v="1">全選</button><button class="ghost" data-act="dall" data-v="0">全不選</button></div></div>
      <div class="units">${units}</div></section>
    <section class="card"><h3><span class="step">2</span>題數與順序</h3>
-     <div class="chips">${counts}</div>${HASMUST?`<div class="chips" role="group" aria-label="必考篩選"><button class="pill${!D.must?' on':''}" data-act="dmust" data-v="0">全部 ${unitIds().length}</button><button class="pill${D.must?' on':''}" data-act="dmust" data-v="1">★ 只出必考 ${unitIds().filter(i=>I[i].must).length}</button></div>`:""}<div class="chips">${orders}</div><small class="muted">${D.must&&HASMUST?"只從標了必考的"+LBL.item+"裡出題，再照下面的順序排。":""}${HINT[D.order]}</small>
+     <div class="chips">${counts}</div>${HASMUST?`<div class="chips" role="group" aria-label="必考篩選"><button class="pill${!D.must?' on':''}" data-act="dmust" data-v="0">全部 ${unitIds().length}</button><button class="pill${D.must?' on':''}" data-act="dmust" data-v="1">★ 只出必考 ${unitIds().filter(i=>I[i].must).length}</button></div>`:""}${TAGK.length?`<div class="lab2" style="margin:6px 0 0">來源篩選${D.tags.size?`　<button class="ghost" data-act="dtagclr">清除</button>`:""}</div><div class="chips" role="group" aria-label="來源篩選">${TAGK.map(k=>{const n=tagCount(k,D.must&&HASMUST?unitIds().filter(i=>I[i].must):unitIds());return `<button class="pill${D.tags.has(k)?' on':''}" data-act="dtag" data-v="${k}" aria-pressed="${D.tags.has(k)}" ${n?"":"disabled"}>${esc(TAGD[k].label||k)} ${n}</button>`;}).join("")}</div>`:""}<div class="chips">${orders}</div><small class="muted">${D.must&&HASMUST?"只從標了必考的"+LBL.item+"裡出題。":""}${D.tags.size?"只出有勾選來源的題（勾多個是聯集，共 "+selIds().length+" 題）。":""}${HINT[D.order]}</small>
      <div class="lab2" style="margin:4px 0 0">每站限時</div><div class="chips">${[[0,"不限時"],[15,"15 秒"],[30,"30 秒"],[60,"60 秒"]].map(s=>`<button class="pill${D.sec===s[0]?' on':''}" data-act="dsec" data-v="${s[0]}">${s[1]}</button>`).join("")}</div>
      <small class="muted">${D.mode==="choice"?"限時到了直接判為答錯，並顯示正解。":"限時到了會自動翻出答案，再由你自評對錯。"}</small></section>
    <section class="card tape startcard">
@@ -1210,6 +1219,8 @@ document.addEventListener("click",ev=>{try{
   else if(a==="dcount"){D.count=b.dataset.v==="all"?"all":+b.dataset.v;keepScroll(render);}
   else if(a==="dorder"){D.order=b.dataset.v;keepScroll(render);}
   else if(a==="dmust"){D.must=b.dataset.v==="1";keepScroll(render);}
+  else if(a==="dtag"){const k=b.dataset.v;if(D.tags.has(k))D.tags.delete(k);else D.tags.add(k);keepScroll(render);}
+  else if(a==="dtagclr"){D.tags.clear();keepScroll(render);}
   else if(a==="dsec"){D.sec=+b.dataset.v;keepScroll(render);}
   else if(a==="dstart"){const ids=buildList();if(!ids.length){toast(selIds().length?"這個順序目前沒有可出的題目":"請至少選一個章節");return;}startRun(ids,"");}
   else if(a==="dfav"){startRun(shuffle(starSet()),"收藏");}
