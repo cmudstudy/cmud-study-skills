@@ -33,6 +33,19 @@ sc = io.open(kit + '/references/schema.md', encoding='utf-8').read().strip()
 want = pr.replace('{{SCHEMA}}', sc)
 
 ok = True
+# 外掛（addons）：程式放在網站自己的 data.json，不算模板，但頁面上的 <script data-addon> 要和 data.json 一致
+AW = ('(function(registerAddon){\n', '\n})(function(i,o){(window.__ADDONS=window.__ADDONS||{})[i]=o});')
+dm = re.search(r'<script id="site-data" type="application/json">(.*?)</script>', s, re.S)
+try:
+    adds = [a for a in (json.loads(dm.group(1)).get('addons') or []) if isinstance(a, dict) and a.get('id')] if dm else []
+except ValueError:
+    adds = []
+blk = dict(re.findall(r'<script data-addon="([^"]*)">(.*?)</script>', s, re.S))
+if adds or blk:
+    print('  此站有外掛：' + '、'.join('%s（%s）' % (a['id'], a.get('title', '')) for a in adds))
+    good = sorted(blk) == sorted(a['id'] for a in adds) and all(blk.get(a['id']) == AW[0] + a.get('js', '') + AW[1] for a in adds)
+    print('  %-16s %s' % ('外掛程式區塊', '一致' if good else '不一致（要用 build.py 重新組裝）'))
+    ok &= good
 for name, good in (('模板樣式 base', pb == tb), ('模板程式 app-code', pc == tc), ('內嵌提示詞', pp == want)):
     print('  %-16s %s' % (name, '一致' if good else '不一致'))
     ok &= good

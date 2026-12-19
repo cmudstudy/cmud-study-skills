@@ -24,6 +24,14 @@ def sub(pat,new,s):
     s2,n=re.subn(pat,lambda m:new,s,count=1,flags=re.S); assert n==1,'模板缺少：'+pat; return s2
 t=sub(r'(?<=<script id="site-data" type="application/json">).*?(?=</script>)',js,t)
 t=sub(r'(?<=<style id="theme">).*?(?=</style>)','\n'+theme.replace('</','<\\/')+'\n',t)
+# 外掛（addons）：每個外掛的 js 包成 <script data-addon="id">，放在 app-code 前面（包法要和模板 addonBlocks() 一字不差，align_check 會比對）
+t=re.sub(r'<script data-addon="[^"]*">.*?</script>\n?','',t,flags=re.S)
+AW=('(function(registerAddon){\n','\n})(function(i,o){(window.__ADDONS=window.__ADDONS||{})[i]=o});')
+blocks=''.join('<script data-addon="%s">%s%s%s</script>\n'%(a['id'],AW[0],a.get('js',''),AW[1]) for a in (D.get('addons') or []) if isinstance(a,dict) and a.get('id'))
+if blocks:
+    assert '<script id="app-code">' in t,'模板缺少：<script id="app-code">'
+    t=t.replace('<script id="app-code">',blocks+'<script id="app-code">',1)  # 第一個就是真正的 app-code 標籤（後面的是程式裡的字串）
+    print('外掛 %d 個：%s'%(blocks.count('data-addon='),'、'.join(a['id'] for a in D['addons'] if isinstance(a,dict) and a.get('id'))))
 title=D['site']['pageTitle'].replace('&','&amp;').replace('<','&lt;')
 t=sub(r'(?<=<title>).*?(?=</title>)',title,t)
 if pr:

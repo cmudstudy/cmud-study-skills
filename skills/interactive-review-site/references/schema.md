@@ -14,7 +14,7 @@
 {"schema":"interactive-review-site/1","site":{},"labels":{},"tagDefs":{},"resources":[],"info":[],"howto":[],"keyTip":"","sprint":{},"css":"",
  "chapters":[],"figSize":{},"figCaptions":{},"mnemonics":{},"diagrams":{},"widgets":{},"place":{},
  "key":[],"fix":[],"extra":[],"hot":[],"doubt":[],"cmp":[],"num":[],"gloss":{},"quiz":{},
- "features":{},"favNote":"","wrongNote":"","verdictPatterns":[]}
+ "features":{},"favNote":"","wrongNote":"","verdictPatterns":[],"addons":[]}
 ```
 **必填**：`site`、`chapters`。其餘可省略（省略時當成空的）。
 
@@ -32,7 +32,7 @@
 | contentVersion | 可選。**內容大改版、節的切法變動時才換一個新值**（例 `2026-11-15`）。值一變，使用者下次開啟會做一次性進度搬移：有 `secMap` 就只保留 map 裡對應得到的節，沒有就只保留仍存在的節 id；題目集合會變所以測驗與錯題一律清掉，考試倒數日期保留。本機與雲端兩條路徑都會搬。沒設這個欄位的網站完全不受影響 |
 | secMap | 可選，搭配 `contentVersion` 用：`{"舊節 id":"新節 id"}`。節重新切分或改代號時給它，進度才對得上；沒給就只留仍存在的節 id |
 | chapterHeading / foot | 首頁章節區標題、頁尾小字（可放版權提醒） |
-| tabs | 可選。底部分頁與順序，只能用 `home`、`key`、`sprint`、`cmp`、`num`、`mn`、`wrong`、`fav`；沒給就是這八個全開（沒有內容的自動隱藏） |
+| tabs | 可選。底部分頁與順序，只能用 `home`、`key`、`sprint`、`cmp`、`num`、`mn`、`wrong`、`fav`，以及這一站外掛的 `x-<外掛 id>`；沒給就是這八個全開（沒有內容的自動隱藏），外掛不會自動進分頁 |
 
 **改到既有的測驗題時不必動 `contentVersion`**：作答存成「節 id#題號」，但模板會一併存題幹＋選項的指紋，下次開啟比對不符就只丟掉那一題的作答與錯題。所以在節中間插題、調換題序、改寫題目都不會讓使用者看到別題的舊答案，不必刻意只往後加題；題目沒動的作答完全保留。
 
@@ -54,7 +54,7 @@
 
 ### 首頁文字
 - `resources`：「資源共享」連結清單，可省略（沒寫或空陣列就不顯示）。每筆 `{"label":"連結名稱","url":"https://...","desc":"選填說明"}`；`label` 與 `url`（須為 `http://` 或 `https://` 開頭）必填、`desc` 可省略，皆為純文字。
-- `info`：「網頁說明」段落 `[{"h":"範圍","t":"HTML"}]`。可用代換：`{chapters}` 份數、`{secs}` 節數、`{figs}` 原圖、`{keys}` 必考標記、`{quizSecs}` 有測驗的節、`{qTotal}` 題數、`{qSelf}` 自編題、`{gloss}` 註解、`{mn}` 口訣、`{diag}` 示意圖、`{wg}` 互動圖。
+- `info`：「網頁說明」段落 `[{"h":"範圍","t":"HTML"}]`。可用代換：`{chapters}` 份數、`{secs}` 節數、`{figs}` 原圖、`{keys}` 必考標記、`{quizSecs}` 有測驗的節、`{qTotal}` 題數、`{qSelf}` 自編題、`{gloss}` 註解、`{mn}` 口訣、`{diag}` 示意圖、`{wg}` 互動圖、`{addons}` 外掛數。
 - `howto`：「怎麼用」每一條（HTML），可用 `{examDefaultMD}`（預設考試日 M/D）。
 - `keyTip`：必考頁「全部／可先略過」時顯示的提示框 HTML，可空。
 - `sprint`：`{"hotTitle":"重複考點標題（預設「考古題重複出現的考點」）","hotLead":"考過的考點來源說明","fixLead":"教材疑誤的說明","fixTitle":"疑誤表標題（預設「教材疑誤」）","fixHead":["教材寫法","對照","怎麼記"],"extraTitle":"教材以外、但考古題考過的內容","doubtTitle":"doubt 清單標題（預設「沒有收進測驗、或答案要再確認的考古題」）"}`，每個都可省；`fixHead` 要剛好三格。
@@ -89,6 +89,35 @@
 - `diagrams`：`{"d1":{"sec":"n01-2","cap":"圖說（自繪示意圖，非實際比例）","svg":"<svg class=\"fig\" viewBox=\"0 0 440 200\">…</svg>"}}`；答案文字加 `class="lbl"`，遮重點時會蓋住。顏色用 theme 或 `css` 裡的 token。
 - `widgets`：`{"w1":{"sec":"n01-3","t":"標題","svg":"<svg class=\"fig\" …>…<circle class=\"pt\" data-k=\"a\" …/>…</svg>","opts":[["a","按鈕文字","說明 HTML"],…]}}`；圖上可點的元素加 `class="pt" data-k="代號"`，和 opts 的代號對應；`opts` 每一項剛好三格 `[代號,按鈕文字,說明 HTML]`，至少一項。
 - 代號（原圖、口訣、示意圖、互動圖）全站不可重複。
+
+### addons（外掛，可省略）
+這一站自己帶的小程式（例如會依選項重畫圖的練習區），不用改模板、不用列對齊豁免。沒有 `addons` 的網站和原本完全一樣。一站可以放多個，入口照清單順序排。
+```json
+"addons":[{"id":"prep","no":"畫圖","title":"畫 preparation 考題區","desc":"一句話說明","author":"作者名",
+  "place":{"asChapter":true},"tab":"畫圖","css":".x-prep .box{…}",
+  "js":"registerAddon(\"prep\",{render(el,api){…},count(api){return {done:0,total:13}}});","data":{}}]
+```
+| 欄位 | 說明 |
+|---|---|
+| id | **必填**。小寫英文開頭，只用小寫英數與連字號，2～20 字，同一站不可重複。網址是 `#x-<id>`，樣式前綴 `.x-<id>`，進度存在這一站的 `<storageKey>-addon-v1` 裡屬於它的那一格。**發布後不可改**，否則進度接不上 |
+| no / title | **必填**。入口卡左上角的短標籤（像章節的 `no`）與標題；外掛頁上方標題顯示「no　title」 |
+| desc / author | 入口卡的一句說明；`author` 有寫時入口卡與外掛頁標題下顯示「By 作者」（同學做的功能要署名） |
+| place | `asChapter`（預設 `true`）：當成最後一章，首頁入口卡接在最後一張章節卡後面、左側目錄接在最後一章後面；`false` 時改放首頁「互動練習」區與目錄的「數字速查」下面。`sec`（可選）：相關的節 id 陣列，只做紀錄 |
+| tab | 可選。底部分頁的短名（4 字內）；要出現在底部分頁時，把 `x-<id>` 加進 `site.tabs` |
+| css | 這個外掛的樣式，**每條規則都要以 `.x-<id>` 開頭**（`@media` 裡也一樣）；顏色用 theme 的 token（`--surface`、`--ink`、`--line`、`--blue`…），淺色與深色都要好讀 |
+| js | **必填**。外掛程式。要呼叫 `registerAddon("<id>",{render(el,api){…},count(api){…}})`：`render` 在進入 `#x-<id>` 時呼叫，只在 `el` 裡面畫畫面、綁事件；`count`（可選）回傳 `{done,total}` 讓入口卡與目錄顯示進度，或回傳一段短文字 |
+| data | 給外掛用的資料（物件或陣列），程式裡用 `api.data` 讀 |
+
+`api` 提供：`data`、`store.get()`／`store.set(物件)`（這個外掛自己那一格進度，會跟著本機、雲端同步與進度備份走）、`esc(文字)`（轉義後才放進 HTML）、`go("#home")`（換頁）、`toast("訊息")`。
+
+規則（validate.py 會檢查）：
+- 程式不能直接用 `localStorage`／`sessionStorage`／`indexedDB`，進度一律用 `api.store`；不動 `document.body`、不綁整頁事件。
+- 不連外部網址（Claude 版會被擋）；圖用程式即時畫 SVG，或放在 `data`。
+- `js`、`css` 裡不能出現 `</script`、`<script`、`<!--`。有 node 時會檢查 js 語法。
+- 外掛的程式由 build.py 包成頁面裡一段獨立的程式（放在模板程式前面），和模板一樣是頁面寫死的程式，所以 Claude 版與 GitHub Pages 版都能跑；一個外掛出錯只會在它的入口卡與頁面顯示「這個外掛載入失敗」，網站其他部分照常。
+- 第一版不接搜尋、錯題本、複習卡收藏、遮重點與首頁完成百分比（百分比只算真正的章節），也不在章末「上一章／下一章」出現。
+- 內容改版（`contentVersion`）不會清外掛進度；資料檔拿掉某個外掛時，那一格進度也保留，之後加回來還在。
+- 別人寫的程式照原樣放進來時，保留原作者的註解，`author` 寫上作者。
 
 ### place（穿插位置）
 `{"n01-1":[["錨點文字","n01-p3-1"],["錨點文字","m1"],["@end","d1"]]}`：項目插在該節 html 裡錨點文字所在的那段（`</li>`、`</p>` 等）後面；`@end` 放節末；項目寫 `@skip` 表示這一列先不放（暫時保留）。錨點要在該節剛好出現一次；同一段要放好幾個項目時沿用同一個錨點。每張原圖都要放到且只放一次。

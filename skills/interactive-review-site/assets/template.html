@@ -128,6 +128,7 @@ pre.prompt{white-space:pre-wrap;word-break:break-word;background:var(--surface2)
 .ch-card header span{margin-left:auto;font:500 .76rem var(--mono);color:var(--muted)}
 .ch-card h3{font-size:1.05rem;font-weight:700}
 .ch-card p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.5}
+.ch-card .by,.top-title .by{font-size:.78rem;color:var(--muted)}.addon-root{display:flex;flex-direction:column;gap:14px;min-width:0}.addon-root>*{min-width:0}
 h2.h{font-size:1.15rem;font-weight:800;margin-top:12px;display:flex;align-items:center;gap:8px}
 h2.h::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--hi);border:2px solid var(--hi-ink);flex:none}
 .lead{margin:0;color:var(--muted);font-size:.92rem;line-height:1.65}
@@ -410,7 +411,7 @@ async function offlineHTML(prog){
   let h=templateHTML();
   h=h.replace("<title>__TITLE__</title>",()=>"<title>"+esc(document.title)+"（離線版）</title>");
   h=h.replace("__DATA__",()=>data);
-  h=h.replace('<script id="app-code">',()=>off+'<script id="app-code">');
+  h=h.replace('<script id="app-code">',()=>off+addonBlocks()+'<script id="app-code">');
   return {html:h,miss};}
 async function saveOffline(btnId,label){
   if(OFFLINE)return;
@@ -434,16 +435,23 @@ const CH=SD.chapters,FIGSZ=SD.figSize||{},FIGC=SD.figCaptions||{},MN=SD.mnemonic
   KEY=SD.key||[],FIX=SD.fix||[],EXTRA=SD.extra||[],HOT=SD.hot||[],DOUBT=SD.doubt||[],CMP=SD.cmp||[],NUM=SD.num||[],
   PLACE=SD.place||{},GLOSS=SD.gloss||{},Q=SD.quiz||{};
 const PROMPT=/*PROMPT*/""/*/PROMPT*/;
-(function(){const s=document.getElementById('subject-css');if(s)s.textContent=SD.css||''})();
+/* ---------- 外掛（addons）：資料檔 addons[] 各自帶程式（js）與樣式（css）。build.py 把每個外掛的 js 包成
+   一段 script（data-addon 屬性標外掛代號） 放在 app-code 前面（和 app-code 一樣是頁面裡寫死的程式，Claude 版與 GitHub Pages 版都能跑），
+   外掛呼叫 registerAddon(id,{render(el,api),count(api)}) 登記；模板負責入口卡、目錄、分頁、換頁與進度存檔。 */
+const ADDONS=(Array.isArray(SD.addons)?SD.addons:[]).filter(a=>a&&a.id);const AX={};ADDONS.forEach(a=>{AX[a.id]=a});
+const AREG=window.__ADDONS||{};
+const ADDON_WRAP=['(function(registerAddon){\n','\n})(function(i,o){(window.__ADDONS=window.__ADDONS||{})[i]=o});'];
+function addonBlocks(){const E='</'+'script>';return ADDONS.map(a=>'<script data-'+'addon="'+a.id+'">'+ADDON_WRAP[0]+(a.js||'')+ADDON_WRAP[1]+E+'\n').join('')}
+(function(){const s=document.getElementById('subject-css');if(s)s.textContent=(SD.css||'')+(ADDONS.length?'\n'+ADDONS.map(a=>a.css||'').join('\n'):'')})();
 function fillN(t){const v={chapters:CH.length,secs:ALLSECS.length,figs:Object.keys(FIGC).length,keys:KEY.length,quizSecs:Object.keys(Q).length,
-  qTotal:QTOTAL,qSelf:QSELF,gloss:Object.keys(GLOSS).length,mn:Object.keys(MN).length,diag:Object.keys(DIAG).length,wg:Object.keys(WG).length,
+  qTotal:QTOTAL,qSelf:QSELF,gloss:Object.keys(GLOSS).length,mn:Object.keys(MN).length,diag:Object.keys(DIAG).length,wg:Object.keys(WG).length,addons:ADDONS.length,
   examDefaultMD:EXAM_DEFAULT.slice(5).replace('-','/').replace(/^0/,'')};return String(t).replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
 function templateHTML(){const g=id=>document.getElementById(id).textContent;const E='</'+'script>';
   return '<!doctype html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover"><title>__TITLE__</title>\n<style id="theme">'+g('theme')+'</style>\n<style id="base">'+g('base')+'</style>\n<style id="subject-css"></style>\n</head><body>\n<script id="site-data" type="application/json">__DATA__'+E+'\n<script id="app-code">'+g('app-code')+E+'\n</body></html>\n'}
 /* ---------- 狀態與儲存 ---------- */
 /* 進度存檔鍵（之後改版不可更動鍵名，否則舊進度會不見） */
 const SK=SD.site.storageKey;const LS={done:SK+'-done-v1',star:SK+'-star-v1',pref:SK+'-pref-v1',
-  quiz:SK+'-quiz-v1',wrong:SK+'-wrong-v1',fav:SK+'-fav-v1',exam:SK+'-exam-v1',cv:SK+'-cv-v1',qfp:SK+'-qfp-v1'};
+  quiz:SK+'-quiz-v1',wrong:SK+'-wrong-v1',fav:SK+'-fav-v1',exam:SK+'-exam-v1',cv:SK+'-cv-v1',qfp:SK+'-qfp-v1',addon:SK+'-addon-v1'};
 /* 內容大改版時的一次性搬移：data.json 給 site.contentVersion（換值就觸發），site.secMap 可選，給了就只留 map 裡的節（key 舊 id、value 新 id），沒給就只留仍存在的 id；題目集合會變，所以測驗與錯題一律清掉，倒數日期保留 */
 const CV=SD.site.contentVersion||'';const SECMAP=SD.site.secMap||null;
 /* 題目指紋：題幹＋選項算一個短雜湊。作者在既有的節中間插題或調換順序時，舊答案會對到不同的題目，靠指紋比對就能自動把對不上的作答丟掉，不必靠人記得只能往後加 */
@@ -460,7 +468,9 @@ function pruneQuiz(){const fp=lsGet(LS.qfp,{}),nf={};let drop=0;
 function migObj(o){const r={};for(const k in o||{}){const nk=SECMAP?SECMAP[k]:k;if(nk&&SECS[nk])r[nk]=o[k];}return r}
 const SITE={name:SD.site.name,ver:SD.site.version,title:SD.site.title,sub:SD.site.sub};
 const EXAM_DEFAULT=SD.site.examDefault;
-let ST={done:{},star:{},pref:{recall:false},quiz:{},wrong:{},fav:{},exam:''};
+let ST={done:{},star:{},pref:{recall:false},quiz:{},wrong:{},fav:{},exam:'',addon:{}};
+/* 外掛進度：每個外掛一格（ST.addon[id]），內容由外掛自己決定；內容改版（contentVersion）不清外掛進度，拿掉的外掛那格也保留 */
+function addonMerge(a,b){const r=Object.assign({},a||{});for(const k in b||{}){const x=r[k],y=b[k];r[k]=(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y))?Object.assign({},x,y):y}return r}
 function examStr(){return /^\d{4}-\d{2}-\d{2}$/.test(ST.exam||'')?ST.exam:EXAM_DEFAULT}
 let DB=null,UID=null;
 const REDO=new Set(),REVEAL=new Set(); /* 暫時狀態，不存檔 */
@@ -470,15 +480,15 @@ function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 try{const ns=navigator.storage;if(ns&&ns.persist&&ns.persisted)ns.persisted().then(p=>p||ns.persist()).catch(()=>{});}catch(e){} /* 申請瀏覽器不要自動清掉本機進度（GitHub Pages 版與沒登入時靠 localStorage） */
 function loadLocal(){ST.done=lsGet(LS.done,{});ST.star=lsGet(LS.star,{});ST.pref=Object.assign({recall:false},lsGet(LS.pref,{}));
-  ST.quiz=lsGet(LS.quiz,{});ST.wrong=lsGet(LS.wrong,{});ST.fav=lsGet(LS.fav,{});ST.exam=lsGet(LS.exam,'');
+  ST.quiz=lsGet(LS.quiz,{});ST.wrong=lsGet(LS.wrong,{});ST.fav=lsGet(LS.fav,{});ST.exam=lsGet(LS.exam,'');ST.addon=lsGet(LS.addon,{});
   if(CV&&lsGet(LS.cv,'')!==CV){ST.done=migObj(ST.done);ST.star=migObj(ST.star);ST.quiz={};ST.wrong={};ST.fav={};
     lsSet(LS.cv,CV);lsSet(LS.done,ST.done);lsSet(LS.star,ST.star);lsSet(LS.quiz,ST.quiz);lsSet(LS.wrong,ST.wrong);lsSet(LS.fav,ST.fav);}
   if(pruneQuiz()){lsSet(LS.quiz,ST.quiz);lsSet(LS.wrong,ST.wrong);lsSet(LS.fav,ST.fav);}}
 function save(){lsSet(LS.done,ST.done);lsSet(LS.star,ST.star);lsSet(LS.pref,ST.pref);
-  lsSet(LS.quiz,ST.quiz);lsSet(LS.wrong,ST.wrong);lsSet(LS.fav,ST.fav);lsSet(LS.exam,ST.exam);cloudSave()}
+  lsSet(LS.quiz,ST.quiz);lsSet(LS.wrong,ST.wrong);lsSet(LS.fav,ST.fav);lsSet(LS.exam,ST.exam);lsSet(LS.addon,ST.addon);cloudSave()}
 let cloudT=null;
 let fbQueued=false;
-function fbWrite(){if(!DB||!UID)return Promise.resolve();fbQueued=false;return Promise.resolve(DB.doc('data/users/'+UID+'/'+SD.site.dbDoc).set({done:ST.done,star:ST.star,quiz:ST.quiz,wrong:ST.wrong,fav:ST.fav,exam:ST.exam,cv:CV,qfp:lsGet(LS.qfp,{}),at:Date.now()})).then(()=>{if(DB&&DB.fb&&FB.err)fbSay('');}).catch(()=>{if(DB&&DB.fb)fbSay('雲端儲存失敗，進度先存在這台裝置，稍後會再試。',1);})}
+function fbWrite(){if(!DB||!UID)return Promise.resolve();fbQueued=false;return Promise.resolve(DB.doc('data/users/'+UID+'/'+SD.site.dbDoc).set({done:ST.done,star:ST.star,quiz:ST.quiz,wrong:ST.wrong,fav:ST.fav,exam:ST.exam,cv:CV,qfp:lsGet(LS.qfp,{}),addon:ST.addon,at:Date.now()})).then(()=>{if(DB&&DB.fb&&FB.err)fbSay('');}).catch(()=>{if(DB&&DB.fb)fbSay('雲端儲存失敗，進度先存在這台裝置，稍後會再試。',1);})}
 function cloudSave(){if(!DB||!UID)return;
   if(DB.fb){fbQueued=true;if(!cloudT)cloudT=setTimeout(()=>{cloudT=null;fbWrite()},FB_THROTTLE);return}
   clearTimeout(cloudT);cloudT=setTimeout(()=>{try{fbWrite()}catch(e){}},700)}
@@ -503,6 +513,7 @@ function cloudMerge(raw){{
       ST.fav=Object.assign({},df,ST.fav);
       if(d.qfp&&CV&&d.cv===CV)lsSet(LS.qfp,Object.assign({},d.qfp,lsGet(LS.qfp,{})));
       if(!ST.exam&&typeof d.exam==='string')ST.exam=d.exam;
+      ST.addon=addonMerge(d.addon,ST.addon);lsSet(LS.addon,ST.addon);
       pruneQuiz();
       lsSet(LS.done,ST.done);lsSet(LS.star,ST.star);lsSet(LS.quiz,ST.quiz);lsSet(LS.wrong,ST.wrong);lsSet(LS.fav,ST.fav);lsSet(LS.exam,ST.exam);
 }}
@@ -591,14 +602,15 @@ window.addEventListener("pagehide",()=>{fbFlush();});
 
 const PG_SITE=SD.site.storageKey,PG_BTN={p:"btn",s:"btn"};
 const PG_MERGE="兩邊的完成標記、收藏與作答都留下；同一題兩邊都答過時保留網站上的答案，錯題次數取較多的那邊；網站上沒設考試日期時才用檔案裡的。";
-function progGet(){return pgClone({done:ST.done,star:ST.star,quiz:ST.quiz,wrong:ST.wrong,fav:ST.fav,exam:ST.exam,cv:CV,qfp:lsGet(LS.qfp,{})});}
+function progGet(){return pgClone({done:ST.done,star:ST.star,quiz:ST.quiz,wrong:ST.wrong,fav:ST.fav,exam:ST.exam,cv:CV,qfp:lsGet(LS.qfp,{}),addon:ST.addon});}
 function progCount(d){d=d||{};const c=o=>Object.keys(o||{}).length;return `${c(d.done)} 節已完成、${c(d.quiz)} 題作答、${c(d.star)} 張複習卡收藏`;}
 function progApply(d,mode){d=pgClone(d);let dd=d.done||{},ds=d.star||{},dq=d.quiz||{},dw=d.wrong||{},df=d.fav||{},fq=d.qfp||{};
   if(CV&&(d.cv||"")!==CV){dd=migObj(dd);ds=migObj(ds);dq={};dw={};df={};fq={};}
-  if(mode==="replace"){ST.done=dd;ST.star=ds;ST.quiz=dq;ST.wrong=dw;ST.fav=df;ST.exam=typeof d.exam==="string"?d.exam:"";lsSet(LS.qfp,fq);}
+  if(mode==="replace"){ST.done=dd;ST.star=ds;ST.quiz=dq;ST.wrong=dw;ST.fav=df;ST.exam=typeof d.exam==="string"?d.exam:"";lsSet(LS.qfp,fq);ST.addon=d.addon&&typeof d.addon==="object"?d.addon:{};}
   else{ST.done=Object.assign({},dd,ST.done);ST.star=Object.assign({},ds,ST.star);ST.quiz=Object.assign({},dq,ST.quiz);ST.fav=Object.assign({},df,ST.fav);
     const w=Object.assign({},dw);for(const k in ST.wrong){const a=ST.wrong[k]||{},b=w[k]||{};w[k]=Object.assign({},b,a,{n:Math.max(a.n||0,b.n||0)});}ST.wrong=w;
     if(!ST.exam&&typeof d.exam==="string")ST.exam=d.exam;
+    ST.addon=addonMerge(d.addon,ST.addon);
     lsSet(LS.qfp,Object.assign({},fq,lsGet(LS.qfp,{})));}
   pruneQuiz();}
 function progAfter(){save();route();}
@@ -692,7 +704,7 @@ const I={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',key:'<path d
   cmp:'<path d="M4 6h7M4 12h7M4 18h7M15 6h5M15 12h5M15 18h5"/>',num:'<path d="M5 8h14M5 16h14M9 4l-2 16M17 4l-2 16"/>',
   mn:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>',fav:'<path d="M6 3h12v18l-6-4-6 4z"/>',wrong:'<path d="M12 3a9 9 0 100 18 9 9 0 000-18z"/><path d="M9 9l6 6M15 9l-6 6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
-  chev:'<path d="M6 9l6 6 6-6"/>',back:'<path d="M15 18l-6-6 6-6"/>'};
+  chev:'<path d="M6 9l6 6 6-6"/>',back:'<path d="M15 18l-6-6 6-6"/>',addon:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'};
 
 /* ---------- 中文註解 ---------- */
 const GKEYS=Object.keys(GLOSS).sort((a,b)=>b.length-a.length);
@@ -877,6 +889,7 @@ function pageHome(){
     return `<a class="ch-card" href="#${c.id}"><header><b>${c.no}</b><span>${c.date}・${ids.length} 節</span></header>
     <h3>${esc(c.t)}</h3><p>${esc(c.en)}　${esc(c.teacher)}</p>
     <div class="bar"><span style="width:${p}%"></span></div><p class="num">${p}% 完成</p></a>`}).join('');
+  const xcards=ADDONS.filter(a=>addonAsCh(a)).map(addonCard).join(''),xother=ADDONS.filter(a=>!addonAsCh(a)).map(addonCard).join('');
   return `${hubLink(SD.site.hub)}<div class="card tape hero">
     <h1><span class="u">${esc(SD.site.h1)}</span><span class="ver">${SITE.ver}</span></h1>
     <p>${esc(SITE.name)}${SD.site.heroLine||""}</p>
@@ -897,11 +910,28 @@ function pageHome(){
     ${cdHTML()}
     <div class="stat"><b class="num">${all}%</b><span>複習進度（${ALLSECS.filter(i=>ST.done[i]).length}／${ALLSECS.length} 節）</span>
       <div class="bar"><span style="width:${all}%"></span></div></div></div>
-  <h2 class="h">${SD.site.chapterHeading||"章節"}</h2><div class="grid two">${cards}</div>
+  <h2 class="h">${SD.site.chapterHeading||"章節"}</h2><div class="grid two">${cards}${xcards}</div>
+  ${xother?`<h2 class="h">互動練習</h2><div class="grid two">${xother}</div>`:""}
   ${SD.site.foot?`<p class="foot">${SD.site.foot}</p>`:""}`;
 }
 
 const HASFREQ=CH.some(c=>c.secs.some(s=>(s.tags||[]).includes('freq')));
+/* ---------- 外掛：入口卡、目錄、換頁 ---------- */
+function addonAsCh(a){return !(a.place&&a.place.asChapter===false)}
+function addonApi(a){return {data:a.data||{},esc,go:h=>{location.hash=String(h||'#home')},
+  store:{get:()=>pgClone(ST.addon[a.id]||{}),set:v=>{ST.addon[a.id]=v&&typeof v==='object'?pgClone(v):{};save();
+    const side=document.querySelector('.side');if(side)side.innerHTML=sideHTML(location.hash.slice(1))}},
+  toast:m=>{const w=SHELL.querySelector('.wrap');if(!w)return;const n=document.createElement('div');n.className='note fix';n.textContent=String(m);w.prepend(n);setTimeout(()=>n.remove(),2600)}}}
+function addonCount(a){const r=AREG[a.id];if(!r||typeof r.count!=='function')return null;
+  try{const c=r.count(addonApi(a));if(c&&typeof c==='object'&&c.total>0)return {done:Math.max(0,Math.min(+c.done||0,c.total)),total:+c.total};if(typeof c==='string'&&c)return c}catch(e){}return null}
+function addonCard(a){const c=addonCount(a),ok=!!AREG[a.id],p=c&&typeof c==='object'?Math.round(c.done*100/c.total):0;
+  return `<a class="ch-card addon-card" href="#x-${esc(a.id)}"><header><b>${esc(a.no||a.icon||'練習')}</b><span>互動練習</span></header>
+    <h3>${esc(a.title||a.id)}</h3>${a.desc?`<p>${esc(a.desc)}</p>`:''}${a.author?`<p class="by">By ${esc(a.author)}</p>`:''}
+    ${!ok?'<p class="num">這個外掛載入失敗</p>':c&&typeof c==='object'?`<div class="bar"><span style="width:${p}%"></span></div><p class="num">${c.done}／${c.total} 會了</p>`:c?`<p class="num">${esc(c)}</p>`:''}</a>`}
+function addonNav(h,a){const c=addonCount(a);return `<a class="nav-link${h==='x-'+a.id?' on':''}" href="#x-${esc(a.id)}"><b>${esc(a.no||'')}</b>${esc(a.title||a.id)}<i>${c&&typeof c==='object'?Math.round(c.done*100/c.total)+'%':''}</i></a>`}
+function addonRender(a){const root=SHELL.querySelector('[data-addon-root]');if(!root)return;const r=AREG[a.id];
+  if(!r||typeof r.render!=='function'){root.innerHTML='<div class="note fix"><b>這個外掛載入失敗</b>資料檔裡這個外掛的程式沒有登記成功（registerAddon 的代號要和 id 一樣），網站其他部分不受影響。</div>';return}
+  try{r.render(root,addonApi(a))}catch(e){root.innerHTML='<div class="note fix"><b>這個外掛載入失敗</b>'+esc(e&&e.message||e)+'　網站其他部分不受影響。</div>'}}
 function pageCh(id){
   const c=CH.find(x=>x.id===id);if(!c)return '<p class="empty">找不到這一章</p>';
   const f=ST.filter||'all';
@@ -1073,6 +1103,7 @@ function pageFav(){
 /* ---------- 路由 ---------- */
 const TABDEF={home:['首頁',I.home],key:['必考',I.key],sprint:['衝刺',I.fire],cmp:['對照',I.cmp],num:['數字',I.num],mn:['口訣',I.mn],wrong:['錯題',I.wrong],fav:['收藏',I.fav]};
 const LEN=x=>Array.isArray(x)?x.length:(x&&typeof x==='object'?Object.keys(x).length:0);
+ADDONS.forEach(a=>{TABDEF['x-'+a.id]=[a.tab||String(a.title||a.id).slice(0,4),I.addon]});
 const TABS=((SD.site.tabs&&SD.site.tabs.length?SD.site.tabs:['home','key','sprint','cmp','num','mn','wrong','fav'])
   .filter(k=>TABDEF[k]&&(k!=='wrong'||(F.wrong&&LEN(Q)))&&(k!=='fav'||F.fav)&&(k!=='mn'||LEN(MN))&&(k!=='cmp'||LEN(CMP))&&(k!=='num'||LEN(NUM)))).map(k=>[k,TABDEF[k][0],TABDEF[k][1]]);
 function route(){
@@ -1087,6 +1118,7 @@ function route(){
   else if(h==='mn'){body=pageMn();title='口訣總表'}
   else if(h==='wrong'&&F.wrong){body=pageWrong();title='錯題本'}
   else if(h==='fav'&&F.fav){body=pageFav();title='複習卡收藏'}
+  else if(h.slice(0,2)==='x-'&&AX[h.slice(2)]){const a=AX[h.slice(2)];body=`<div class="addon-root x-${esc(a.id)}" data-addon-root="${esc(a.id)}"></div>`;title=(a.no?a.no+'　':'')+(a.title||a.id);sub=a.author?'By '+a.author:''}
   else {body=pageHome();title=SITE.title;sub=SITE.sub}
   const isHome=!(h&&h!=='home');
   SHELL.innerHTML=`
@@ -1106,6 +1138,7 @@ function route(){
   const wrap=SHELL.querySelector('.wrap');
   annotate(wrap);
   annotateQuiz(wrap);
+  if(h.slice(0,2)==='x-'&&AX[h.slice(2)])addonRender(AX[h.slice(2)]);/* 外掛最後畫：不套中文註解，也不受互動圖初始化影響 */
   if(SECS[h]){const d=document.getElementById(h);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),30)}}
   else window.scrollTo(0,0);
 }
@@ -1116,9 +1149,12 @@ function sideHTML(h){
   ${CH.map(c=>{const ids=c.secs.map(s=>s.id);
     return `<a class="nav-link${h===c.id||(SECS[h]&&SECS[h].ch.id===c.id)?' on':''}" href="#${c.id}">
     <b>${c.no}</b>${esc(c.t)}<i>${pct(ids)}%</i></a>`}).join('')}
+  ${ADDONS.filter(a=>addonAsCh(a)).map(a=>addonNav(h,a)).join('')}
   <hr>
   ${[['key','必考標記'],['sprint','考前衝刺'],['mn','口訣總表'],['cmp','易混淆對照'],['num','數字速查']]
-    .concat(F.wrong&&LEN(Q)?[['wrong','錯題本（'+wrongCount()+'）']]:[])
+    .map(([k,n])=>`<a class="nav-link${h===k?' on':''}" href="#${k}"><b></b>${n}</a>`).join('')}
+  ${ADDONS.filter(a=>!addonAsCh(a)).map(a=>addonNav(h,a)).join('')}
+  ${[].concat(F.wrong&&LEN(Q)?[['wrong','錯題本（'+wrongCount()+'）']]:[])
     .concat(F.fav?[['fav','複習卡收藏（'+favCount()+'）']]:[])
     .map(([k,n])=>`<a class="nav-link${h===k?' on':''}" href="#${k}"><b></b>${n}</a>`).join('')}`;
 }

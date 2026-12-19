@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check data.json against references/schema.md. usage: validate.py DATA.json
 ❌ 錯誤：網站會壞掉或違反規範，build.py 不輸出網站；⚠️ 提醒：建議修正，仍可輸出。"""
-import sys,json,re,collections
+import sys,json,re,collections,shutil,subprocess,tempfile,os
 D=json.load(open(sys.argv[1],encoding='utf-8')); E=[]; W=[]
 def done():
     for w in W[:40]: print('⚠️',w)
@@ -13,7 +13,7 @@ if D.get('schema')!='interactive-review-site/1': W.append(f'schema 應為 intera
 for k in ('site','chapters'):
     if k not in D: E.append('缺少欄位 '+k)
 if E: done()
-for k,t in (('site',dict),('chapters',list),('labels',dict),('tagDefs',dict),('resources',list),('info',list),('howto',list),('sprint',dict),('figCaptions',dict),('figSize',dict),('mnemonics',dict),('diagrams',dict),('widgets',dict),('place',dict),('key',list),('fix',list),('extra',list),('hot',list),('doubt',list),('cmp',list),('num',list),('gloss',dict),('quiz',dict),('features',dict),('verdictPatterns',list)):
+for k,t in (('site',dict),('chapters',list),('labels',dict),('tagDefs',dict),('resources',list),('info',list),('howto',list),('sprint',dict),('figCaptions',dict),('figSize',dict),('mnemonics',dict),('diagrams',dict),('widgets',dict),('place',dict),('key',list),('fix',list),('extra',list),('hot',list),('doubt',list),('cmp',list),('num',list),('gloss',dict),('quiz',dict),('features',dict),('verdictPatterns',list),('addons',list)):
     if k in D and not isinstance(D[k],t): E.append(f'{k} 要是{"物件" if t is dict else "陣列"}')
 if E: done()
 for x in D.get('resources',[]):
@@ -30,7 +30,7 @@ _sem=sorted({m for v in S.values() if isinstance(v,str) for m in re.findall(r'_(
 if len(_sem)==1:
     for _k in ('storageKey','dbDoc'):
         if _k in S and re.search(r'\d{4}$',str(S[_k])) and not str(S[_k]).endswith(_sem[0]): W.append(f'site.{_k} 結尾的學期代號和網站名稱的 {_sem[0]} 不一樣')
-TABS=('home','key','sprint','cmp','num','mn','wrong','fav')
+TABS=('home','key','sprint','cmp','num','mn','wrong','fav')+tuple('x-'+str(a.get('id')) for a in D.get('addons',[]) if isinstance(a,dict))
 if 'tabs' in S:
     if not isinstance(S['tabs'],list): E.append('site.tabs 要是陣列')
     else:
@@ -205,5 +205,38 @@ if _many: W.append(f'{len(_many)} 張卡放了超過 4 張原圖：'+'、'.join(
 if _qn: W.append(f'{len(_qn)} 張卡測驗不在 1～4 題：'+'、'.join(_qn))
 if _ovq: W.append('總覽卡不放測驗：'+'、'.join(_ovq))
 if _nosrc: W.append('這些卡的 src 沒有講義頁碼範圍（例 L08-1 p.2–9）：'+'、'.join(_nosrc))
-print(f'章節 {len(D["chapters"])}・節 {len(SECS)}・原圖 {len(figs)}・口訣 {len(mn)}・示意圖 {len(dg)}・互動圖 {len(wg)}・測驗 {nq} 題（自編 {ns}）・註解 {len(D.get("gloss",{}))}')
+# 外掛（addons）：網站自己帶的程式，模板負責入口卡、目錄、換頁與進度存檔（規則見 references/schema.md「外掛」）
+_aid=set()
+for j,a in enumerate(D.get('addons',[])):
+    if not isinstance(a,dict): E.append(f'addons 第 {j+1} 個要是物件'); continue
+    i=a.get('id'); tag=f'外掛 {i or "第 %d 個"%(j+1)}'
+    if not isinstance(i,str) or not re.match(r'^[a-z][a-z0-9-]{1,19}$',i): E.append(f'{tag} 的 id 只能用小寫英文、數字、連字號，2～20 字，英文開頭'); continue
+    if i in _aid: E.append(f'外掛 id {i} 重複（同一站的外掛 id 不可重複）')
+    _aid.add(i)
+    for f in ('title','no','js'):
+        if not isinstance(a.get(f),str) or not a[f].strip(): E.append(f'{tag} 缺少 {f}')
+    for f in ('desc','author','icon','tab','css'):
+        if f in a and not isinstance(a[f],str): E.append(f'{tag} 的 {f} 要是文字')
+    if 'data' in a and not isinstance(a['data'],(dict,list)): E.append(f'{tag} 的 data 要是物件或陣列')
+    pl=a.get('place',{})
+    if not isinstance(pl,dict): E.append(f'{tag} 的 place 要是物件'); pl={}
+    if 'asChapter' in pl and not isinstance(pl['asChapter'],bool): E.append(f'{tag} 的 place.asChapter 只能是 true／false')
+    for x in (pl.get('sec') or []):
+        if x not in SECS: E.append(f'{tag} 的 place.sec {x} 不存在')
+    js=a.get('js') if isinstance(a.get('js'),str) else ''
+    css=a.get('css') if isinstance(a.get('css'),str) else ''
+    if js and not re.search(r'registerAddon\(\s*[\'"]'+re.escape(i)+r'[\'"]',js): E.append(f'{tag} 的 js 要呼叫 registerAddon("{i}",{{render(el,api){{…}}}})，代號和 id 一樣')
+    for nm,txt in (('js',js),('css',css)):
+        if re.search(r'</script|<!--|<script',txt,re.I): E.append(f'{tag} 的 {nm} 不能有 </script、<script 或 <!--（會讓網頁斷掉）')
+        if re.search(r'https?://|//[a-z0-9-]+\.[a-z]',re.sub(r'/\*.*?\*/','',txt,flags=re.S),re.I) and re.search(r'\b(import|fetch|src|url\(|XMLHttpRequest)',txt): W.append(f'{tag} 的 {nm} 看起來會連外部網址（Claude 版會被擋）；圖用程式畫或放 data')
+    if re.search(r'localStorage|sessionStorage|indexedDB',js): E.append(f'{tag} 的 js 不能直接用 localStorage，進度請用 api.store.get()／set()')
+    if re.search(r'document\.body\.(innerHTML|appendChild|prepend)|document\.addEventListener',js): W.append(f'{tag} 的 js 動到 document.body 或整頁事件；只在 render 拿到的 el 裡面畫、綁事件')
+    if js and shutil.which('node'):  # 有 node 就檢查語法（沒有就略過，網站上語法錯的外掛只會顯示「載入失敗」，不影響其他部分）
+        with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False,encoding='utf-8') as _f: _f.write('(function(registerAddon){\n'+js+'\n})(function(){});')
+        _r=subprocess.run(['node','--check',_f.name],capture_output=True,text=True); os.unlink(_f.name)
+        if _r.returncode: E.append(f'{tag} 的 js 有語法錯誤：'+next((l for l in _r.stderr.splitlines() if 'Error' in l),'node --check 沒通過')[:160])
+    if css:
+        _bad=[x.strip() for x in re.findall(r'(?:^|})\s*([^{}@\s][^{}]*)\{',re.sub(r'/\*.*?\*/','',css,flags=re.S)) for x in x.split(',') if x.strip() and not x.strip().startswith('.x-'+i) and not re.match(r'^(from|to|\d+%)$',x.strip())]
+        if _bad: E.append(f'{tag} 的 css 每條規則要以 .x-{i} 開頭（避免改到網站其他地方）：'+'、'.join(_bad[:5]))
+print(f'章節 {len(D["chapters"])}・節 {len(SECS)}・原圖 {len(figs)}・口訣 {len(mn)}・示意圖 {len(dg)}・互動圖 {len(wg)}・測驗 {nq} 題（自編 {ns}）・註解 {len(D.get("gloss",{}))}'+(f'・外掛 {len(_aid)}' if _aid else ''))
 done()
