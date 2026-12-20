@@ -126,10 +126,10 @@ def cmd_select(a):
 
 def core_code(code):
     """去掉系別字母：1141MD → 1141M、UNKFD2 → UNKF2、ND11413 → N11413。"""
-    m = re.match(r'^(\d{4}|UNK)([MF])[DCM](\d*)$', code)
+    m = re.match(r'^(\d{4}|UNK)([MF])[DCMJ](\d*)$', code)
     if m:
         return m.group(1) + m.group(2) + m.group(3)
-    m = re.match(r'^N[DCM](\d{5})$', code)
+    m = re.match(r'^N[DCMU](\d{5})$', code)
     if m:
         return 'N' + m.group(1)
     return code

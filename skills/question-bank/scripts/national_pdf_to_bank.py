@@ -203,7 +203,7 @@ def read_header(doc):
 
 
 def nat_letter(text):
-    """國考代碼的系別字母：牙醫師 D、中醫師 C、醫師 M；推不出來用 D。"""
+    """國考代碼的系別字母：牙醫師 D、中醫師 C、醫師 M；看不出系別用 U（NU，方便以後追蹤）。"""
     text = text or ""
     if "牙醫" in text:
         return "D"
@@ -211,7 +211,7 @@ def nat_letter(text):
         return "C"
     if "醫師" in text:
         return "M"
-    return "D"
+    return "U"
 
 
 def convert(pdf, folder, subject, paper=None, code=None, title=None, dept="", today=None, dry=False):
