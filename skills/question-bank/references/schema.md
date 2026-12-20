@@ -9,19 +9,23 @@
 question-bank/
 ├─ 校內/<科目代號>/            例 校內/pharm-b1/（科目代號照學期 repo README，去掉 -mid／-final 與學期）
 │  ├─ index.json
-│  ├─ papers/<考卷代碼>.json    例 papers/1141M.json
-│  └─ images/<考卷代碼>/<題號>-<序>.jpg   例 images/1141M/12-1.jpg
+│  ├─ papers/<考卷代碼>.json    例 papers/1141MD.json
+│  └─ images/<考卷代碼>/<題號>-<序>.jpg   例 images/1141MD/12-1.jpg
 └─ 國考/<類別>/                例 國考/牙醫一/、國考/牙醫二/
    ├─ index.json
-   ├─ papers/<考卷代碼>.json    例 papers/N11411.json
+   ├─ papers/<考卷代碼>.json    例 papers/ND11411.json
    └─ images/<考卷代碼>/…
+網站對照/<網站資料夾名-學期>.json   已發布網站的出處 → 題庫題目 ID（光看代碼對不出來時才要，見最後一節）
 ```
 
 ### 考卷代碼與題目 ID
-- **校內**：學期代號四碼（學年三碼＋學期一碼，和網站、Word 標題用的學期代號相同）＋`M`（期中）／`F`（期末），例 `1141M`＝114 學年第 1 學期期中、`1122F`＝112 學年第 2 學期期末。年度不明的卷用 `UNK`＋`M`／`F`（`UNKF`），`year` 填 `"0000"`，推斷不出年度的依據寫進 `inferred`；同一科有第二份年度不明的同類卷時接序號（`UNKF2`）。同一科同一次考試有不同系的卷時，代碼後面加系別字母（`D` 牙醫、`P` 藥學…），例 `1141MD`，並在 index 的 `deptCodes` 說明。從既有網站抽出的卷**一律保留網站原本的代碼**。
-- **國考**：`N`＋民國年三碼＋第幾次一碼＋第幾卷一碼，例 `N11411`＝114 年第 1 次第 1 卷。
+- **系別字母**（2026-12-20 定案）：牙醫 `D`、中醫乙（含學士後中醫）`C`、醫學 `M`；中醫甲通常和醫學系同卷，也用 `M`。只寫「中醫系」看不出甲乙時當中醫乙（`C`）。
+- **校內**：學期代號四碼（學年三碼＋學期一碼，和網站、Word 標題用的學期代號相同）＋`M`（期中）／`F`（期末）＋系別字母，例 `1141MD`＝114 學年第 1 學期牙醫系期中、`1142FC`＝114 學年第 2 學期中醫乙期末、`1122FM`＝112 學年第 2 學期醫學系期末。年度不明的卷用 `UNK`＋`M`／`F`＋系別字母（`UNKFD`），`year` 填 `"0000"`，推斷不出年度的依據寫進 `inferred`；同一科有第二份年度不明的同類卷時接序號（`UNKFD2`）。
+- **幾系同一份卷**：照 **牙醫 > 中醫乙 > 醫學** 的順序取一個系命名（有牙醫系就用 `D`，沒有牙醫但有中醫乙就用 `C`，其他用 `M`）；`paper.dept` 寫命名的那系，同卷的其他系寫 `paper.deptAlso`（例中醫甲和醫學系同卷 → 代碼 `M`、`dept` 醫學系、`deptAlso` `["中醫甲"]`；中醫乙和學士後中醫同卷 → `C`、`deptAlso` `["學士後中醫系"]`）。只有中醫甲單獨一份卷時代碼用 `M`、`dept` 寫中醫甲。
+- **國考**：`N`＋系別字母＋民國年三碼＋第幾次一碼＋第幾卷一碼，例 `ND11411`＝牙醫師 114 年第 1 次第 1 卷；醫學系國考用 `NM`、中醫用 `NC`。牙醫國考的卷別碼就是牙醫學（一）～（六）。
 - 代碼只能有英數，**不能含 `-`**。
-- **題目 ID**＝`<考卷代碼>-<題號>`，例 `1141M-12`。非選題號以 `E` 開頭（`1141M-E1`）；一題拆成兩題時加 a／b（`1141M-5a`）。ID 也是網站作答紀錄的 key，**建好後永遠不改**。
+- **改代碼**：用 `scripts/rename_codes.py`，檔名、圖片資料夾、題目 ID、`same`、文字裡提到的代碼一起改，並在 index.json 的 `aliases` 記 `{"舊代碼": "新代碼"}`（已發布網站的作答紀錄還是舊 ID，寫回時靠它轉換）。從既有網站抽出的卷先照網站代碼抽，再用它改成現行代碼。
+- **題目 ID**＝`<考卷代碼>-<題號>`，例 `1141MD-12`。非選題號以 `E` 開頭（`1141MD-E1`）；一題拆成兩題時加 a／b（`1141MD-5a`）。網站發布時把題目 ID 當作答紀錄的 key，**網站上的 ID 發布後永遠不改**；題庫改代碼只能用 `rename_codes.py`（會留 `aliases`），不要手改。
 
 ### index.json
 ```json
@@ -30,11 +34,12 @@ question-bank/
  "kind": "school",
  "key": "pharm-b1",
  "name": "藥理學B1",
- "deptCodes": {},
+ "deptCodes": {"D": "牙醫系"},
+ "aliases": {},
  "chapters": {"L01": "Introduction(緒論)", "L02": "Pharmacokinetics(藥物動力學)"},
  "chaptersFrom": "1151 上課講義",
  "papers": [
-  {"code": "1141M", "file": "papers/1141M.json", "year": "1141", "exam": "mid", "dept": "牙醫系",
+  {"code": "1141MD", "file": "papers/1141MD.json", "year": "1141", "exam": "mid", "dept": "牙醫系",
    "count": 50, "explained": 12, "updated": "2026-12-05"}
  ],
  "topics": {}
@@ -44,7 +49,8 @@ question-bank/
 |---|---|
 | kind | `school`（校內）或 `national`（國考） |
 | key / name | 科目代號（國考填類別，例 `牙醫一`）與中文名 |
-| deptCodes | 代碼加了系別字母時的對照，例 `{"D":"牙醫系"}`；沒有就 `{}` |
+| deptCodes | 這科用到的系別字母對照，例 `{"D":"牙醫系","C":"中醫乙（含學士後中醫系）"}` |
+| aliases | 改過名的考卷：`{"舊代碼": "新代碼"}`，由 `rename_codes.py` 自動寫，不要手改；`query_bank.py` 寫回、`--keep-ids` 時用它把網站的舊出處轉成題庫 ID。沒改過名就 `{}` |
 | chapters | 章節代號 → 章節名，照**最新一學期的上課講義**；題目的 `chapters` 只能用這裡的代號。國考可以先留 `{}`，要用在哪科時再標 |
 | chaptersFrom | 這份章節表依據哪一份講義 |
 | papers | 每份考卷一筆，`file` 是相對路徑；`count`、`explained` 由 `validate_bank.py --fix-index` 自動更新，不用手算 |
@@ -55,9 +61,9 @@ question-bank/
 {
  "schema": "question-bank/1",
  "paper": {
-  "code": "1141M", "kind": "school", "subject": "pharm-b1",
+  "code": "1141MD", "kind": "school", "subject": "pharm-b1",
   "title": "CMU藥理學B1期中_1141_牙醫系",
-  "year": "1141", "exam": "mid", "dept": "牙醫系",
+  "year": "1141", "exam": "mid", "dept": "牙醫系", "deptAlso": [],
   "raw": 50,
   "sources": ["1141藥理期中.pdf", "1141藥理期中詳解.docx"],
   "answerFrom": "卷末參考答案表；第 12、30 題依詳解",
@@ -76,23 +82,25 @@ question-bank/
 | title | 和 question-to-word 的 Word 標題相同（`CMU科目期中或期末_學期_系名`）；國考寫「114年第1次專技高考牙醫師（一）卷一」這種考選部的名稱 |
 | year | 校內：學期代號四碼（`1141`）；國考：`年-次`（`114-1`） |
 | exam | `mid`／`final`／`national` |
+| dept | 系名（卷面寫的，例牙醫系、中醫乙、中醫甲、醫學系）；幾系同卷時寫命名的那系 |
+| deptAlso | 同卷一起考的其他系，例 `["中醫甲"]`；只有一系時 `[]` 或省略 |
 | raw | 原卷題數（含非選題），不知道填 `null` |
 | sources | 這份卷是從哪些檔案轉的（檔名就好） |
 | answerFrom | 答案的依據，一句話 |
 | inferred | 不是卷面直接印出來、推斷出來的考卷資訊，每條寫推斷結果與依據（規則見 `transcription-rules.md`） |
-| missing | 原卷有、但這份 JSON 還沒有的題號 → 原因，例 `{"1141M-36":"網站未收錄（題目與選項不符），待用原卷補"}`。補齊後刪掉那一條 |
+| missing | 原卷有、但這份 JSON 還沒有的題號 → 原因，例 `{"1141MD-36":"網站未收錄（題目與選項不符），待用原卷補"}`。補齊後刪掉那一條 |
 | groups | 共用題幹，見下 |
 
 ### questions（每題一筆，照原卷題號順序）
 ```json
 {
- "id": "1141M-12", "no": "12", "type": "mc",
+ "id": "1141MD-12", "no": "12", "type": "mc",
  "q": "題幹（錯字已改正）", "o": ["選項A", "選項B", "選項C", "選項D"],
  "a": ["C"], "multi": false, "ansFrom": "official",
- "img": [{"file": "1141M/12-1.jpg", "at": "stem", "desc": "肝臟切片 HE 染色", "how": "original"}],
+ "img": [{"file": "1141MD/12-1.jpg", "at": "stem", "desc": "肝臟切片 HE 染色", "how": "original"}],
  "group": null, "typo": [], "fill": [],
  "chapters": ["L03"], "mainChapter": "L03",
- "same": ["1132M-8"],
+ "same": ["1132MD-8"],
  "flag": null, "note": "",
  "expl": null
 }
@@ -143,3 +151,13 @@ question-bank/
 - 能取原卷原始圖檔就取原圖（docx 的 `word/media`、PDF 內嵌圖），圖上疊了標號或箭頭才連同標註渲染，最後才截圖裁切（取法同 exam-quiz-site 題庫規則第 12 條，可用它的 `scripts/pdf_figs.py`）。
 - 存檔前壓縮：寬度最多 1200px；照片類存 JPEG（品質 85），線條圖可存 PNG。**一張超過 500 KB 會 ⚠️，超過 2 MB 會 ❌**。
 - 檔名 `images/<考卷代碼>/<題號>-<序>.<副檔名>`，序從 1 開始。
+
+### 網站出處對照（網站對照/）
+已發布網站的出處是發布當時的題目 ID，網站不改；題庫改過名之後：
+- 代碼看得出來的（`1151F-3` → `1151FD-3`、`N11013-5` → `ND11013-5`）：各科 index.json 的 `aliases` 自動轉，不用另外寫。
+- 代碼看不出來的（例舊網站國考 `N1101-37` 沒有卷別）：題庫根目錄 `網站對照/<網站資料夾名-學期>.json`（＝網站的 storageKey），一個網站一個檔：
+```json
+{"schema": "question-bank-site-alias/1", "site": "od-final-quiz-1151", "note": "說明", "made": "2026-12-20",
+ "map": {"N1101-37": "ND11013-37", "1121M-10": "1121MD-10"}}
+```
+`query_bank.py writeback`、`to-site --keep-ids` 依網站 storageKey 自動讀（也可用 `--alias` 指定）；`map` 的右邊必須是題庫裡有的題目 ID。

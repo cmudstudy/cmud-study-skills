@@ -3,7 +3,9 @@
  "kind": "school",
  "key": "patho-c",
  "name": "病理學C",
- "deptCodes": {},
+ "deptCodes": {
+  "D": "牙醫系"
+ },
  "chapters": {
   "L01": "細胞損傷",
   "L02": "發炎"
@@ -11,8 +13,8 @@
  "chaptersFrom": "範例（從範例刷題網站抽出）",
  "papers": [
   {
-   "code": "1132M",
-   "file": "papers/1132M.json",
+   "code": "1132MD",
+   "file": "papers/1132MD.json",
    "year": "1132",
    "exam": "mid",
    "dept": "牙醫系",
@@ -21,8 +23,8 @@
    "updated": "2026-12-05"
   },
   {
-   "code": "1141M",
-   "file": "papers/1141M.json",
+   "code": "1141MD",
+   "file": "papers/1141MD.json",
    "year": "1141",
    "exam": "mid",
    "dept": "牙醫系",
@@ -31,8 +33,8 @@
    "updated": "2026-12-05"
   },
   {
-   "code": "1142F",
-   "file": "papers/1142F.json",
+   "code": "1142FD",
+   "file": "papers/1142FD.json",
    "year": "1142",
    "exam": "final",
    "dept": "牙醫系",

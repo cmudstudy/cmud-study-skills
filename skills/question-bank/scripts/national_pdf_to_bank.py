@@ -12,7 +12,7 @@ usage:
 
 讀什麼、寫什麼：
 - 年度與次別、標題從卷首「考試名稱」「類科名稱」「科目名稱」推（推不出來時用 --code、--title 指定）。
-  考卷代碼預設 N<年三碼><次一碼><--paper>。
+  考卷代碼預設 N<系別字母><年三碼><次一碼><--paper>，系別字母依類科名稱：牙醫師 D、中醫師 C、醫師 M（推不出來用 D）。
 - 題號、題幹、選項 A～E、題組（「依序回答下列 N 題」）、附圖（連同標註渲染成 JPEG，切條圖拼回一張）、
   圖片選項（合成一張「選項圖」，選項寫「見圖 A」）、「承上題」沿用上一題附圖。
 - 答案照卷末標準答案；「備註」的更正（一律給分、答 X 或 Y 均給分）寫進 a，原文寫進 note。
@@ -202,6 +202,18 @@ def read_header(doc):
     return raw + rows, info
 
 
+def nat_letter(text):
+    """國考代碼的系別字母：牙醫師 D、中醫師 C、醫師 M；推不出來用 D。"""
+    text = text or ""
+    if "牙醫" in text:
+        return "D"
+    if "中醫" in text:
+        return "C"
+    if "醫師" in text:
+        return "M"
+    return "D"
+
+
 def convert(pdf, folder, subject, paper=None, code=None, title=None, dept="", today=None, dry=False):
     fn = os.path.basename(pdf)
     today = today or datetime.date.today().isoformat()
@@ -217,7 +229,7 @@ def convert(pdf, folder, subject, paper=None, code=None, title=None, dept="", to
     if not code:
         if not (yr and times and paper):
             raise SystemExit(f"{fn}：推不出考卷代碼（需要卷首年度次別與 --paper），請用 --code 指定")
-        code = f"N{yr}{times}{paper}"
+        code = f"N{nat_letter(info.get('leik') or title or fn)}{yr}{times}{paper}"
     if not title:
         if not (yr and times and info.get("leik") and info.get("subj")):
             raise SystemExit(f"{fn}：卷首讀不到類科或科目名稱（字型問題），請用 --title 指定")
@@ -438,7 +450,7 @@ def main():
     ap.add_argument("folder", help="題庫的類別資料夾，例 題庫/國考/牙醫一")
     ap.add_argument("--subject", required=True, help="類別代號（資料夾名），例 牙醫一")
     ap.add_argument("--paper", help="卷序一碼（考卷代碼最後一碼），例 1")
-    ap.add_argument("--code", help="直接指定考卷代碼，例 N11511")
+    ap.add_argument("--code", help="直接指定考卷代碼，例 ND11511")
     ap.add_argument("--title", help="直接指定考卷標題")
     ap.add_argument("--dept", default="", help="系名，例 牙醫系")
     ap.add_argument("--date", help="created／updated 日期，預設今天")

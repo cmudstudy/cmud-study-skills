@@ -7,8 +7,8 @@
 
 - 只讀 question-to-word 的固定格式（標題、題號、(A)～(E)、題組、分段標題、
   參考答案頁的「答案依據／原卷缺漏／原卷錯字／和原答案不同…／其他說明」）。別的 Word 格式請走流程 A 人工轉錄。
-- 考卷代碼從標題推（校內「CMU科目期中_1121_牙醫系」→ 1121M；國考「114年第1次…卷一」→ N11411），
-  推不出來或同學期不同系要加系別字母時用 --code 指定。
+- 考卷代碼從標題推（校內「CMU科目期中_1121_牙醫系」→ 1121MD；國考「114年第1次專技高考牙醫師…卷一」→ ND11411），
+  系別字母：牙醫 D、中醫乙（含學士後中醫）C、醫學與中醫甲 M；推不出來或幾系同卷要改字母時用 --code 指定。
 - 圖片從 Word 取出存進 <科目資料夾>/images/<代碼>/，取法（how）讀圖片的替代文字 how=…；讀不到記 cropped 並提醒。
 - 科目資料夾還沒有 index.json 時自動建一個空的（要給 --name）。
 - 最後印出「待確認」清單；寫完請接著跑 validate_bank.py <科目資料夾> --fix-index 與 find_dups.py。
@@ -78,22 +78,42 @@ def save_image(blob, ext, path_noext):
     return 'jpg'
 
 
+DEPT_LETTER = [('牙醫', 'D'), ('中醫甲', 'M'), ('中甲', 'M'), ('後中', 'C'), ('中醫', 'C'), ('中乙', 'C'), ('醫學', 'M')]
+
+
+def dept_letter(dept):
+    for k, v in DEPT_LETTER:
+        if k in (dept or ''):
+            return v
+    return ''
+
+
+def nat_letter(title):
+    if '牙醫師' in title:
+        return 'D'
+    if '中醫師' in title:
+        return 'C'
+    if '醫師' in title:
+        return 'M'
+    return 'D'
+
+
 def code_from_title(title):
     m = re.search(r'CMU(.+?)(期中|期末)_(\d{3})(\d)_(.+)$', title)
     if m:
-        return ('%s%s%s' % (m.group(3), m.group(4), 'M' if m.group(2) == '期中' else 'F'),
+        return ('%s%s%s%s' % (m.group(3), m.group(4), 'M' if m.group(2) == '期中' else 'F', dept_letter(m.group(5))),
                 {'kind': 'school', 'year': m.group(3) + m.group(4),
                  'exam': 'mid' if m.group(2) == '期中' else 'final', 'dept': m.group(5).strip()})
     m = re.search(r'(\d{3})\s*年\s*第\s*(\d)\s*次.*?卷\s*([一二三四五六1-6])', title)
     if m:
         vol = '一二三四五六'.find(m.group(3)) + 1 if not m.group(3).isdigit() else int(m.group(3))
-        return ('N%s%s%d' % (m.group(1), m.group(2), vol),
+        return ('N%s%s%s%d' % (nat_letter(title), m.group(1), m.group(2), vol),
                 {'kind': 'national', 'year': '%s-%s' % (m.group(1), m.group(2)),
                  'exam': 'national', 'dept': ''})
     # 考選部卷名沒有「卷N」時，用最後一個（一）～（九）當卷序，例「115年第2次專技高考牙醫師（一）牙醫學（二）」
     m = re.search(r'(\d{3})\s*年\s*第\s*(\d)\s*次.*[（(]([一二三四五六七八九])[）)]\s*$', title)
     if m:
-        return ('N%s%s%d' % (m.group(1), m.group(2), '一二三四五六七八九'.find(m.group(3)) + 1),
+        return ('N%s%s%s%d' % (nat_letter(title), m.group(1), m.group(2), '一二三四五六七八九'.find(m.group(3)) + 1),
                 {'kind': 'national', 'year': '%s-%s' % (m.group(1), m.group(2)),
                  'exam': 'national', 'dept': ''})
     return None, {}

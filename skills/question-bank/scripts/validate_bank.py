@@ -16,8 +16,17 @@ import glob, json, os, re, sys, datetime
 
 ERR, WARN = [], []
 CODE_RE = re.compile(r'^[A-Za-z0-9]+$')
-SCHOOL_CODE_RE = re.compile(r'^(\d{4}|UNK)([MF])[A-Z]?\d*$')
-NAT_CODE_RE = re.compile(r'^N\d{3}[12]\d$')
+SCHOOL_CODE_RE = re.compile(r'^(\d{4}|UNK)([MF])([DCM]?)\d*$')
+NAT_CODE_RE = re.compile(r'^N([DCM]?)\d{3}[12]\d$')
+# 系別字母（2026-12-20 定案）：牙醫 D、中醫乙（含學士後中醫）C、醫學 M（中醫甲也用 M）
+DEPT_LETTER = [('牙醫', 'D'), ('中醫甲', 'M'), ('中甲', 'M'), ('後中', 'C'), ('中醫', 'C'), ('中乙', 'C'), ('醫學', 'M')]
+
+
+def dept_letter(dept):
+    for k, v in DEPT_LETTER:
+        if k in (dept or ''):
+            return v
+    return None
 NO_RE = re.compile(r'^E?\d+[a-z]?$')
 LETTERS = 'ABCDE'
 ANS_FROM = {'official', 'notes', 'handwritten', 'self', 'national', 'none', 'missing'}
@@ -229,17 +238,32 @@ def check_paper(path, subj_dir=None, index=None):
         err(where, '檔名要等於考卷代碼 %s.json' % code)
     if p.get('kind') not in ('school', 'national'):
         err(where, 'paper.kind 要是 school 或 national')
+    want = dept_letter(p.get('dept'))
     if p.get('kind') == 'national' and not code.startswith('N'):
         err(where, '國考考卷代碼要以 N 開頭')
-    elif p.get('kind') == 'national' and not NAT_CODE_RE.match(code):
-        warn(where, '國考考卷代碼建議是「N＋年三碼＋次一碼＋卷一碼」（例 N11411），目前是 %s' % code)
+    elif p.get('kind') == 'national':
+        m = NAT_CODE_RE.match(code)
+        if not m:
+            warn(where, '國考考卷代碼建議是「N＋系別字母＋年三碼＋次一碼＋卷一碼」（例 ND11411），目前是 %s' % code)
+        elif not m.group(1):
+            warn(where, '國考考卷代碼 N 後面要加系別字母（牙醫 ND、醫學 NM、中醫 NC），目前是 %s；'
+                        '用 rename_codes.py 改名' % code)
     if p.get('kind') == 'school':
         m = SCHOOL_CODE_RE.match(code)
         if not m:
-            warn(where, '校內考卷代碼建議是「學期代號四碼＋M／F」（例 1141M、年度不明 UNKF），目前是 %s；'
-                        '從舊網站抽出、保留網站原碼的卷可忽略' % code)
-        elif m.group(1) != 'UNK' and str(p.get('year', '')) != m.group(1):
-            warn(where, 'paper.year（%s）和考卷代碼的學期（%s）不同' % (p.get('year'), m.group(1)))
+            warn(where, '校內考卷代碼建議是「學期代號四碼＋M／F＋系別字母」（例 1141MD、年度不明 UNKFD），目前是 %s' % code)
+        else:
+            if m.group(1) != 'UNK' and str(p.get('year', '')) != m.group(1):
+                warn(where, 'paper.year（%s）和考卷代碼的學期（%s）不同' % (p.get('year'), m.group(1)))
+            if not m.group(3):
+                warn(where, '校內考卷代碼 M／F 後面要加系別字母（牙醫 D、中醫乙 C、醫學與中醫甲 M），'
+                            '目前是 %s；用 rename_codes.py 改名' % code)
+            elif want and m.group(3) != want:
+                warn(where, '考卷代碼的系別字母 %s 和 paper.dept（%s → %s）不同；幾系同卷時照 牙醫 > 中醫乙 > 醫學 '
+                            '取字母，dept 寫命名的那系、其他系寫 deptAlso' % (m.group(3), p.get('dept'), want))
+    da = p.get('deptAlso', [])
+    if not isinstance(da, list) or not all(isinstance(x, str) and x.strip() for x in da):
+        err(where, 'paper.deptAlso（同卷一起考的其他系）要是字串陣列')
     if p.get('exam') not in ('mid', 'final', 'national'):
         err(where, 'paper.exam 要是 mid／final／national')
     for k in ('title', 'year', 'subject'):
@@ -298,9 +322,15 @@ def check_subject(subj_dir, fix=False):
         err(where, 'kind 要是 school 或 national')
     if idx.get('key') != os.path.basename(os.path.normpath(subj_dir)):
         err(where, 'key（%s）要等於資料夾名（%s）' % (idx.get('key'), os.path.basename(os.path.normpath(subj_dir))))
-    for k in ('chapters', 'topics', 'deptCodes'):
+    for k in ('chapters', 'topics', 'deptCodes', 'aliases'):
         if not isinstance(idx.get(k, {}), dict):
             err(where, '%s 要是物件' % k)
+    codes_here = {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(subj_dir, 'papers', '*.json'))}
+    for old, new in (idx.get('aliases') or {}).items():
+        if new not in codes_here:
+            err(where, 'aliases 的 %s → %s：papers/ 裡沒有 %s.json' % (old, new, new))
+        if old in codes_here:
+            err(where, 'aliases 的舊代碼 %s 還有 papers/%s.json，舊代碼不能再當考卷檔名' % (old, old))
     listed = idx.get('papers', [])
     if not isinstance(listed, list):
         err(where, 'papers 要是陣列')
@@ -367,6 +397,8 @@ def check_subject(subj_dir, fix=False):
             new = {'code': p.get('code'), 'file': e['file'], 'year': p.get('year'), 'exam': p.get('exam'),
                    'dept': p.get('dept', ''), 'count': len(qs),
                    'explained': len([x for x in qs if x.get('expl')]), 'updated': p.get('updated') or today}
+            if p.get('deptAlso'):
+                new['deptAlso'] = p['deptAlso']
             e.clear()
             e.update(new)
         listed.sort(key=lambda e: e.get('code') or '')

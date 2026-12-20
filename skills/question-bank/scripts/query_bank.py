@@ -6,10 +6,15 @@ usage:
     python3 query_bank.py select <科目資料夾>... [篩選條件] [--json 輸出.json]
 
   篩題並轉成刷題網站 data.json 的片段：
-    python3 query_bank.py to-site <科目資料夾>... [篩選條件] --units L01=1,L02=2 [--year-key 規則] [--keep-ids 舊網站] --out bank-part.json
+    python3 query_bank.py to-site <科目資料夾>... [篩選條件] --units L01=1,L02=2 [--year-key 規則] [--keep-ids 舊網站] [--alias 對照表.json] --out bank-part.json
 
   把網站的詳解寫回題庫：
-    python3 query_bank.py writeback <網站 data.json 或 index.html> <科目資料夾>... [--site 網站資料夾名-學期] [--dry-run]
+    python3 query_bank.py writeback <網站 data.json 或 index.html> <科目資料夾>... [--site 網站資料夾名-學期] [--alias 對照表.json] [--dry-run]
+
+網站出處和題庫代碼不同時（考卷改過名，例網站 1151F-3、題庫 1151FD-3；網站 N1101-37、題庫 ND11013-37）：
+  - 各科 index.json 的 aliases（舊代碼 → 新代碼，rename_codes.py 自動寫）一律自動套用；
+  - 光看代碼對不出來的（例舊網站國考代碼沒有卷別），用題庫根目錄 網站對照/<網站資料夾名-學期>.json
+    逐題對照（{"map": {"網站出處": "題庫題目 id"}}）。沒給 --alias 時依網站的 storageKey（或 --site）自動找這個檔。
 
 篩選條件（可以疊加，同一個條件給多個值用逗號）：
   --chapters L01,L02     題目 chapters 任一個符合就收（跨章節的題目也會收進來）
@@ -29,6 +34,9 @@ to-site 做的事（輸出 JSON 給 exam-quiz-site 合併進 data.json，不會�
     網站的 id 與 src 順序（作答紀錄才接得上），新出處接在後面。
   - ys：年份 key 預設＝paper.year（國考 114-1 → N1141）。--year-key 可改，例
     --year-key "M=M{year}"：考卷代碼含 M 的年份 key 寫成 M1141（期末網站收期中卷時用）。
+    比對時用去掉系別字母的代碼（1141MD 看成 1141M、1141FM 看成 1141F、ND11413 看成 N11413），
+    醫學系的 M 不會被當成期中。
+  - 網站已有的出處照網站原本的寫法輸出（舊代碼也照舊），papers 也用網站的代碼；新出處用題庫的新代碼。
   - 題庫已有詳解（expl）的題目直接帶 e、k、t、n、as；沒有的列在 needExpl，e 留空陣列等著寫。
   - img（at stem／options）轉成 data URI 放 img，at answer 放 ansImg；一律縮到寬 600px 的 JPEG。
   - 一併輸出 papers（含 raw）、yearLabels 草稿、用到的 topics。
@@ -116,15 +124,49 @@ def cmd_select(a):
         json.dump([q for _, q in rows], open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
+def core_code(code):
+    """去掉系別字母：1141MD → 1141M、UNKFD2 → UNKF2、ND11413 → N11413。"""
+    m = re.match(r'^(\d{4}|UNK)([MF])[DCM](\d*)$', code)
+    if m:
+        return m.group(1) + m.group(2) + m.group(3)
+    m = re.match(r'^N[DCM](\d{5})$', code)
+    if m:
+        return 'N' + m.group(1)
+    return code
+
+
 def year_key(P, rules):
     p = P['paper']
     y = p.get('year', '')
     if p.get('kind') == 'national' or p['code'].startswith('N'):
         y = 'N' + y.replace('-', '')
     for frag, fmt in rules:
-        if frag in p['code']:
+        if frag in core_code(p['code']):
             return fmt.replace('{year}', y)
     return y
+
+
+def site_alias(dirs, site_name=None, alias_file=None):
+    """回傳 to_bank(網站出處) → 題庫題目 id，以及用到的對照表檔。"""
+    code_map, table, files = {}, {}, []
+    for d in dirs:
+        idx = json.load(open(os.path.join(d, 'index.json'), encoding='utf-8'))
+        code_map.update(idx.get('aliases') or {})
+    if alias_file:
+        files.append(alias_file)
+    elif site_name and dirs:
+        cand = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(dirs[0]))), '網站對照', site_name + '.json')
+        if os.path.exists(cand):
+            files.append(cand)
+    for f in files:
+        table.update(json.load(open(f, encoding='utf-8')).get('map', {}))
+
+    def to_bank(sid):
+        if sid in table:
+            return table[sid]
+        c, _, n = sid.partition('-')
+        return code_map[c] + '-' + n if c in code_map else sid
+    return to_bank, files
 
 
 def to_data_uri(path, width=600):
@@ -163,15 +205,24 @@ def cmd_to_site(a):
             frag, fmt = part.split('=', 1)
             rules.append((frag, fmt))
     keep = opt(a, '--keep-ids')
+    alias_file = opt(a, '--alias')
     subj = load_subjects(a)
     byid = {}
     for d, f, P, q in all_questions(subj):
         byid[q['id']] = (d, P, q)
-    site_src = {}  # 既有網站：每個出處 → 那題的 src（保留網站原本的 id 與出處順序）
+    site_src = {}  # 既有網站：每個出處（題庫 id）→ 那題的 src（題庫 id，保留網站原本的出處順序）
+    rev = {}       # 題庫 id → 網站原本寫的出處（考卷改名前的舊代碼照舊）
     if keep:
-        for s in read_site(keep).get('qs', []):
-            for x in s.get('src') or [s['id']]:
-                site_src[x] = s.get('src') or [s['id']]
+        K = read_site(keep)
+        to_bank, used = site_alias(list(subj), K.get('site', {}).get('storageKey'), alias_file)
+        if used:
+            print('網站出處對照表：' + '、'.join(used))
+        for s in K.get('qs', []):
+            src = [to_bank(x) for x in (s.get('src') or [s['id']])]
+            for x, orig in zip(src, s.get('src') or [s['id']]):
+                site_src[x] = src
+                rev[x] = orig
+    out_id = lambda b: rev.get(b, b)
     picked = [q['id'] for d, f, P, q in all_questions(subj) if match(P, q, flt)]
     pickset = set(picked)
     # 依 same 分群（只在篩到的題目之間合併）
@@ -208,11 +259,12 @@ def cmd_to_site(a):
             if y not in ys:
                 ys.append(y)
             p = P['paper']
-            papers[p['code']] = {'year': y, 'raw': p.get('raw'), 'suffix': ''}
+            papers[out_id(qid).split('-')[0]] = {'year': y, 'raw': p.get('raw'), 'suffix': ''}
             ylabels.setdefault(y, '%s %s' % (p.get('year', ''), {'mid': '期中', 'final': '期末', 'national': '國考'}.get(p.get('exam'), '')))
-        item = {'id': grp[0], 'u': umap.get(q0.get('mainChapter')), 'ys': ys, 'src': grp, 'q': q0['q']}
+        item = {'id': out_id(grp[0]), 'u': umap.get(q0.get('mainChapter')), 'ys': ys,
+                'src': [out_id(x) for x in grp], 'q': q0['q']}
         if item['u'] is None:
-            nounit.append(grp[0])
+            nounit.append(item['id'])
         if q0['type'] == 'written':
             item['w'] = 1
             item['ans'] = q0.get('ans') or []
@@ -246,7 +298,7 @@ def cmd_to_site(a):
                     topics[tk] = idx['topics'][tk]
         else:
             item['e'] = []
-            need.append(grp[0])
+            need.append(item['id'])
         item['n'] = '；'.join(x for x in notes if x)
         imgs = [im for q in [q0] for im in q0.get('img', [])]
         if q0.get('group'):
@@ -275,12 +327,16 @@ def read_site(path):
 
 def cmd_writeback(a):
     site = opt(a, '--site')
+    alias_file = opt(a, '--alias')
     dry = '--dry-run' in a
     if dry:
         a.remove('--dry-run')
     D = read_site(a[0])
     by = site or D.get('site', {}).get('storageKey', '')
     subj = load_subjects(a[1:])
+    to_bank, used = site_alias(a[1:], by, alias_file)
+    if used:
+        print('網站出處對照表：' + '、'.join(used))
     byid = {}
     for d, f, P, q in all_questions(subj):
         byid[q['id']] = (d, f, P, q)
@@ -288,7 +344,7 @@ def cmd_writeback(a):
     changed, written, skipped, notfound = set(), 0, [], []
     used_topics = set()
     for s in D.get('qs', []):
-        srcs = s.get('src') or [s['id']]
+        srcs = [to_bank(x) for x in (s.get('src') or [s['id']])]
         u = units.get(s.get('u'))
         if s.get('e') or s.get('k'):
             expl = {'e': s.get('e', []), 't': s.get('t', []), 'n': s.get('n', ''), 'as': s.get('as', ''),
