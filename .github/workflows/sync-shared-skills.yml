@@ -1,14 +1,18 @@
-# 與 mayshowgunsmore/ai-skills 雙向同步共享技能（session-wrap-up、ui-color-styles）。
-# 每日排程或手動觸發：若對方有較新版本且無雙邊衝突，自動開 Sync PR；
-# 若偵測到雙邊衝突則標紅提醒人工合併，絕不靜默覆蓋。
+# 與 mayshowgunsmore/ai-skills 雙向同步共享技能（清單在 tools/shared-skills.json）。
+# 每日排程（比 ai-skills 晚 30 分鐘，同一天就能兩邊對齊）或手動觸發：對方有較新版本就直接搬進 main，不開 PR、不用人按。
+# 兩邊都改過同一個 skill 時「最新者勝」：比最後修改該 skill 的 commit 時間，
+# 較新的那版蓋過較舊的；commit 訊息會寫出被蓋掉的版本，方便找回。
+# 自動檢查（check_skills.py）沒過就不推，GitHub 會寄失敗通知。
 name: 同步共享技能
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '30 0 * * *'
   workflow_dispatch:
 permissions:
   contents: write
-  pull-requests: write
+concurrency:
+  group: sync-shared-skills
+  cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -16,9 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
-      - name: 檢查並套用對方較新技能
-        run: python3 tools/sync_shared_skills.py --apply
+      - name: 比對並搬入對方較新的技能
+        run: python3 tools/sync_shared_skills.py --apply --commit-msg "$RUNNER_TEMP/sync-msg.txt"
       - name: 檢查同步後技能庫
         run: |
           if [ -z "$(git status --porcelain)" ]; then
@@ -27,9 +32,7 @@ jobs:
           fi
           pip install python-docx pillow
           python3 tools/ci/check_skills.py .
-      - name: 建立或更新 Sync PR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 直接推上 main
         run: |
           if [ -z "$(git status --porcelain)" ]; then
             echo "沒有需要同步的變更。"
@@ -37,15 +40,13 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="sync/shared-skills"
-          git checkout -B "$BRANCH"
           git add skills/ tools/shared-skills.json
-          git commit -m "sync: 同步共享技能最新版"
-          git push --force-with-lease origin "$BRANCH"
-          if ! gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
-            gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "sync: 同步共享技能（session-wrap-up / ui-color-styles）" \
-              --body "自動從 peer repo 同步較新版本的共享技能。請確認 diff 與自動檢查皆通過後合併。"
-          fi
+          git commit -F "$RUNNER_TEMP/sync-msg.txt"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            echo "推送失敗（main 可能剛有新 commit），重新接上最新 main 再試（第 $i 次）"
+            sleep $((i * 5))
+            git pull --rebase origin main
+          done
+          echo "推送失敗三次，放棄。明天排程會再試。"
+          exit 1
