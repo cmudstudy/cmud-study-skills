@@ -279,6 +279,8 @@ ol.howto{margin:4px 0 0;padding-left:1.3em;display:flex;flex-direction:column;ga
 .drillcard{text-align:left}
 .drillcard .clock{margin:0}
 .qhead{display:flex;gap:12px;align-items:center}
+.qtx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.qsrc{gap:4px}
 .qno{font-family:var(--hand);font-weight:800;font-size:2rem;line-height:1;color:var(--red)}
 .flip .ans{font-size:.92rem;margin-top:6px;text-align:left}
 .vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -936,6 +938,7 @@ const HASMUST=Object.values(I).some(x=>x.must);
 /* 標籤：data.json 的 tagDefs 定義順序與名稱，項目的 tags 是標籤 key 的陣列 */
 const TAGD=SD.tagDefs||{},TAGK=Object.keys(TAGD).filter(k=>Object.values(I).some(x=>(x.tags||[]).includes(k)));
 const tagsOf=id=>(I[id].tags||[]).filter(k=>TAGD[k]);
+const tagSpans=id=>tagsOf(id).map(k=>`<span class="tag src">${esc(TAGD[k].label||k)}</span>`).join("");
 function tagCount(k,ids){return ids.filter(i=>(I[i].tags||[]).includes(k)).length;}
 function weak(id){const p=S.rec[RK(id)];if(!p)return 2;if(p.l===0)return 5;if(p.g)return 4;if(p.sl)return 3;if((p.c||0)<=1)return 1;return 0;}
 function unitIds(){return allIds().filter(i=>D.units.has(chOf(i).id));}
@@ -1029,7 +1032,7 @@ function drillQuiz(){const r=D.run,cur=r.q[r.i],it=I[cur.id],n=r.q.length,last=r
    <section class="card tape drillcard">
      <div class="spread"><span class="clock" id="elapsed">⏱ ${cur.flip?'作答時間':'作答中'} ${fmtMs(cur.ms)}</span><span class="row">${D.sec&&!cur.flip?`<span class="mono muted" id="tleft">剩 ${D.sec} 秒</span>`:''}<button class="pill sm starb${S.star[cur.id]?' on':''}" data-act="dstar" data-id="${cur.id}" aria-pressed="${!!S.star[cur.id]}">${S.star[cur.id]?'★ 已收藏':'☆ 收藏'}</button></span></div>
      ${D.sec&&!cur.flip?'<div class="timer"><i id="tbar"></i></div>':''}
-     <div class="qhead"><span class="qno">${String(r.i+1).padStart(2,"0")}</span><b>${esc(D.mode==="choice"&&it.mc&&it.mc.q||LBL.question||"這是什麼？")}</b></div>
+     <div class="qhead"><span class="qno">${String(r.i+1).padStart(2,"0")}</span><div class="qtx">${tagsOf(cur.id).length?`<div class="row qsrc">${tagSpans(cur.id)}</div>`:''}<b>${esc(D.mode==="choice"&&it.mc&&it.mc.q||LBL.question||"這是什麼？")}</b></div></div>
      ${(()=>{const im=cur.flip&&it.orig?it.orig:it.img;return `<button class="photo" data-act="zoom" data-img="${im}" data-cap="跑考練習" aria-label="放大圖片">${img(im,1)}</button>${cur.flip&&it.orig?'<div class="muted" style="font-size:.82rem;text-align:center">作答前遮住了圖上的標註，這是原圖</div>':''}`;})()}
      ${body}
      <div class="srcl mono">出處：${esc(LBL.source)} p.${it.p}${it.pp?`（印 ${it.pp}）`:""}</div></section>
@@ -1039,7 +1042,7 @@ function drillReview(){const r=D.run,L=r.q.filter(x=>x.ok!=null),right=L.filter(
   const byC={};L.forEach(x=>{const c=chOf(x.id).id;byC[c]=byC[c]||[0,0];byC[c][1]++;if(x.ok)byC[c][0]++;});
   const ub=DCH.filter(c=>byC[c.id]).map(c=>`<div class="r"><span>第 ${CH.indexOf(c)+1} 章　${esc(c.t)}</span><span class="mono">${byC[c.id][0]}/${byC[c.id][1]}</span><span class="bar"><i style="width:${Math.round(byC[c.id][0]/byC[c.id][1]*100)}%"></i></span></div>`).join("");
   const items=shown.map(x=>{const it=I[x.id];return `<section class="card rq ${x.ok?'ok':'no'}">
-     <div class="row"><span class="tag pg">第 ${chNo(x.id)} 章</span><span class="tag pg">⏱ ${fmtMs(x.ms)}</span>${x.g?'<span class="tag hl">用猜的</span>':''}<span class="tag hw">複習 ${dueLabel(effDue(x.id))}</span></div>
+     <div class="row"><span class="tag pg">第 ${chNo(x.id)} 章</span>${tagSpans(x.id)}<span class="tag pg">⏱ ${fmtMs(x.ms)}</span>${x.g?'<span class="tag hl">用猜的</span>':''}<span class="tag hw">複習 ${dueLabel(effDue(x.id))}</span></div>
      <span class="verdict ${x.ok?'ok':'no'}">${x.ok?'✓ 答對':'✗ 答錯'}</span>
      <button class="photo sm" data-act="zoom" data-img="${it.orig||it.img}" data-cap="${NM(it)}" aria-label="放大圖片">${img(it.orig||it.img)}</button>
      ${answerHTML(it)}
