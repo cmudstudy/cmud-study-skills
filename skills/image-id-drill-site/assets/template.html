@@ -193,6 +193,11 @@ td .jump{font-size:.92rem;text-align:left}
 .flip{display:block}
 .pbox{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
 .cbox{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.cpickw{display:flex;flex-direction:column;gap:4px}
+.cpick{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 6px;font-weight:700;font-size:.9rem;color:var(--muted);cursor:pointer;align-self:flex-start}
+.cpick input{width:22px;height:22px;margin:0;accent-color:var(--hi-ink)}
+.cpick.on{color:var(--ink)}
+.cselbar .sub{font-size:.84rem;margin-top:8px}
 .cico{width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:var(--hi-soft);color:var(--hi-ink);border:1.5px solid var(--line)}
 .ring{position:relative;width:96px;height:96px}
 .ring svg{display:block;width:100%;height:100%}
@@ -652,7 +657,7 @@ let imgOnly=false;
 let route="home", chFilter="all", keyFilter="all", mnFilter="all", pendingScroll=null;
 let JB=null;  /* 從錯題本、收藏本、組合圖等處按「看教材卡」跳過去時，記住原本在哪，教材卡頁上方出現「← 回到…」 */
 let CU=[];   /* 教材卡收藏頁取消收藏的復原紀錄 */
-let CS="ch"; /* 教材卡收藏頁的排列：ch＝照章節、t＝照收藏時間（新→舊） */
+let CS="ch"; let CSel={}; /* CSel：教材卡收藏頁勾選要下載 PDF 的卡 */ /* 教材卡收藏頁的排列：ch＝照章節、t＝照收藏時間（新→舊） */
 function parseHash(){const h=(location.hash||"").replace(/^#/,"");
   if((F.drill&&(h==="wrongbook"||h==="starbook"))||h==="cardstar"||TABS.some(t=>t[0]===h)||((F.atlas||(GCH&&h===GCH.id))&&CH.some(c=>c.id===h)))return h;return "home";}
 function go(r,scrollTo){if(JB&&r!==JB.to)JB=null;pendingScroll=scrollTo||null;if(route===r&&("#"+r)===location.hash){render();return;}
@@ -880,10 +885,10 @@ async function pdfRender(items,mode,title,sub,onStep){
   newPage();ctx.fillStyle="#1d3557";ctx.font=`800 40px ${PDFF}`;pdfWrap(ctx,title,CW).forEach(l=>{ctx.fillText(l,M,y+40);y+=54;});
   ctx.fillStyle="#6b6b6b";ctx.font=`400 24px ${PDFF}`;pdfWrap(ctx,sub,CW).forEach(l=>{ctx.fillText(l,M,y+28);y+=36;});y+=20;
   for(let qi=0;qi<items.length;qi++){const it=items[qi],cut={t:"cut"};
-    const moved=mode==="split"?await keep(it.q,qi?30:0):(await keep([...it.q,cut,...it.a],qi?30:0)||await keep(it.q,qi?30:0));
+    const moved=mode==="split"||mode==="card"?await keep(it.q,qi?30:0):(await keep([...it.q,cut,...it.a],qi?30:0)||await keep(it.q,qi?30:0));
     if(qi&&!moved)sep();
     for(const b of it.q)await draw(b);
-    if(mode!=="split"){await keep([cut,...it.a.slice(0,2)]);await draw(cut);for(const b of it.a)await draw(b);}
+    if(mode==="fold"){await keep([cut,...it.a.slice(0,2)]);await draw(cut);for(const b of it.a)await draw(b);}
     y+=14;await step(qi);}
   if(mode==="split"){tag="解答";newPage();ctx.fillStyle="#1d3557";ctx.font=`800 40px ${PDFF}`;ctx.fillText("解答",M,y+40);y+=58;
     ctx.fillStyle="#6b6b6b";ctx.font=`400 24px ${PDFF}`;ctx.fillText("先把前面的題目卷寫完，再翻到這裡對答案。",M,y+28);y+=52;
@@ -922,14 +927,14 @@ function pdfAsk(n){return new Promise(res=>{if(document.querySelector(".pdfask")
   const done=m=>{d.remove();document.removeEventListener("keydown",kd);res(m||null);};const kd=e=>{if(e.key==="Escape")done(null);};
   d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)done(b.dataset.m);else if(e.target===d)done(null);});
   document.addEventListener("keydown",kd);document.body.appendChild(d);const f=d.querySelector(".pdfask-o");if(f)f.focus();});}
-async function pdfExport(items,label,btn){
-  if(!items.length)return;if(btn&&btn.dataset.busy)return;const mode=await pdfAsk(items.length);if(!mode)return;
+async function pdfExport(items,label,btn,opt){opt=opt||{};
+  if(!items.length)return;if(btn&&btn.dataset.busy)return;const mode=opt.mode||await pdfAsk(items.length);if(!mode)return;
   const old=btn?btn.textContent:"";if(btn){btn.dataset.busy="1";btn.disabled=true;btn.textContent="產生 PDF 中…";}
   try{const now=new Date(),stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,"0")}${String(now.getDate()).padStart(2,"0")}`;
-    const base=String(document.title||"網站").replace(/[\\/:*?"<>|]/g,"_"),ml=mode==="split"?"考卷＋解答":"摺線自測";
-    const {pages,W,H}=await pdfRender(items,mode,`${base}　${label}`,`共 ${items.length} 題・${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} 輸出・自我測驗（${mode==="split"?"考卷＋解答分開":"答案在虛線下方"}）`,(i,n)=>{if(btn)btn.textContent=`排版中 ${i}／${n}`;});
+    const base=String(document.title||"網站").replace(/[\\/:*?"<>|]/g,"_"),ml=mode==="card"?"":mode==="split"?"考卷＋解答":"摺線自測";
+    const {pages,W,H}=await pdfRender(items,mode,`${base}　${label}`,mode==="card"?`共 ${items.length} 張・${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} 輸出・${opt.desc||"看圖背誦用"}`:`共 ${items.length} 題・${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} 輸出・自我測驗（${mode==="split"?"考卷＋解答分開":"答案在虛線下方"}）`,(i,n)=>{if(btn)btn.textContent=`排版中 ${i}／${n}`;});
     if(btn)btn.textContent="壓縮中…";const blob=await pdfBuild(pages,W,H);
-    await pdfSave(blob,`${base}_${label}_${ml}_${stamp}.pdf`);toast(`已產生 PDF（${pages.length} 頁）`,2200);}
+    await pdfSave(blob,`${base}_${label}${ml?"_"+ml:""}_${stamp}.pdf`);toast(`已產生 PDF（${pages.length} 頁）`,2200);}
   catch(e){toast(e&&e.code==="declined"?"已取消下載":"PDF 產生失敗，請稍後再試",2200);}
   finally{if(btn){delete btn.dataset.busy;btn.disabled=false;btn.textContent=old;}}}
 function pdfBlocksI(ids){return ids.map((id,i)=>{const it=I[id],p=S.rec[RK(id)],c=chOf(id),b=[],a=[];
@@ -1134,19 +1139,29 @@ function cstarBox(){const ids=cstarIds(),n=ids.length;
   return `<section class="card cbox" id="cbox"><div class="cico" aria-hidden="true">★</div>
    <div class="pinfo"><div class="lab">${LBL.item}卡收藏</div>
     <div class="sub">${n?`收藏了 ${n} 張${last?`　最近：${esc(NM(I[last]))}`:""}`:`還沒有收藏。在${LBL.item}卡${F.drill?"或練習答完的詳解":""}按「☆ 收藏${LBL.item}卡」就會收進來。`}</div>
-    <div class="chips" style="margin-top:10px"><button class="pill${n?' primary':''}" data-act="go" data-r="cardstar">看收藏的${LBL.item}卡 ${n}</button>${F.drill&&n?`<button class="pill" data-act="cfdrill">練習這 ${n} 張</button>`:""}</div></div></section>`;}
+    <div class="chips" style="margin-top:10px"><button class="pill${n?' primary':''}" data-act="go" data-r="cardstar">看收藏的${LBL.item}卡 ${n}</button></div></div></section>`;}
+function cpickCard(id){const on=!!CSel[id];return `<div class="cpickw"><label class="cpick${on?' on':''}"><input type="checkbox" data-act="csel" data-id="${id}" ${on?'checked':''} aria-label="勾選 ${esc(NM(I[id]))}，下載 PDF">勾選這張（下載 PDF）</label>${instCard(id)}</div>`;}
+function pdfBlocksC(ids){return ids.map((id,i)=>{const it=I[id],c=chOf(id),b=[];
+  const tg=(it.tags||[]).filter(k=>TAGD[k]).map(k=>TAGD[k].label||k);
+  b.push({t:"h",s:`${i+1}. ${NMp(it)}`});
+  b.push({t:"sm",s:[`第 ${chNo(id)} 章 ${c.t}`,`p.${it.p}${it.pp?`（印 ${it.pp}）`:""}`].concat(it.must?["必考"+(it.must===true?"":"："+plainTxt(it.must))]:[]).concat(tg).join("・")});
+  const im=it.orig||it.img;if(im)b.push({t:"img",s:figSrc(im),h:620});
+  if((it.f||[]).length){b.push({t:"lab",s:LBL.f});it.f.forEach(x=>b.push({t:"ex",s:"・"+plainTxt(x)}));}
+  if((it.c||[]).length){b.push({t:"lab",s:LBL.c});it.c.forEach(x=>b.push({t:"ex",s:"・"+plainTxt(x)}));}
+  if(it.hw)b.push({t:"note",s:"講義手寫："+it.hw});if(it.warn)b.push({t:"note",s:"留意："+it.warn});
+  return {q:b,a:[],ah:"",key:null};});}
 function cardStarPage(){const ids=cstarSorted(),n=ids.length;let body="";
-  if(CS==="t"){let cur=null,grp=[];const flush=()=>{if(grp.length)body+=`<div class="cshead">${cur?cur+" 收藏":"較早收藏（沒有記錄時間）"}（${grp.length}）</div>`+grp.map(id=>instCard(id)).join("");grp=[];};
+  if(CS==="t"){let cur=null,grp=[];const flush=()=>{if(grp.length)body+=`<div class="cshead">${cur?cur+" 收藏":"較早收藏（沒有記錄時間）"}（${grp.length}）</div>`+grp.map(cpickCard).join("");grp=[];};
     ids.forEach(id=>{const k=cTime(id)?dayOf(cTime(id)):"";if(k!==cur){flush();cur=k;}grp.push(id);});flush();}
   else CH.forEach((c,i)=>{const xs=ids.filter(id=>c.items.includes(id));if(!xs.length)return;
-    body+=`<div class="cshead">第 ${i+1} 章　${esc(c.t)}（${xs.length}）</div>`+xs.map(id=>instCard(id)).join("");});
+    body+=`<div class="cshead">第 ${i+1} 章　${esc(c.t)}（${xs.length}）</div>`+xs.map(cpickCard).join("");});
   const u=CU.length?CU[CU.length-1]:null;
   return `<div class="stack">
    <header class="pagehead"><div class="eyebrow"><span>收藏</span><span>${n} 張</span></div><h2>${LBL.item}卡收藏</h2></header>
    <div class="plain">在${LBL.item}卡上按「☆ 收藏${LBL.item}卡」的都在這裡。跑考練習詳解裡內嵌的卡、各章的卡按的是同一份；作答右上的「☆ 收藏題目」是另一份，在收藏本。</div>
    ${n?`<div class="chips"><span class="muted" style="font-size:.88rem;align-self:center">排列方式</span>${[["ch","照章節排列"],["t","照收藏時間排列（新→舊）"]].map(s=>`<button class="pill${CS===s[0]?' on':''}" data-act="csort" data-v="${s[0]}" aria-pressed="${CS===s[0]}">${s[1]}</button>`).join("")}</div>`:""}
    ${u&&I[u[0]]?`<div class="note g">剛才取消收藏了 ${NM(I[u[0]])}${CU.length>1?`（還可以再往回復原 ${CU.length-1} 次）`:""}　<button class="jump" data-act="cundo" style="min-height:44px">↩ 復原</button></div>`:""}
-   ${F.drill&&n?`<div class="chips"><button class="pill primary" data-act="cfdrill">練習這 ${n} 張</button></div>`:""}
+   ${n?(()=>{const k=ids.filter(i=>CSel[i]).length,all=k===n;return `<div class="card cselbar"><div class="chips"><button class="pill" data-act="cselall" aria-pressed="${all}">${all?"全部取消勾選":"全選"}</button><span class="muted" style="font-size:.88rem;align-self:center">已勾選 ${k} / ${n} 張</span><button class="pill ${k?'out':'off'}" data-act="cpdf" aria-disabled="${k?'false':'true'}">下載 PDF（${k}）</button></div><div class="sub muted">勾選要印的卡再按「下載 PDF」：A4 直式，照目前的排列方式，每張附講義原圖、名稱、章節頁碼與標籤、${LBL.f}與${LBL.c}。</div></div>`;})():""}
    ${body||`<div class="card muted">還沒有收藏的${LBL.item}卡。在各章的${LBL.item}卡${F.drill?"或跑考練習答完的詳解":""}按「☆ 收藏${LBL.item}卡」，就會出現在這裡。</div>`}
   </div>`;}
 function practiceBox(){const tot=allIds().length,done=allIds().filter(i=>S.rec[RK(i)]).length,good=allIds().filter(i=>S.rec[RK(i)]&&S.rec[RK(i)].l===1&&!S.rec[RK(i)].g).length;
@@ -1242,7 +1257,9 @@ document.addEventListener("click",ev=>{try{
   else if(a==="cstar"){const id=b.dataset.id;if(S.cstar[id]){if(route==="cardstar")CU.push([id,S.cstar[id]]);delete S.cstar[id];toast(`已取消收藏${LBL.item}卡`);}else{S.cstar[id]=Date.now();toast(`已收藏${LBL.item}卡，可在「${LBL.item}卡收藏」查看`);}save();keepScroll(render);}
   else if(a==="cundo"){const u=CU.pop();if(u){S.cstar[u[0]]=u[1]||Date.now();save();keepScroll(render);}}
   else if(a==="csort"){CS=b.dataset.v==="t"?"t":"ch";keepScroll(render);}
-  else if(a==="cfdrill"){startRun(shuffle(cstarIds()),"收藏的"+LBL.item+"卡");}
+  else if(a==="csel"){CSel[b.dataset.id]=b.checked;keepScroll(render);}
+  else if(a==="cselall"){const ids=cstarIds();const all=ids.every(i=>CSel[i]);ids.forEach(i=>CSel[i]=!all);keepScroll(render);}
+  else if(a==="cpdf"){const ids=cstarSorted().filter(i=>CSel[i]);if(!ids.length){toast("先勾選要下載的"+LBL.item+"卡");return;}pdfExport(pdfBlocksC(ids),LBL.item+"卡收藏",b,{mode:"card",desc:`看圖背誦用（${CS==="t"?"照收藏時間排列":"照章節排列"}）`});}
   else if(a==="chf"){chFilter=b.dataset.f;keepScroll(render);}
   else if(a==="imgonly"){imgOnly=!imgOnly;keepScroll(render);}
   else if(a==="keyf"){keyFilter=b.dataset.f;keepScroll(render);}
