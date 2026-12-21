@@ -192,6 +192,8 @@ td .jump{font-size:.92rem;text-align:left}
 .next{font-size:.85rem;color:var(--muted);margin-top:6px}
 .flip{display:block}
 .pbox{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.cbox{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.cico{width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:var(--hi-soft);color:var(--hi-ink);border:1.5px solid var(--line)}
 .ring{position:relative;width:96px;height:96px}
 .ring svg{display:block;width:100%;height:100%}
 .ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
@@ -650,6 +652,7 @@ let imgOnly=false;
 let route="home", chFilter="all", keyFilter="all", mnFilter="all", pendingScroll=null;
 let JB=null;  /* 從錯題本、收藏本、組合圖等處按「看教材卡」跳過去時，記住原本在哪，教材卡頁上方出現「← 回到…」 */
 let CU=[];   /* 教材卡收藏頁取消收藏的復原紀錄 */
+let CS="ch"; /* 教材卡收藏頁的排列：ch＝照章節、t＝照收藏時間（新→舊） */
 function parseHash(){const h=(location.hash||"").replace(/^#/,"");
   if((F.drill&&(h==="wrongbook"||h==="starbook"))||h==="cardstar"||TABS.some(t=>t[0]===h)||((F.atlas||(GCH&&h===GCH.id))&&CH.some(c=>c.id===h)))return h;return "home";}
 function go(r,scrollTo){if(JB&&r!==JB.to)JB=null;pendingScroll=scrollTo||null;if(route===r&&("#"+r)===location.hash){render();return;}
@@ -729,9 +732,10 @@ function home(){
       <button class="linkbtn" data-act="editdate">修改日期</button>
       <div class="daterow" id="daterow" hidden><input type="date" id="examdate" value="${esc(examDate())}" aria-label="跑考日期"><button class="pill" data-act="savedate">儲存</button><button class="pill" data-act="resetdate">恢復預設</button></div></div>
     <div class="card stat"><div class="lab">複習進度</div><div class="num b">${doneCount()}<span style="font-size:1rem"> / ${CH.length} 章</span></div>
-      <div class="sub">${F.modes.includes("flash")?`單字卡記住 ${Object.keys(S.known).filter(k=>S.known[k]).length} / ${Object.keys(I).length}　`:""}收藏的${LBL.item}卡 ${cstarIds().length}</div>${cstarIds().length?`<button class="linkbtn" data-act="go" data-r="cardstar">看收藏的${LBL.item}卡 →</button>`:""}</div>
+      <div class="sub">${F.modes.includes("flash")?`單字卡記住 ${Object.keys(S.known).filter(k=>S.known[k]).length} / ${Object.keys(I).length}`:""}</div></div>
   </section>
   ${F.drill?practiceBox():""}
+  ${cstarBox()}
   ${F.atlas?`<section class="chlist">${CH.map((c,i)=>{const p=chProgress(c);const n=c.items.length;
     return `<button class="chcard" data-act="go" data-r="${c.id}"><span class="no">第 ${i+1} 章</span><span class="t">${esc(c.t)}</span><span class="en">${esc(c.en)}</span>
      <span class="meta"><span class="tag pg">${esc(c.pg)}</span>${n?`<span class="tag gn">${n} 種${LBL.item}</span>`:`<span class="tag gn">${c.trays.length} 個${LBL.group}</span>`}${(QZ[c.id]||[]).length?`<span class="tag hw">測驗 ${QZ[c.id].length} 題</span>`:""}${S.done[c.id]?'<span class="tag hl">已完成</span>':''}</span>
@@ -1119,13 +1123,28 @@ function starPage(){const ids=starIds(),sel=ids.filter(i=>B.sel[i]),n=sel.length
    </section>
    <small class="muted">「最近作答」：✓ 最近一次答對、✗ 最近一次答錯、— 還沒練過。取消收藏後可以按「↩ 復原」，連續取消多次可以一次一次往回復原（重新整理網頁前有效）。</small></div>`;}
 function cstarIds(){return Object.keys(S.cstar||{}).filter(i=>S.cstar[i]&&I[i]);}
-function cardStarPage(){const set=new Set(cstarIds());let n=0,body="";
-  CH.forEach((c,i)=>{const xs=c.items.filter(id=>set.has(id));if(!xs.length)return;n+=xs.length;
+/* 收藏時間：新收藏記 Date.now()；從收藏題目複製來的沿用那邊的時間；更舊的只記 true／1，當成「沒有記錄時間」 */
+const cTime=id=>{const v=S.cstar[id];return typeof v==="number"&&v>1e12?v:0;};
+function cstarSorted(){const ids=cstarIds();const pos={};CH.forEach((c,ci)=>c.items.forEach((id,k)=>{pos[id]=ci*1e5+k;}));
+  const byC=(a,b)=>(pos[a]??9e9)-(pos[b]??9e9);
+  return CS==="t"?ids.sort((a,b)=>cTime(b)-cTime(a)||byC(a,b)):ids.sort(byC);}
+const dayOf=ms=>{const d=new Date(ms);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;};
+function cstarBox(){const ids=cstarIds(),n=ids.length;
+  const last=ids.filter(cTime).sort((a,b)=>cTime(b)-cTime(a))[0];
+  return `<section class="card cbox" id="cbox"><div class="cico" aria-hidden="true">★</div>
+   <div class="pinfo"><div class="lab">${LBL.item}卡收藏</div>
+    <div class="sub">${n?`收藏了 ${n} 張${last?`　最近：${esc(NM(I[last]))}`:""}`:`還沒有收藏。在${LBL.item}卡${F.drill?"或練習答完的詳解":""}按「☆ 收藏${LBL.item}卡」就會收進來。`}</div>
+    <div class="chips" style="margin-top:10px"><button class="pill${n?' primary':''}" data-act="go" data-r="cardstar">看收藏的${LBL.item}卡 ${n}</button>${F.drill&&n?`<button class="pill" data-act="cfdrill">練習這 ${n} 張</button>`:""}</div></div></section>`;}
+function cardStarPage(){const ids=cstarSorted(),n=ids.length;let body="";
+  if(CS==="t"){let cur=null,grp=[];const flush=()=>{if(grp.length)body+=`<div class="cshead">${cur?cur+" 收藏":"較早收藏（沒有記錄時間）"}（${grp.length}）</div>`+grp.map(id=>instCard(id)).join("");grp=[];};
+    ids.forEach(id=>{const k=cTime(id)?dayOf(cTime(id)):"";if(k!==cur){flush();cur=k;}grp.push(id);});flush();}
+  else CH.forEach((c,i)=>{const xs=ids.filter(id=>c.items.includes(id));if(!xs.length)return;
     body+=`<div class="cshead">第 ${i+1} 章　${esc(c.t)}（${xs.length}）</div>`+xs.map(id=>instCard(id)).join("");});
   const u=CU.length?CU[CU.length-1]:null;
   return `<div class="stack">
    <header class="pagehead"><div class="eyebrow"><span>收藏</span><span>${n} 張</span></div><h2>${LBL.item}卡收藏</h2></header>
-   <div class="plain">在${LBL.item}卡上按「☆ 收藏${LBL.item}卡」的都在這裡，照章節排列。跑考練習詳解裡內嵌的卡、各章的卡按的是同一份；作答右上的「☆ 收藏題目」是另一份，在收藏本。</div>
+   <div class="plain">在${LBL.item}卡上按「☆ 收藏${LBL.item}卡」的都在這裡。跑考練習詳解裡內嵌的卡、各章的卡按的是同一份；作答右上的「☆ 收藏題目」是另一份，在收藏本。</div>
+   ${n?`<div class="chips"><span class="muted" style="font-size:.88rem;align-self:center">排列方式</span>${[["ch","照章節排列"],["t","照收藏時間排列（新→舊）"]].map(s=>`<button class="pill${CS===s[0]?' on':''}" data-act="csort" data-v="${s[0]}" aria-pressed="${CS===s[0]}">${s[1]}</button>`).join("")}</div>`:""}
    ${u&&I[u[0]]?`<div class="note g">剛才取消收藏了 ${NM(I[u[0]])}${CU.length>1?`（還可以再往回復原 ${CU.length-1} 次）`:""}　<button class="jump" data-act="cundo" style="min-height:44px">↩ 復原</button></div>`:""}
    ${F.drill&&n?`<div class="chips"><button class="pill primary" data-act="cfdrill">練習這 ${n} 張</button></div>`:""}
    ${body||`<div class="card muted">還沒有收藏的${LBL.item}卡。在各章的${LBL.item}卡${F.drill?"或跑考練習答完的詳解":""}按「☆ 收藏${LBL.item}卡」，就會出現在這裡。</div>`}
@@ -1222,6 +1241,7 @@ document.addEventListener("click",ev=>{try{
   else if(a==="scroll"){const el=document.getElementById(b.dataset.id);if(el){el.scrollIntoView({block:"start"});window.scrollBy(0,-70);}}
   else if(a==="cstar"){const id=b.dataset.id;if(S.cstar[id]){if(route==="cardstar")CU.push([id,S.cstar[id]]);delete S.cstar[id];toast(`已取消收藏${LBL.item}卡`);}else{S.cstar[id]=Date.now();toast(`已收藏${LBL.item}卡，可在「${LBL.item}卡收藏」查看`);}save();keepScroll(render);}
   else if(a==="cundo"){const u=CU.pop();if(u){S.cstar[u[0]]=u[1]||Date.now();save();keepScroll(render);}}
+  else if(a==="csort"){CS=b.dataset.v==="t"?"t":"ch";keepScroll(render);}
   else if(a==="cfdrill"){startRun(shuffle(cstarIds()),"收藏的"+LBL.item+"卡");}
   else if(a==="chf"){chFilter=b.dataset.f;keepScroll(render);}
   else if(a==="imgonly"){imgOnly=!imgOnly;keepScroll(render);}
