@@ -345,6 +345,11 @@ body.imgonly .inst dl,body.imgonly .inst details,body.imgonly .inst .note,body.i
 body.imgonly .inst{grid-template-columns:1fr;gap:8px}
 body.imgonly .inst .photo img{max-height:150px}
 body.imgonly .inst h3{font-size:1rem}
+.inst.emb{grid-template-columns:1fr;border-top:1.5px dashed var(--line);padding-top:12px;margin-top:12px;text-align:left;box-shadow:none}
+.embd{margin-top:8px;text-align:left}.embd>summary{min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:700;cursor:pointer;font-size:.9rem}
+.embd .inst.emb{margin-top:2px}
+.backbar{position:sticky;top:calc(62px + env(safe-area-inset-top,0px));z-index:5;align-self:flex-start;box-shadow:2px 3px 0 var(--line)}
+.cshead{font-weight:800;margin:8px 0 -4px;color:var(--muted)}
 /* 選擇題練習、必考、功能開關（模板通用） */
 .copts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .copt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;padding:11px 12px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--line);font-size:.95rem;line-height:1.55;min-height:44px}
@@ -352,7 +357,7 @@ body.imgonly .inst h3{font-size:1rem}
 .copt.ok{background:var(--green-soft);border-color:var(--green)}
 .copt.no{background:var(--red-soft);border-color:var(--red)}
 .copt .cexp{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:.86rem;color:var(--ink)}
-body.nodrill .star,body.nodrill .starb{display:none}
+body.nodrill .starb{display:none}
 body.noatlas .jump[data-act="jump"]{display:none}
 .pgrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pgbox{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}.pgbox p{margin:0 0 8px}.pgmsg{margin:10px 0 0;color:var(--good)}.pgmsg.bad{color:var(--bad)}.pgmsg button{margin-left:6px}
 .pdfask{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -465,8 +470,10 @@ function resourcesHTML(list){
 const fmt=s=>esc(s).replace(/==(.+?)==/g,'<span class="k">$1</span>');
 const plainTxt=s=>String(s).replace(/==/g,"");
 const $=s=>document.querySelector(s);
-let S={done:{},star:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:"",mask:false};
-try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&typeof r==="object")S=Object.assign(S,r);}catch(e){}
+let S={done:{},star:{},cstar:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:"",mask:false};
+/* 收藏分兩份：star＝收藏題目（跑考作答右上），cstar＝收藏教材卡（卡片上的按鈕）。舊紀錄沒有 cstar 時，從 star 複製一份，兩邊各留一份 */
+function fixC(d){if(d&&typeof d==="object"&&(!d.cstar||typeof d.cstar!=="object"))d.cstar=Object.assign({},d.star||{});return d;}
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&typeof r==="object")S=Object.assign(S,fixC(r));}catch(e){}
 if(!S.rec||typeof S.rec!=="object")S.rec={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}cloudSave();}
 try{const ns=navigator.storage;if(ns&&ns.persist&&ns.persisted)ns.persisted().then(p=>p||ns.persist()).catch(()=>{});}catch(e){} /* 申請瀏覽器不要自動清掉本機進度（GitHub Pages 版與沒登入時靠 localStorage） */
@@ -478,8 +485,8 @@ function cloudSave(){if(!DB||!UID||!SD.site.dbDoc)return;
   clearTimeout(cT);cT=setTimeout(()=>{try{fbWrite();}catch(e){}},700);}
 async function cloudInit(){try{if(!SD.site.dbDoc)return;if(!window.claude||!window.claude.use){fbInit();return;}const u=await window.claude.use("user");if(!u)return;UID=await u.id();if(!UID)return;DB=await window.claude.use("db");if(!DB)return;
   const snap=await DB.doc("data/users/"+UID+"/"+SD.site.dbDoc).get();if(!snap||!snap.exists)return;cloudMerge(snap.data());if(!(route==="drill"&&D.run))render();}catch(e){}}
-function cloudMerge(raw){const r=(JSON.parse(JSON.stringify(raw||{}))||{}).s||{};
-  ["done","star","quiz","known","rec"].forEach(k=>{S[k]=Object.assign({},r[k]||{},S[k]||{});});
+function cloudMerge(raw){const r=fixC((JSON.parse(JSON.stringify(raw||{}))||{}).s||{});
+  ["done","star","cstar","quiz","known","rec"].forEach(k=>{S[k]=Object.assign({},r[k]||{},S[k]||{});});
   if(r.tavg&&(!S.tavg||(r.tavg.n||0)>(S.tavg.n||0)))S.tavg=r.tavg;if(!S.exam&&r.exam)S.exam=r.exam;
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* ---------- 雲端同步（GitHub Pages 版）：Google 登入 → Firebase Firestore users/{uid}/sites/{dbDoc} ----------
@@ -527,7 +534,7 @@ async function fbUser(u){
     fbSay("同步中…");
     const snap=await fs.getDoc(ref);
     const prev=(()=>{try{return JSON.parse(localStorage.getItem(FB_UID_KEY)||"null")}catch(e){return null}})();
-    if(prev&&prev!==u.uid){S=Object.assign({done:{},star:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:""},{mask:S.mask});}  /* 這台裝置上次登入的是別的帳號：不把那個人的紀錄併進來 */
+    if(prev&&prev!==u.uid){S=Object.assign({done:{},star:{},cstar:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:""},{mask:S.mask});}  /* 這台裝置上次登入的是別的帳號：不把那個人的紀錄併進來 */
     try{localStorage.setItem(FB_UID_KEY,JSON.stringify(u.uid))}catch(e){}
     DB={fb:true,doc:()=>({get:async()=>{const s=await fs.getDoc(ref);return {exists:s.exists(),data:()=>s.data()}},set:o=>fs.setDoc(ref,JSON.parse(JSON.stringify(o))),del:()=>fs.deleteDoc(ref)})};
     UID=u.uid;
@@ -567,13 +574,13 @@ window.addEventListener("pagehide",()=>{fbFlush();});
 const PG_SITE=KEY,PG_BTN={p:"pill primary",s:"pill"};
 const PG_MERGE="兩邊的紀錄都留下，同一張圖取較新的那次作答（記憶曲線排程跟著它），完成標記與收藏兩邊加起來；網站上沒設考試日期時才用檔案裡的。";
 function progGet(){const o=pgClone(S);delete o.mask;return o;}
-function progCount(d){d=d||{};const c=o=>Object.keys(o||{}).length;return `${c(d.rec)} 筆練習紀錄、${c(d.star)} 個收藏`;}
-function progApply(d,mode){d=pgClone(d);const mask=S.mask;
-  if(mode==="replace"){S=Object.assign({done:{},star:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:""},d,{mask});}
-  else{["done","star","quiz","known"].forEach(k=>{S[k]=Object.assign({},d[k]||{},S[k]||{});});
+function progCount(d){d=d||{};const c=o=>Object.keys(o||{}).length;return `${c(d.rec)} 筆練習紀錄、${c(d.star)} 個收藏題目、${c(d.cstar||d.star)} 張收藏的${LBL.item}卡`;}
+function progApply(d,mode){d=fixC(pgClone(d));const mask=S.mask;
+  if(mode==="replace"){S=Object.assign({done:{},star:{},cstar:{},quiz:{},known:{},rec:{},tavg:{n:0,s:0},exam:""},d,{mask});}
+  else{["done","star","cstar","quiz","known"].forEach(k=>{S[k]=Object.assign({},d[k]||{},S[k]||{});});
     const r=Object.assign({},S.rec||{});for(const k in d.rec||{}){const a=r[k],b=d.rec[k];if(!a||((b&&b.t)||0)>((a&&a.t)||0))r[k]=b;}S.rec=r;
     if(d.tavg&&(d.tavg.n||0)>((S.tavg&&S.tavg.n)||0))S.tavg=d.tavg;if(!S.exam&&d.exam)S.exam=d.exam;}
-  ["done","star","quiz","known","rec"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={};});if(!S.tavg)S.tavg={n:0,s:0};}
+  ["done","star","cstar","quiz","known","rec"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={};});if(!S.tavg)S.tavg={n:0,s:0};}
 function progAfter(){save();render();}
 
 /* ---------- 進度備份：把進度下載成 .json 檔，上傳時選「合併」或「取代」，可復原 ---------- */
@@ -641,9 +648,11 @@ document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="pgFile"){e
 const TABS=[["home","首頁"],["key","必考"]].concat(F.drill?[["drill","跑考"]]:[],GCH?[["trays",LBL.group]]:[],CMP.length?[["cmp","對照"]]:[],MN.length?[["mn","口訣"]]:[]);
 let imgOnly=false;
 let route="home", chFilter="all", keyFilter="all", mnFilter="all", pendingScroll=null;
+let JB=null;  /* 從錯題本、收藏本、組合圖等處按「看教材卡」跳過去時，記住原本在哪，教材卡頁上方出現「← 回到…」 */
+let CU=[];   /* 教材卡收藏頁取消收藏的復原紀錄 */
 function parseHash(){const h=(location.hash||"").replace(/^#/,"");
-  if((F.drill&&(h==="wrongbook"||h==="starbook"))||TABS.some(t=>t[0]===h)||((F.atlas||(GCH&&h===GCH.id))&&CH.some(c=>c.id===h)))return h;return "home";}
-function go(r,scrollTo){pendingScroll=scrollTo||null;if(route===r&&("#"+r)===location.hash){render();return;}
+  if((F.drill&&(h==="wrongbook"||h==="starbook"))||h==="cardstar"||TABS.some(t=>t[0]===h)||((F.atlas||(GCH&&h===GCH.id))&&CH.some(c=>c.id===h)))return h;return "home";}
+function go(r,scrollTo){if(JB&&r!==JB.to)JB=null;pendingScroll=scrollTo||null;if(route===r&&("#"+r)===location.hash){render();return;}
   route=r;try{location.hash=r;}catch(e){}render();}
 window.addEventListener("hashchange",()=>{const r=parseHash();if(r!==route){route=r;render();}});
 
@@ -660,10 +669,12 @@ function img(name,eager){const d=DIM[name]||[400,300];
 function nameK(n,z){return LBL.nameOrder==="zh"?`<span class="k">${esc(z)}<span class="zh">(${esc(n)})</span></span>`:`<span class="k">${esc(n)}<span class="zh">(${esc(z)})</span></span>`;}
 function chOf(id){return CH.find(c=>c.items.includes(id));}
 function isHL(id){return !!(I[id]&&I[id].must)||Object.values(T).some(t=>t.list.some(r=>r[5]===id&&r[3]));}
-function instCard(id){const it=I[id];if(!it)return "";
+/* emb＝內嵌在跑考詳解與總檢討裡的教材卡：不放圖（題目圖答完已換成原圖）、不設錨點 */
+function cstarBtn(id){const on=!!S.cstar[id];return `<button class="star${on?' on':''}" data-act="cstar" data-id="${id}" aria-pressed="${on}">${on?'★ 已收藏':'☆ 收藏'}${LBL.item}卡</button>`;}
+function instCard(id,emb){const it=I[id];if(!it)return "";
   const hl=isHL(id);
-  return `<article class="card inst${hl?' must':''}" id="i-${id}">
-    <button class="photo" data-act="zoom" data-img="${it.orig||it.img}" data-cap="${NM(it)}" aria-label="放大圖片">${img(it.orig||it.img)}</button>
+  return `<article class="${emb?'inst emb':'card inst'}${hl?' must':''}"${emb?'':` id="i-${id}"`}>
+    ${emb?'':`<button class="photo" data-act="zoom" data-img="${it.orig||it.img}" data-cap="${NM(it)}" aria-label="放大圖片">${img(it.orig||it.img)}</button>`}
     <div>
       <h3>${hl?'<span class="st" title="講義有標記">★</span> ':''}${nameK(it.n,it.z)}</h3>
       <div class="row">${it.must?`<span class="tag hl">必考${it.must===true?"":"・"+esc(it.must)}</span>`:''}${(it.tags||[]).filter(k=>TAGD[k]).map(k=>`<span class="tag src">${esc(TAGD[k].label||k)}</span>`).join("")}${hl&&!it.must?'<span class="tag hl">講義清單有螢光筆</span>':''}${it.hw?'<span class="tag hw">有手寫註記</span>':''}<span class="tag pg">p.${it.p}${it.pp?`（印 ${it.pp}）`:""}</span></div>
@@ -672,7 +683,7 @@ function instCard(id){const it=I[id];if(!it)return "";
       ${it.hw?`<div class="note b"><b>講義手寫：</b>${esc(it.hw)}</div>`:''}
       ${it.warn?`<div class="note"><b>留意：</b>${esc(it.warn)}</div>`:''}
       ${it.ef||it.ec?`<details><summary>看講義英文原文</summary>${it.ef?`<p><b>Function:</b> ${esc(it.ef)}</p>`:""}${it.ec?`<p><b>Characteristics:</b> ${esc(it.ec)}</p>`:""}</details>`:""}
-      <button class="star${S.star[id]?' on':''}" data-act="star" data-id="${id}">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>
+      ${cstarBtn(id)}
     </div></article>`;}
 function mnCard(m){return `<div class="mn" id="${m.id}"><div class="h"><span>口訣｜${fmt(m.topic).replace(/<span class="k">|<\/span>/g,"")}</span><span>自編</span></div>
   <div class="m">${esc(m.mn)}</div><div class="a">${fmt(m.ans)}</div></div>`;}
@@ -718,7 +729,7 @@ function home(){
       <button class="linkbtn" data-act="editdate">修改日期</button>
       <div class="daterow" id="daterow" hidden><input type="date" id="examdate" value="${esc(examDate())}" aria-label="跑考日期"><button class="pill" data-act="savedate">儲存</button><button class="pill" data-act="resetdate">恢復預設</button></div></div>
     <div class="card stat"><div class="lab">複習進度</div><div class="num b">${doneCount()}<span style="font-size:1rem"> / ${CH.length} 章</span></div>
-      <div class="sub">單字卡記住 ${Object.keys(S.known).filter(k=>S.known[k]).length} / ${Object.keys(I).length}　收藏 ${Object.keys(S.star).filter(k=>S.star[k]).length}</div></div>
+      <div class="sub">${F.modes.includes("flash")?`單字卡記住 ${Object.keys(S.known).filter(k=>S.known[k]).length} / ${Object.keys(I).length}　`:""}收藏的${LBL.item}卡 ${cstarIds().length}</div>${cstarIds().length?`<button class="linkbtn" data-act="go" data-r="cardstar">看收藏的${LBL.item}卡 →</button>`:""}</div>
   </section>
   ${F.drill?practiceBox():""}
   ${F.atlas?`<section class="chlist">${CH.map((c,i)=>{const p=chProgress(c);const n=c.items.length;
@@ -742,14 +753,15 @@ function quizBlock(c){const qs=QZ[c.id]||[];if(!qs.length)return `<section class
 function chapter(c){const idx=CH.indexOf(c);
   let items=c.items;
   if(chFilter==="hl")items=items.filter(i=>isHL(i)||I[i].hw);
-  if(chFilter==="star")items=items.filter(i=>S.star[i]);
+  if(chFilter==="star")items=items.filter(i=>S.cstar[i]);
   const mns=id=>MN.filter(m=>m.ch===c.id&&m.after===id).map(mnCard).join("");
+  const back=JB&&JB.to===c.id?`<button class="pill backbar" data-act="jback">← 回到${esc(routeTitle(JB.r))}</button>`:"";
   const body=items.map(id=>instCard(id)+mns(id)+(DGAFTER[id]?DG[DGAFTER[id]]:"")).join("");
   const trays=c.trays.map(id=>trayCard(id)+mns(id)).join("");
-  return `<div class="stack">
+  return `<div class="stack">${back}
    <header class="pagehead"><div class="eyebrow"><span>第 ${idx+1} 章</span><span>${esc(c.pg)}</span></div><h2>${esc(c.t)}</h2><div class="en">${esc(c.en)}</div></header>
    <div class="plain"><b>白話說</b>　${esc(c.plain)}</div>
-   ${c.items.length?`<div class="chips" role="group" aria-label="篩選">${[["all","全部"],["hl","講義有標記"],["star","收藏"]].map(f=>`<button class="pill${chFilter===f[0]?' on':''}" data-act="chf" data-f="${f[0]}">${f[1]}</button>`).join("")}<button class="pill${imgOnly?' on':''}" data-act="imgonly" aria-pressed="${imgOnly}">${imgOnly?'只看圖：開':'只看圖'}</button></div>`:''}
+   ${c.items.length?`<div class="chips" role="group" aria-label="篩選">${[["all","全部"],["hl","講義有標記"],["star","收藏的卡"]].map(f=>`<button class="pill${chFilter===f[0]?' on':''}" data-act="chf" data-f="${f[0]}">${f[1]}</button>`).join("")}<button class="pill${imgOnly?' on':''}" data-act="imgonly" aria-pressed="${imgOnly}">${imgOnly?'只看圖：開':'只看圖'}</button></div>`:''}
    ${body||(c.items.length?'<div class="card muted">這個篩選下沒有'+LBL.item+'。</div>':'')}
    ${trays}
    ${quizBlock(c)}
@@ -1024,13 +1036,13 @@ function drillQuiz(){const r=D.run,cur=r.q[r.i],it=I[cur.id],n=r.q.length,last=r
   else{const p=S.rec[RK(cur.id)];
     body=`<div class="vrow"><div class="verdict ${cur.ok?'ok':'no'}">${cur.ok?'答對了！':'答錯了'}</div><button class="pill primary" data-act="dnext">${last?'看結果':'下一題 →'}</button></div>
      <div class="row sched" id="nextdue"><span>下次複習：<b>${dueLabel(effDue(cur.id))}</b>${cur.g?'（用猜的，當成答錯）':cur.ok?(p&&p.sl?'（這題答得比較久，間隔縮短）':''):'（已進錯題本）'}</span>${cur.ok?`<button class="pill sm${cur.g?' on':''}" data-act="dguess" aria-pressed="${!!cur.g}">🎲 用猜的</button>`:''}</div>
-     ${D.mode==="choice"?choiceHTML(it,cur,true):""}${answerHTML(it)}
-     <div class="row"><button class="pill out sm" data-act="dx" data-id="${cur.id}">輸出這題（可複製文字）</button><button class="jump" data-act="jump" data-id="${cur.id}">看${LBL.item}卡</button></div>${xbox(r.x[cur.id],"x-"+cur.id)}`;}
+     ${D.mode==="choice"?choiceHTML(it,cur,true):""}${instCard(cur.id,1)||answerHTML(it)}
+     <div class="row"><button class="pill out sm" data-act="dx" data-id="${cur.id}">輸出這題（可複製文字）</button></div>${xbox(r.x[cur.id],"x-"+cur.id)}`;}
   return `<div class="stack dp">
    <div class="rail"><div class="spread"><span class="mono muted">${r.i+1} / ${n}・第 ${chNo(cur.id)} 章${r.label?'・'+esc(r.label):''}</span><button class="ghost" data-act="dquit">結束並檢討</button></div>
      <div class="dots" role="navigation" aria-label="題目進度，點選可跳到該題">${dots}</div></div>
    <section class="card tape drillcard">
-     <div class="spread"><span class="clock" id="elapsed">⏱ ${cur.flip?'作答時間':'作答中'} ${fmtMs(cur.ms)}</span><span class="row">${D.sec&&!cur.flip?`<span class="mono muted" id="tleft">剩 ${D.sec} 秒</span>`:''}<button class="pill sm starb${S.star[cur.id]?' on':''}" data-act="dstar" data-id="${cur.id}" aria-pressed="${!!S.star[cur.id]}">${S.star[cur.id]?'★ 已收藏':'☆ 收藏'}</button></span></div>
+     <div class="spread"><span class="clock" id="elapsed">⏱ ${cur.flip?'作答時間':'作答中'} ${fmtMs(cur.ms)}</span><span class="row">${D.sec&&!cur.flip?`<span class="mono muted" id="tleft">剩 ${D.sec} 秒</span>`:''}<button class="pill sm starb${S.star[cur.id]?' on':''}" data-act="dstar" data-id="${cur.id}" aria-pressed="${!!S.star[cur.id]}">${S.star[cur.id]?'★ 已收藏題目':'☆ 收藏題目'}</button></span></div>
      ${D.sec&&!cur.flip?'<div class="timer"><i id="tbar"></i></div>':''}
      <div class="qhead"><span class="qno">${String(r.i+1).padStart(2,"0")}</span><div class="qtx">${tagsOf(cur.id).length?`<div class="row qsrc">${tagSpans(cur.id)}</div>`:''}<b>${esc(D.mode==="choice"&&it.mc&&it.mc.q||LBL.question||"這是什麼？")}</b></div></div>
      ${(()=>{const im=cur.flip&&it.orig?it.orig:it.img;return `<button class="photo" data-act="zoom" data-img="${im}" data-cap="跑考練習" aria-label="放大圖片">${img(im,1)}</button>${cur.flip&&it.orig?'<div class="muted" style="font-size:.82rem;text-align:center">作答前遮住了圖上的標註，這是原圖</div>':''}`;})()}
@@ -1046,7 +1058,8 @@ function drillReview(){const r=D.run,L=r.q.filter(x=>x.ok!=null),right=L.filter(
      <span class="verdict ${x.ok?'ok':'no'}">${x.ok?'✓ 答對':'✗ 答錯'}</span>
      <button class="photo sm" data-act="zoom" data-img="${it.orig||it.img}" data-cap="${NM(it)}" aria-label="放大圖片">${img(it.orig||it.img)}</button>
      ${answerHTML(it)}
-     <div class="row"><button class="pill out sm" data-act="dx" data-id="${x.id}">輸出這題（可複製文字）</button><button class="jump" data-act="jump" data-id="${x.id}">看${LBL.item}卡</button></div>${xbox(r.x[x.id],"x-"+x.id)}</section>`;}).join("");
+     ${I[x.id]?`<details class="embd"><summary>看${LBL.item}卡（可收藏）</summary>${instCard(x.id,1)}</details>`:""}
+     <div class="row"><button class="pill out sm" data-act="dx" data-id="${x.id}">輸出這題（可複製文字）</button></div>${xbox(r.x[x.id],"x-"+x.id)}</section>`;}).join("");
   return `<div class="stack dp"><section class="card tape"><h3><span class="mk">這一輪的總檢討</span></h3>
     <div class="scorecard">${ringSVG(right,null,L.length,`<b>${pct}%</b><span>答對 ${right}/${L.length}</span>`,1)}<div class="ub">${ub||'<span class="muted">這一輪還沒有作答。</span>'}</div></div>
     <div class="mono muted" id="runtime" style="font-size:.88rem">⏱ 這輪總時間 ${fmtMs(tot)}${L.length?`　平均每題 ${Math.round(tot/L.length/100)/10} 秒`:''}</div></section>
@@ -1102,9 +1115,21 @@ function starPage(){const ids=starIds(),sel=ids.filter(i=>B.sel[i]),n=sel.length
    ${xbox(B.out,"bouttxt")}
    <section class="card" style="padding:0;overflow:hidden">
     ${ids.length?`<div class="tablebox"><table class="wtable">${bookHead("b",ids,sel,["","章節",LBL.item,"錯的次數","最近作答"])}<tbody>${bookRows("b",ids,B.sel,B.sort==="ch",cells)}</tbody></table></div>`
-     :`<p class="muted" style="padding:20px;margin:0">還沒有收藏。在跑考練習作答時按右上的「☆ 收藏」，或在各章的${LBL.item}卡按「☆ 收藏」，答對的也可以收藏，收藏的${LBL.item}會出現在這裡。</p>`}
+     :`<p class="muted" style="padding:20px;margin:0">還沒有收藏題目。在跑考練習作答時按右上的「☆ 收藏題目」，答對的也可以收藏，收藏的題目會出現在這裡。${LBL.item}卡上的「☆ 收藏${LBL.item}卡」是另一份，到「${LBL.item}卡收藏」查看。</p>`}
    </section>
    <small class="muted">「最近作答」：✓ 最近一次答對、✗ 最近一次答錯、— 還沒練過。取消收藏後可以按「↩ 復原」，連續取消多次可以一次一次往回復原（重新整理網頁前有效）。</small></div>`;}
+function cstarIds(){return Object.keys(S.cstar||{}).filter(i=>S.cstar[i]&&I[i]);}
+function cardStarPage(){const set=new Set(cstarIds());let n=0,body="";
+  CH.forEach((c,i)=>{const xs=c.items.filter(id=>set.has(id));if(!xs.length)return;n+=xs.length;
+    body+=`<div class="cshead">第 ${i+1} 章　${esc(c.t)}（${xs.length}）</div>`+xs.map(id=>instCard(id)).join("");});
+  const u=CU.length?CU[CU.length-1]:null;
+  return `<div class="stack">
+   <header class="pagehead"><div class="eyebrow"><span>收藏</span><span>${n} 張</span></div><h2>${LBL.item}卡收藏</h2></header>
+   <div class="plain">在${LBL.item}卡上按「☆ 收藏${LBL.item}卡」的都在這裡，照章節排列。跑考練習詳解裡內嵌的卡、各章的卡按的是同一份；作答右上的「☆ 收藏題目」是另一份，在收藏本。</div>
+   ${u&&I[u[0]]?`<div class="note g">剛才取消收藏了 ${NM(I[u[0]])}${CU.length>1?`（還可以再往回復原 ${CU.length-1} 次）`:""}　<button class="jump" data-act="cundo" style="min-height:44px">↩ 復原</button></div>`:""}
+   ${F.drill&&n?`<div class="chips"><button class="pill primary" data-act="cfdrill">練習這 ${n} 張</button></div>`:""}
+   ${body||`<div class="card muted">還沒有收藏的${LBL.item}卡。在各章的${LBL.item}卡${F.drill?"或跑考練習答完的詳解":""}按「☆ 收藏${LBL.item}卡」，就會出現在這裡。</div>`}
+  </div>`;}
 function practiceBox(){const tot=allIds().length,done=allIds().filter(i=>S.rec[RK(i)]).length,good=allIds().filter(i=>S.rec[RK(i)]&&S.rec[RK(i)].l===1&&!S.rec[RK(i)].g).length;
   const nDue=dueSet().length,nW=wrongSet().length,nS=starSet().length;
   return `<section class="card pbox" id="pbox">${ringSVG(done,good,tot,`<b>${done}</b><span>/ ${tot}</span>`)}
@@ -1114,9 +1139,9 @@ function practiceBox(){const tot=allIds().length,done=allIds().filter(i=>S.rec[R
 
 /* ---------- 外框 ---------- */
 const root=document.createElement("div");root.id="app";document.body.appendChild(root);
+function routeTitle(r){const c=CH.find(x=>x.id===r);return c?c.t:r==="wrongbook"?"錯題本":r==="starbook"?"收藏本":r==="cardstar"?LBL.item+"卡收藏":(TABS.find(t=>t[0]===r)||TABS[0])[1];}
 function shell(){
-  const c=CH.find(x=>x.id===route);
-  const title=c?c.t:route==="wrongbook"?"錯題本":route==="starbook"?"收藏本":(TABS.find(t=>t[0]===route)||TABS[0])[1];
+  const title=routeTitle(route);
   root.innerHTML=`<header class="top"><div class="top-in">
     ${route!=="home"?'<button class="ibtn" data-act="go" data-r="home" aria-label="回首頁">← 首頁</button>':''}
     <div class="top-title">${route==="home"?esc(SD.site.topTitle||SD.site.h1):esc(title)}</div>
@@ -1126,13 +1151,13 @@ function shell(){
      <div class="cd">距離跑考 ${cdText()}${cdUnit()}</div>
      <button data-act="go" data-r="home" class="${route==="home"?'on':''}">首頁</button>
      ${F.atlas?`<div class="sec">章節</div>${CH.map((x,i)=>`<button data-act="go" data-r="${x.id}" class="${route===x.id||(GCH&&x.id===GCH.id&&route==="trays")?'on':''}">${i+1}. ${esc(x.t)}${S.done[x.id]?' ✓':''}</button>`).join("")}`:""}
-     <div class="sec">複習工具</div>${[["key","講義標記（必考）"],["drill","跑考練習"],["wrongbook","錯題本"],["starbook","收藏本"],["mn","口訣總表"],["cmp","易混淆對照"]].filter(t=>(F.drill||!["drill","wrongbook","starbook"].includes(t[0]))&&(t[0]!=="mn"||MN.length)&&(t[0]!=="cmp"||CMP.length)).map(t=>`<button data-act="go" data-r="${t[0]}" class="${route===t[0]?'on':''}">${t[1]}</button>`).join("")}
+     <div class="sec">複習工具</div>${[["key","講義標記（必考）"],["drill","跑考練習"],["wrongbook","錯題本"],["starbook","收藏本"],["cardstar",LBL.item+"卡收藏"],["mn","口訣總表"],["cmp","易混淆對照"]].filter(t=>(F.drill||!["drill","wrongbook","starbook"].includes(t[0]))&&(t[0]!=="mn"||MN.length)&&(t[0]!=="cmp"||CMP.length)).map(t=>`<button data-act="go" data-r="${t[0]}" class="${route===t[0]?'on':''}">${t[1]}</button>`).join("")}
    </nav><main class="wrap" id="main"></main></div>
    <nav class="tabs" aria-label="分頁" style="--tabs:${TABS.length}">${TABS.map(t=>`<button data-act="go" data-r="${t[0]}" class="${route===t[0]||(t[0]==="trays"&&GCH&&route===GCH.id)||(t[0]==="drill"&&(route==="wrongbook"||route==="starbook"))?'on':''}">${t[1]}</button>`).join("")}</nav>`;}
 function render(){
   stopTimer();
   document.body.classList.toggle("mask",!!S.mask);
-  document.body.classList.toggle("imgonly",imgOnly);
+  document.body.classList.toggle("imgonly",imgOnly&&CH.some(x=>x.id===route));  /* 只看圖只套在章節頁，不影響跑考詳解裡的卡 */
   document.body.classList.toggle("nodrill",!F.drill);document.body.classList.toggle("noatlas",!F.atlas);
   shell();
   const c=CH.find(x=>x.id===route);
@@ -1143,6 +1168,7 @@ function render(){
   else if(route==="drill")h=drillPage();
   else if(route==="wrongbook")h=wrongPage();
   else if(route==="starbook")h=starPage();
+  else if(route==="cardstar")h=cardStarPage();
   else if(route==="cmp")h=cmpPage();
   else if(route==="mn")h=mnPage();
   else h=home();
@@ -1189,11 +1215,14 @@ document.addEventListener("click",ev=>{try{
   else if(a==="mask"){S.mask=!S.mask;save();keepScroll(render);}
   else if(a==="search")openSearch();
   else if(a==="sclose")closeSearch();
-  else if(a==="jump"){closeSearch();closeLB();const id=b.dataset.id,c=chOf(id);chFilter="all";go(c.id,"i-"+id);}
+  else if(a==="jump"){closeSearch();closeLB();const id=b.dataset.id,c=chOf(id);chFilter="all";JB={r:route,y:window.scrollY,to:c.id};go(c.id,"i-"+id);}
+  else if(a==="jback"){const j=JB;JB=null;if(!j)return;if(route!==j.r){route=j.r;try{location.hash=j.r;}catch(e){}}render();window.scrollTo(0,j.y);}
   else if(a==="gotray"){closeSearch();go("trays",b.dataset.id);}
   else if(a==="gomn"){closeSearch();mnFilter="all";go("mn",b.dataset.id);}
   else if(a==="scroll"){const el=document.getElementById(b.dataset.id);if(el){el.scrollIntoView({block:"start"});window.scrollBy(0,-70);}}
-  else if(a==="star"){const id=b.dataset.id;if(S.star[id])delete S.star[id];else S.star[id]=Date.now();save();keepScroll(render);}
+  else if(a==="cstar"){const id=b.dataset.id;if(S.cstar[id]){if(route==="cardstar")CU.push([id,S.cstar[id]]);delete S.cstar[id];toast(`已取消收藏${LBL.item}卡`);}else{S.cstar[id]=Date.now();toast(`已收藏${LBL.item}卡，可在「${LBL.item}卡收藏」查看`);}save();keepScroll(render);}
+  else if(a==="cundo"){const u=CU.pop();if(u){S.cstar[u[0]]=u[1]||Date.now();save();keepScroll(render);}}
+  else if(a==="cfdrill"){startRun(shuffle(cstarIds()),"收藏的"+LBL.item+"卡");}
   else if(a==="chf"){chFilter=b.dataset.f;keepScroll(render);}
   else if(a==="imgonly"){imgOnly=!imgOnly;keepScroll(render);}
   else if(a==="keyf"){keyFilter=b.dataset.f;keepScroll(render);}
@@ -1248,7 +1277,7 @@ document.addEventListener("click",ev=>{try{
   else if(a==="dguess"){const cur=curQ(),p=cur&&S.rec[RK(cur.id)];if(!cur||!cur.ok||!p)return;
     if(!cur.g){cur.prev={iv:p.iv,due:p.due};p.iv=0;p.due=twToday()+1;p.g=1;cur.g=true;}
     else{p.iv=cur.prev.iv;p.due=cur.prev.due;p.g=0;cur.g=false;}save();keepScroll(render);}
-  else if(a==="dstar"){const id=b.dataset.id;if(S.star[id]){delete S.star[id];toast("已取消收藏");}else{S.star[id]=Date.now();toast("已收藏，可在收藏本查看");}save();keepScroll(render);}
+  else if(a==="dstar"){const id=b.dataset.id;if(S.star[id]){delete S.star[id];toast("已取消收藏題目");}else{S.star[id]=Date.now();toast("已收藏題目，可在收藏本查看");}save();keepScroll(render);}
   else if(a==="dx"){const t=outText([b.dataset.id]);D.run.x[b.dataset.id]=t;keepScroll(render);copyText(t);}
   else if(a==="dpdfround"){const ids=D.run.q.filter(x=>x.ok===false).map(x=>x.id);pdfExport(pdfBlocksI(ids),"這輪錯題",b);}
   else if(a==="wpdf"){const ids=wrongIds().filter(i=>W.sel[i]);if(!ids.length){toast("先勾選要輸出的"+LBL.item+"");return;}pdfExport(pdfBlocksI(ids),"錯題本",b);}
