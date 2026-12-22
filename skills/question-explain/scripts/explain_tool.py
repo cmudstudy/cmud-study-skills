@@ -23,6 +23,7 @@
      - 章節：不寫進題庫。給 --map 時更新那張章節題目對照表（沒有就新建）：同一題以工作檔為準，
        x.inRange 是 false 的列進「範圍外」。
      - 詳解（mode full）：寫進 expl（e、k、t、n、as、by、at），同一題舊的詳解直接覆蓋。
+     - 寫進題庫的文字裡，講義代號（L03）一律換成講義名稱（照 lectures）；Word 照舊用代號。
      - 寫完自動跑同資料夾的 validate_bank.py --fix-index。
 
   4. 排 Word 並轉 PDF：
@@ -271,6 +272,30 @@ def cmd_check(a):
 
 # ---------- writeback ----------
 
+RE_LCODE = re.compile(r'(?<![A-Za-z0-9\-])(L\d{2})(?:-(\d))?(?!\d)')
+
+
+def plain_src(o, lec):
+    """講義代號（L03）換成講義名稱：代號明年可能換，題庫只留名稱與頁碼。字串、陣列、物件都可以。"""
+    if isinstance(o, list):
+        return [plain_src(x, lec) for x in o]
+    if isinstance(o, dict):
+        return {k: plain_src(v, lec) for k, v in o.items()}
+    if not isinstance(o, str):
+        return o
+
+    def rep(m):
+        name = (lec.get(m.group(1)) or '').strip()
+        if not name:
+            return m.group(0)
+        return '「%s」%s' % (name, '第 %s 份' % m.group(2) if m.group(2) else '')
+    for c, name in lec.items():  # 「L03 Pharmacokinetics p.12」本來就寫了名稱：只拿掉代號
+        if name:
+            o = re.sub(r'(?<![A-Za-z0-9\-])%s\s+(?=%s)' % (re.escape(c), re.escape(name)), '', o)
+    o = re.sub(r'(?<=[\u3000-\u9fff\uff00-\uffef]) (?=L\d{2}(?!\d))', '', o)
+    return re.sub(r'(」) (?=p\.)', r'\1', RE_LCODE.sub(rep, o))
+
+
 def expl_of(q, sheet, by):
     x = q.get('x') or {}
     if q['type'] == 'mc':
@@ -297,6 +322,8 @@ def expl_of(q, sheet, by):
         cn = '同觀念：' + '；'.join('%s%s' % (disp_id(c['id'], sheet.get('codeNames')),
                                             ('（%s）' % c['diff']) if c.get('diff') else '') for c in concept)
         n = (n + ' ' + cn).strip()
+    lec = sheet.get('lectures') or {}
+    e, k, n = plain_src(e, lec), plain_src(k, lec), plain_src(n, lec)
     ex = {'e': e, 't': list(x.get('topics') or []), 'n': n, 'as': q.get('ansFrom'), 'by': by, 'at': TODAY}
     if k:
         ex['k'] = k
@@ -343,15 +370,16 @@ def cmd_writeback(a):
             continue
         dirty = False
         diff_note = ''
+        why = plain_src((q.get('x') or {}).get('why', '') or '', lec).strip()
         if bq.get('ansFrom') == 'pending' or (not same_answer(bq, q) and bq.get('ansFrom') in (None, '')):
             if q['type'] == 'mc':
                 bq['a'] = list(q.get('a') or [])
             else:
-                bq['ans'] = q.get('ans')
+                bq['ans'] = plain_src(q.get('ans'), lec)
                 bq['kw'] = list(q.get('kw') or [])
             bq['ansFrom'] = q.get('ansFrom')
             if q.get('ansFrom') == 'self':
-                add = '答案依講義判斷（%s）：%s' % (by, (q.get('x') or {}).get('why', '').strip())
+                add = '答案依講義判斷（%s）：%s' % (by, why)
                 bq['note'] = (bq.get('note', '') + ' ' + add).strip()
             stat['答案補上'] += 1
             dirty = True
@@ -359,7 +387,7 @@ def cmd_writeback(a):
             shown = '、'.join(q.get('a') or []) if q['type'] == 'mc' else '；'.join(q.get('ans') or [])
             old = '、'.join(bq.get('a') or []) if q['type'] == 'mc' else '；'.join(bq.get('ans') or [])
             diff_note = '⚠️ 依講義判斷答案為 %s（題庫答案 %s，來源 %s）：%s' % (
-                shown, old or '無', bq.get('ansFrom'), (q.get('x') or {}).get('why', ''))
+                shown, old or '無', bq.get('ansFrom'), why)
             notes.append('%s 答案不同，沒改題庫答案：工作檔 %s、題庫 %s' % (q['id'], shown, old))
             stat['答案不同未改'] += 1
         ch = q.get('chapters') or []

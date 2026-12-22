@@ -18,7 +18,7 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
      用 paper_to_bank.py 放進題庫並過 validate_bank.py；五個技能（三個網站技能、question-to-word、question-bank）的 scripts/pdf_figs.py 逐字相同
      question-to-word 與 question-bank 的 scripts/scan_tools.py 逐字相同
   9. question-explain：範例工作檔過 check、排得出 Word；拿題庫範例試寫回（答案待定的題目補上答案、
-     詳解寫進 expl、章節只進對照表不進題庫）並過 validate_bank.py；它的 scripts/validate_bank.py、
+     詳解寫進 expl 且不帶講義代號、章節只進對照表不進題庫）並過 validate_bank.py；它的 scripts/validate_bank.py、
      scripts/chapter_map.py 和 question-bank 的逐字相同
  10. 章節題目對照表：範例表過 chapter_map.py check；query_bank.py 依表篩章節、to-site 對到單元；
      writeback 不把網站單元寫進題庫
@@ -308,6 +308,8 @@ else:
         if code or q.get('a') != ['B'] or q.get('ansFrom') != 'self' or not q.get('expl') \
                 or q.get('chapters') or q.get('mainChapter') or q['expl'].get('by') != 'question-explain-1151':
             msgs.append('寫回題庫結果不對：' + out)
+        if re.search(r'L\d\d', _json.dumps([x.get('expl') for x in d['questions']] + [q.get('note')], ensure_ascii=False)):
+            msgs.append('寫回題庫的詳解還有講義代號')
         if not os.path.exists(cm) or '## L01' not in open(cm, encoding='utf-8').read():
             msgs.append('章節沒有寫進對照表：' + out)
         if msgs:

@@ -141,6 +141,7 @@ question-bank/
   - `t`：可省，相關觀念卡 key 陣列。
   - `n`：可省，附註；以「⚠️」開頭表示依講義改了答案。
   - `as`：答案來源，寫成 `ansFrom` 的值（`official`、`notes`、`self`…）。
+- 文字裡提到講義時寫講義名稱與頁碼（「抗細菌藥物」p.12），**不寫 L12 這種代號**（2026-12-23 起，有寫會 ⚠️）；`note`、`ans`、觀念卡也一樣。
 - `t` 的觀念卡存在 index.json 的 `topics`。
 - `by`：寫這份詳解的人是誰——`question-explain` 寫的寫 `question-explain-<講義學期>`（例 `question-explain-1151`）；使用者要求從網站收回來的寫網站資料夾名＋學期（例 `pharm-b1-final-quiz-1151`）。`at`：寫回日期。
 - 同一題重寫詳解時，以**較新講義**寫的為準，直接覆蓋，舊版留在 git 歷史。

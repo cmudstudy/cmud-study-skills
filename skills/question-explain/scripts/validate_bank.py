@@ -58,6 +58,9 @@ def load(path):
         return None
 
 
+LCODE = re.compile(r'(?<![A-Za-z0-9\-])L\d{2}(?:-\d)?(?!\d)')
+
+
 def check_question(qq, paper, subj_dir, topics, where, seen):
     qid = qq.get('id')
     w = '%s %s' % (where, qid or '(沒有 id)')
@@ -161,6 +164,8 @@ def check_question(qq, paper, subj_dir, topics, where, seen):
             warn(w, 'fill 寫的 %r 在題幹與選項裡找不到' % fl['text'])
     if qq.get('chapters') or qq.get('mainChapter'):
         err(w, '題庫不標章節：chapters 要是 []、mainChapter 要是 null，章節寫進章節題目對照表')
+    if LCODE.search(json.dumps([qq.get('note'), qq.get('ans'), qq.get('expl')], ensure_ascii=False)):
+        warn(w, '詳解或註記寫了講義代號（L03 這種），代號明年可能換，請改成講義名稱')
     same = qq.get('same', [])
     if not isinstance(same, list) or qid in same:
         err(w, 'same 要是陣列，而且不能列自己')
