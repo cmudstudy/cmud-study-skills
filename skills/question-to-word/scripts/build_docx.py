@@ -355,7 +355,10 @@ def main():
         tail = [('img', im) for im in stem_imgs]
         if q['type'] == 'mc' and not shared:
             tail += [('opt', (i, o)) for i, o in enumerate(opts)]
-            if not opts:
+            if str(q.get('flag') or '').startswith('缺選項'):
+                # 缺選項（只有題幹）：題幹下註明，讀回題庫時這行不算題幹
+                tail.append(('txt', '【原卷選項遺失，見最後一頁「原卷缺漏」】'))
+            elif not opts:
                 todo('第 %s 題是選擇題但沒有選項' % no)
             elif len(opts) > 5:
                 todo('第 %s 題有 %d 個選項，Word 只標到 (E)' % (no, len(opts)))
@@ -366,6 +369,8 @@ def main():
             keep = j < len(tail) - 1 or in_group_next
             if t == 'img':
                 add_image(doc, v, roots, no, keep)
+            elif t == 'txt':
+                add_text(para(doc, keep, 1.0), v)
             else:
                 add_text(para(doc, keep, 1.0), '(%s) %s' % (LETTERS[v[0]] if v[0] < 5 else '?', v[1]))
 

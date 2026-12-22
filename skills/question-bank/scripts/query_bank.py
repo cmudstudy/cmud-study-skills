@@ -43,6 +43,8 @@ to-site 做的事（輸出 JSON 給 exam-quiz-site 合併進 data.json，不會�
   - img（at stem／options）轉成 data URI 放 img，at answer 放 ansImg；一律縮到寬 600px 的 JPEG。
   - 一併輸出 papers（含 raw）、yearLabels 草稿、用到的 topics。
   - 被篩掉的題目不會出現在 excluded：excluded 要照網站範圍自己判斷後寫。
+  - 缺選項的題目（flag 以「缺選項」開頭：只有題幹、選項遺失）不放進 qs，另外列在 noOptions
+    （出處 → 「原卷缺選項，只有題幹：題幹」），網站把它寫進 excluded，同學在收錄情形看得到題幹。
 
 writeback 做的事：
   - 網站每題有 e 的，寫進題庫 src[0] 那題的 expl（by＝--site 或網站 storageKey，at＝今天）。
@@ -229,6 +231,9 @@ def cmd_to_site(a):
     out_id = lambda b: rev.get(b, b)
     picked = [q['id'] for d, f, P, q in all_questions(subj) if match(P, q, flt)]
     pickset = set(picked)
+    flt_all = dict(flt, **{'--with-flag': True})
+    noopt = {out_id(q['id']): '原卷缺選項，只有題幹：' + q['q'] for d, f, P, q in all_questions(subj)
+             if str(q.get('flag') or '').startswith('缺選項') and match(P, q, flt_all)}
     # 依 same 分群（只在篩到的題目之間合併）
     seen, groups = set(), []
     for qid in picked:
@@ -317,12 +322,14 @@ def cmd_to_site(a):
             item.setdefault('ansImg' if im['at'] == 'answer' else 'img', []).append(uri)
         qs.append(item)
     res = {'qs': qs, 'papers': papers, 'yearLabels': ylabels, 'topics': topics,
-           'needExpl': need, 'noUnit': nounit, 'needAnswer': noans}
+           'needExpl': need, 'noUnit': nounit, 'needAnswer': noans, 'noOptions': noopt}
     json.dump(res, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('篩到 %d 題，合併成 %d 題 → %s' % (len(picked), len(qs), out))
     print('還沒有詳解：%d 題；對不到單元：%d 題%s' % (len(need), len(nounit), ('（' + '、'.join(nounit[:20]) + '）') if nounit else ''))
     if noans:
         print('題庫還沒有答案（要先依講義定答案）：%d 題（%s）' % (len(noans), '、'.join(noans[:20])))
+    if noopt:
+        print('缺選項、只列題幹（寫進網站 excluded）：%d 題（%s）' % (len(noopt), '、'.join(list(noopt)[:20])))
 
 
 def read_site(path):

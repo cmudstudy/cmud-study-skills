@@ -84,7 +84,15 @@ def check_question(qq, paper, subj_dir, chapters, topics, where, seen):
             if k in qq:
                 err(w, '選擇題不能有 %s' % k)
         o = qq.get('o')
-        if not isinstance(o, list) or not 2 <= len(o) <= 5 or not all(isinstance(x, str) and x.strip() for x in o):
+        no_opts = isinstance(qq.get('flag'), str) and qq['flag'].startswith('缺選項')
+        if no_opts:
+            # 只有題幹、選項遺失（或只剩部分選項）：o 可以是 0–5 個，答案留空、ansFrom 是 missing
+            if not isinstance(o, list) or len(o) > 5 or not all(isinstance(x, str) and x.strip() for x in o):
+                err(w, '缺選項的題目 o 要是 0–5 個非空字串（選項全遺失給 []）')
+                o = o if isinstance(o, list) else []
+            if qq.get('a') or qq.get('ansFrom') != 'missing':
+                err(w, '缺選項的題目 a 要是 []、ansFrom 要是 missing')
+        elif not isinstance(o, list) or not 2 <= len(o) <= 5 or not all(isinstance(x, str) and x.strip() for x in o):
             err(w, 'o（選項）要是 2–5 個非空字串')
             o = o if isinstance(o, list) else []
         if len(set(o)) != len(o):

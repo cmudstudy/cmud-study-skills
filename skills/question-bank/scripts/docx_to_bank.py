@@ -321,11 +321,17 @@ def main():
         g = groups.get(c['group']) if c['group'] else None
         opts = c['o'] or (list(g['o']) if g else [])
         n0 = int(no) if re.fullmatch(r'\d+', no) else None
+        no_opts = False
         if not opts and not c['written'] and n0 and ans.get(n0) == 'N':
-            # 整題遺失（沒有選項、答案 N）：不放進 questions，記在 paper.missing
-            missing['%s-%s' % (code, no)] = '；'.join(lack.get(no, [])) or '原卷題目遺失（Word 答案 N）'
-            continue
-        written = c['written'] or not opts
+            # 題幹只是「【原檔題目遺失】」「（原卷題目遺失，見最後一頁…）」這類說明＝整題遺失
+            if not c['q'].strip() or re.fullmatch(r'\s*(【[^】]*】|[（(][^）)]*(遺失|缺頁|缺漏)[^）)]*[）)])\s*', c['q']):
+                # 整題遺失（沒有題幹也沒有選項、答案 N）：不放進 questions，記在 paper.missing
+                missing['%s-%s' % (code, no)] = '；'.join(lack.get(no, [])) or '原卷題目遺失（Word 答案 N）'
+                continue
+            # 只有題幹、選項遺失：照收成選擇題，o 是 []，flag 以「缺選項」開頭（2026-12-22）
+            no_opts = True
+            c['q'] = re.sub(r'(\s*\n\s*【[^】]*】\s*)+$', '', c['q'])  # Word 在題幹下的「【原卷選項遺失】」這類說明行不算題幹
+        written = c['written'] or (not opts and not no_opts)
         q = {'id': '%s-%s' % (code, no), 'no': no, 'type': 'written' if written else 'mc', 'q': c['q']}
         if not written:
             n_int = int(re.sub(r'\D', '', no)) if re.fullmatch(r'\d+[ab]?', no) else None
@@ -392,7 +398,10 @@ def main():
         lk = [x for x in lack.get(no, []) if not x.startswith('補上〔')]
         unusable = [x[4:] for x in lk if x.startswith('不能用：')]
         lk = [x for x in lk if not x.startswith('不能用：')]
-        if q.get('ansFrom') == 'missing':
+        if no_opts:
+            why = re.sub(r'^缺選項[：:]\s*', '', '；'.join(lk))
+            q['flag'] = '缺選項：' + (why or '原卷選項遺失，只有題幹（答案 N）')
+        elif q.get('ansFrom') == 'missing':
             q['flag'] = '；'.join(lk) or '題目不完整（答案 N）'
         elif unusable:
             q['flag'] = '；'.join(unusable)
