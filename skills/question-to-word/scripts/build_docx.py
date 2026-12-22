@@ -429,7 +429,8 @@ def main():
         for f in q.get('fill') or []:
             fills.setdefault(f.get('by') or '', []).append(f['text'])
         for by, texts in fills.items():
-            lk.append('補上%s%s' % (''.join(texts), '：' + by if by else ''))
+            # 2026-12-22 起補字不加〔 〕，寫成「補上「…」」；舊資料的 text 本身帶〔 〕就照印
+            lk.append('補上%s%s' % (''.join(t if t.startswith('〔') else '「%s」' % t for t in texts), '：' + by if by else ''))
         if q.get('ansFrom') == 'missing':
             lk.append(q.get('flag') or '題目不完整')
         elif q.get('flag'):

@@ -13,7 +13,7 @@
 - 科目資料夾還沒有 index.json 時自動建一個空的（要給 --name）。
 - 最後印出「待確認」清單；寫完請接著跑 validate_bank.py <科目資料夾> --fix-index 與 find_dups.py。
 """
-import argparse, datetime, io, json, os, re, sys
+import argparse, collections, datetime, io, json, os, re, sys
 
 try:
     import docx
@@ -381,21 +381,26 @@ def main():
                 elif part.strip():
                     todo('第 %s 題的原卷錯字「%s」看不出原字與正字' % (no, part.strip()[:20]))
         q['typo'] = tl
-        fills = re.findall(r'〔[^〕]*〕', q['q'] + ''.join(q.get('o', [])))
-        fill_by = {}
+        # 補字（2026-12-22 起）：題幹直接放補上的字、不加括號，「原卷缺漏」寫「補上「…」：依據」；
+        # 舊 Word 的「補上〔…〕」照舊讀（題幹裡也還有〔 〕）
+        body = q['q'] + ''.join(q.get('o', []))
+        fill_by = collections.OrderedDict()
         for x in lack.get(no, []):
-            m = re.match(r'^補上((?:〔[^〕]*〕)+)(?:[：:]\s*(.*))?$', x)
+            m = re.match(r'^補上((?:「[^」]*」|〔[^〕]*〕)+)(?:[：:]\s*(.*))?$', x)
             if m:
-                for f in re.findall(r'〔[^〕]*〕', m.group(1)):
-                    fill_by.setdefault(f, (m.group(2) or '').strip())
-        by = '；'.join(x for x in lack.get(no, []) if not x.startswith('補上〔')) or '見 Word「原卷缺漏」'
-        # 〔 〕只有在「原卷缺漏」寫到的才是補字；原卷題目本身用〔 〕括號的照原文
+                for f1, f2 in re.findall(r'「([^」]*)」|(〔[^〕]*〕)', m.group(1)):
+                    fill_by.setdefault(f1 or f2, (m.group(2) or '').strip())
+        by = '；'.join(x for x in lack.get(no, []) if not x.startswith(('補上〔', '補上「'))) or '見 Word「原卷缺漏」'
+        q['fill'] = [{'text': f, 'by': b or by} for f, b in fill_by.items() if f in body]
+        for f in fill_by:
+            if f not in body:
+                todo('第 %s 題「原卷缺漏」寫補上「%s」，但題幹與選項找不到這段字，請核對' % (no, f))
+        # 題幹裡的〔 〕若「原卷缺漏」沒提到，是原卷本來的括號、照原文
         lack_txt = ''.join(lack.get(no, []))
-        q['fill'] = [{'text': f, 'by': fill_by.get(f) or by} for f in fills if f in lack_txt]
-        if any(f not in lack_txt for f in fills):
-            todo('第 %s 題有〔 〕但「原卷缺漏」沒提到，當成原卷本來的括號、不算補字；若是補字請補進原卷缺漏' % no)
+        if any(f not in lack_txt for f in re.findall(r'〔[^〕]*〕', body)):
+            todo('第 %s 題有〔 〕但「原卷缺漏」沒提到，當成原卷本來的括號、不算補字；若是補字請拿掉括號、在原卷缺漏寫「補上「…」：依據」' % no)
         q.update({'chapters': [], 'mainChapter': None, 'same': [], 'flag': None, 'note': ''})
-        lk = [x for x in lack.get(no, []) if not x.startswith('補上〔')]
+        lk = [x for x in lack.get(no, []) if not x.startswith(('補上〔', '補上「'))]
         unusable = [x[4:] for x in lk if x.startswith('不能用：')]
         lk = [x for x in lk if not x.startswith('不能用：')]
         if no_opts:

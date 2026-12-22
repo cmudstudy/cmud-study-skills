@@ -118,7 +118,7 @@ question-bank/
 | img | 附圖清單（從 question-to-word 的 Word 取圖時，`how` 讀圖片的替代文字）：`file` 是 images/ 底下的相對路徑；`at` 放哪裡：`stem` 題幹、`options` 選項合成圖、`answer` 參考答案圖（翻卡後才看）；`desc` 一句描述；`how`：`original` 原始圖檔、`rendered` 連同標註依位置渲染、`cropped` 截圖裁切 |
 | group | 共用題幹的題組 key（對到 `groups`），沒有就 `null` |
 | typo | 原卷明顯錯字的紀錄：`[{"from":"Acetylchline","to":"Acetylcholine"}]`（`from` 原卷寫法、`to` 正字）。**題幹與選項已經寫正字**（2026-12-05 起），這裡只留紀錄；Word 最後一頁「原卷錯字」照它列，網站要提醒時寫進 `n` |
-| fill | 缺漏補上的文字：`[{"text":"〔receptor〕","by":"1132 卷同題"}]`，題幹裡補的字用〔 〕括起來 |
+| fill | 缺漏補上的文字（補字的說明）：`[{"text":"receptor","by":"1132 卷同題"}]`。題幹與選項直接放補上的字、**不加〔 〕**（2026-12-22 起），`text` 要找得到；網站要提醒時寫進 `n`。舊資料的 `text` 與題幹還帶〔 〕，照舊能讀 |
 | chapters / mainChapter | 這題屬於哪些章節（代號要在 index 的 `chapters`）；跨章節列多個，`mainChapter` 是主要那章。**轉題建檔時一律 `[]` 與 `null`**，章節依今年講義在寫答案詳解時標好再寫回 |
 | same | 判定為**同一題**的其他題目 ID（考點與正解內容相同，判準見 `transcription-rules.md`）；兩邊都要互相列出。`find_dups.py` 只列候選，確認後才寫 |
 | flag | 這題不能用的原因（例「題幹缺字無法還原」「題目與選項對不上」），可用就 `null`。有 flag 的題目照樣留在題庫，篩題時預設不收。**缺選項標記**（2026-12-22）：原卷有題幹、但選項遺失（缺頁、原檔沒有選項），題目照收、不放 `paper.missing`，`flag` 以「缺選項：」開頭寫原因（例「缺選項：原卷第 2 頁缺頁，只有題幹」），`a: []`、`ansFrom: "missing"`。網站建置時依這個開頭判斷：不放進作答，只把題幹寫進網站的 `excluded` 當參考（`query_bank.py to-site` 列在 `noOptions`） |
