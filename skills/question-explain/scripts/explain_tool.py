@@ -5,8 +5,9 @@
   1. 做工作檔（把題目抄進一個 JSON，之後逐題填答案、章節、詳解）：
      python3 explain_tool.py sheet <題庫科目資料夾 或 考卷 JSON>... [--papers 1141MD,1132MD]
                                    [--mode full|answer] [--lecture-sem 1151] [--author 名字]
-                                   [--subject-name 藥理B1] --out sheet.json
-     - 給題庫科目資料夾（有 index.json、papers/）：從題庫取題，章節表帶 index.json 的 chapters。
+                                   [--subject-name 藥理B1] [--map 章節題目對照.md] --out sheet.json
+     - 給題庫科目資料夾（有 index.json、papers/）：從題庫取題。題庫不標章節：給 --map 時，
+       章節表與每題的章節從章節題目對照表帶進來。
        沒給 --papers 時收這個資料夾全部考卷。
      - 給考卷 JSON 檔（question-to-word 做的、或題庫的 papers/<代碼>.json）：沒有題庫時用。
      - 題目已有的答案、章節、詳解會帶進工作檔，改寫或沿用都可以。
@@ -15,11 +16,12 @@
      python3 explain_tool.py check sheet.json
 
   3. 寫回題庫（只有題目來自題庫時）：
-     python3 explain_tool.py writeback sheet.json <題庫科目資料夾> [--by question-explain-1151] [--dry-run]
+     python3 explain_tool.py writeback sheet.json <題庫科目資料夾> [--by question-explain-1151]
+                                       [--map 章節題目對照.md] [--dry-run]
      - 答案：題庫答案待定（ansFrom pending）的題目寫入工作檔的答案；題庫已有答案、而工作檔不同的
        不改，改在 expl.n 寫「⚠️ 依講義判斷答案為 …」並列出來。
-     - 章節：工作檔的章節補進題目 chapters（不刪原有的），題目還沒有 mainChapter 才設；
-       用到的章節代號不在 index.json 時補進 index.json 的 chapters。
+     - 章節：不寫進題庫。給 --map 時更新那張章節題目對照表（沒有就新建）：同一題以工作檔為準，
+       x.inRange 是 false 的列進「範圍外」。
      - 詳解（mode full）：寫進 expl（e、k、t、n、as、by、at），同一題舊的詳解直接覆蓋。
      - 寫完自動跑同資料夾的 validate_bank.py --fix-index。
 
@@ -32,6 +34,9 @@
 工作檔格式見 references/worksheet.md。
 """
 import argparse, copy, datetime, glob, json, os, re, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from chapter_map import load_map, merge, new_map, save_map
 
 TODAY = datetime.date.today().isoformat()
 LETTERS = 'ABCDE'
@@ -129,16 +134,14 @@ def blank_x(q):
 
 def cmd_sheet(a):
     pf = set(p for p in (a.papers or '').split(',') if p)
-    sources, lectures, papers, questions = [], {}, [], []
-    lecture_from = ''
+    sources, papers, questions = [], [], []
+    cmap = load_map(a.map) if a.map and os.path.exists(a.map) else new_map()
+    lectures, lecture_from = dict(cmap['chapters']), cmap['from']
     for p in a.inputs:
         src, idx, lst = read_source(p, pf)
         if src is None:
             continue
         sources.append(src)
-        if idx:
-            lectures.update(idx.get('chapters') or {})
-            lecture_from = lecture_from or idx.get('chaptersFrom', '')
         for d in lst:
             pp = copy.deepcopy(d.get('paper') or {})
             code = pp.get('code')
@@ -150,6 +153,10 @@ def cmd_sheet(a):
                 qq = copy.deepcopy(q)
                 qq['paper'] = code
                 qq['x'] = blank_x(q)
+                qq['chapters'] = list(cmap['map'].get(q['id'], []))
+                qq['mainChapter'] = qq['chapters'][0] if qq['chapters'] else None
+                if q['id'] in cmap['out']:
+                    qq['x']['inRange'] = False
                 qq.pop('expl', None)
                 questions.append(qq)
     if not papers:
@@ -318,19 +325,10 @@ def cmd_writeback(a):
     mode = s.get('mode')
     lec = s.get('lectures') or {}
     files, changed = {}, set()
-    stat = {'答案補上': 0, '答案不同未改': 0, '章節': 0, '詳解': 0, '詳解覆蓋': 0}
+    stat = {'答案補上': 0, '答案不同未改': 0, '詳解': 0, '詳解覆蓋': 0}
     notes, missing = [], []
-    # 章節表
-    chs = idx.setdefault('chapters', {})
-    used = sorted({c for q in s['questions'] for c in (q.get('chapters') or [])})
-    for c in used:
-        if c not in chs:
-            chs[c] = lec.get(c, c)
-            notes.append('index.json 補上章節 %s %s' % (c, chs[c]))
-        elif lec.get(c) and chs[c] != lec[c]:
-            notes.append('章節 %s 名稱不同：題庫「%s」、工作檔「%s」，沒改題庫的' % (c, chs[c], lec[c]))
-    if used and not idx.get('chaptersFrom') and s.get('lecturesFrom'):
-        idx['chaptersFrom'] = s['lecturesFrom']
+    # 章節：只進對照表，不進題庫
+    assign, outs = {}, {}
     for q in s['questions']:
         code = q.get('paper') or q['id'].rpartition('-')[0]
         fp = os.path.join(subj, 'papers', code + '.json')
@@ -364,17 +362,11 @@ def cmd_writeback(a):
                 shown, old or '無', bq.get('ansFrom'), (q.get('x') or {}).get('why', ''))
             notes.append('%s 答案不同，沒改題庫答案：工作檔 %s、題庫 %s' % (q['id'], shown, old))
             stat['答案不同未改'] += 1
-        for c in q.get('chapters') or []:
-            if c not in (bq.get('chapters') or []):
-                bq.setdefault('chapters', []).append(c)
-                dirty = True
-        if q.get('mainChapter') and bq.get('mainChapter') is None:
-            bq['mainChapter'] = q['mainChapter']
-            dirty = True
-        elif q.get('mainChapter') and bq.get('mainChapter') != q['mainChapter']:
-            notes.append('%s 主要章節不同：題庫 %s、工作檔 %s，沒改' % (q['id'], bq['mainChapter'], q['mainChapter']))
-        if q.get('chapters'):
-            stat['章節'] += 1
+        ch = q.get('chapters') or []
+        if (q.get('x') or {}).get('inRange', True) is False:
+            outs[q['id']] = '考點今年沒教' + ('（最接近 %s）' % q['mainChapter'] if q.get('mainChapter') else '')
+        elif ch:
+            assign[q['id']] = [q['mainChapter']] + [c for c in ch if c != q['mainChapter']]
         if mode == 'full':
             ex = expl_of(q, s, by)
             if bq.get('ansFrom') != q.get('ansFrom') and diff_note:
@@ -403,9 +395,22 @@ def cmd_writeback(a):
         print('  ⚠️ 題庫找不到：%s' % '、'.join(missing))
     for m in notes:
         print('  • ' + m)
+    if a.map:
+        m = load_map(a.map) if os.path.exists(a.map) else new_map(idx.get('key', ''), idx.get('name', ''))
+        m['sem'] = m['sem'] or s.get('lectureSem') or ''
+        m['from'] = m['from'] or s.get('lecturesFrom') or ''
+        for c in sorted(set(lec) & set(m['chapters'])):
+            if lec[c] and lec[c] != m['chapters'][c]:
+                print('  • 章節 %s 名稱不同：對照表「%s」改成工作檔「%s」' % (c, m['chapters'][c], lec[c]))
+        merge(m, lec, assign, outs)
+        print('章節題目對照表 %s：分章 %d 題、範圍外 %d 題' % (a.map, len(assign), len(outs)))
+    elif assign or outs:
+        print('  ⚠️ 工作檔有標章節，但沒給 --map，章節沒有存（題庫不標章節）')
     if a.dry_run:
         print('（--dry-run：沒有寫檔）')
         return
+    if a.map:
+        save_map(a.map, m)
     for fp in changed:
         save(fp, files[fp])
     save(idx_p, idx)
@@ -712,6 +717,7 @@ def main():
     p.add_argument('--lecture-sem')
     p.add_argument('--author')
     p.add_argument('--subject-name')
+    p.add_argument('--map')
     p.add_argument('--out', required=True)
     p = sub.add_parser('check')
     p.add_argument('sheet')
@@ -719,6 +725,7 @@ def main():
     p.add_argument('sheet')
     p.add_argument('subject_dir')
     p.add_argument('--by')
+    p.add_argument('--map')
     p.add_argument('--dry-run', action='store_true')
     p = sub.add_parser('doc')
     p.add_argument('sheet')

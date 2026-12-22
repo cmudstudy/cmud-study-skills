@@ -6,11 +6,8 @@
  "deptCodes": {
   "D": "牙醫系"
  },
- "chapters": {
-  "L01": "細胞損傷",
-  "L02": "發炎"
- },
- "chaptersFrom": "範例（從範例刷題網站抽出）",
+ "chapters": {},
+ "chaptersFrom": "",
  "papers": [
   {
    "code": "1132MD",

@@ -48,7 +48,7 @@ description: "把考古題考卷（PDF/照片）的題目轉成 Word 檔（.docx
 - **改考卷 JSON，再重排 Word**：
   1. 改工作資料夾的考卷 JSON；這次對話沒有工作資料夾時，改題庫裡的考卷檔（題庫是正本）。
   2. 重跑 `build_docx.py` 與 `check_docx.py`。
-  3. 已經在題庫的，用 `paper_to_bank.py --update` 重放（章節、same、詳解會保留），或直接改題庫檔；再照 question-bank 推上去。
+  3. 已經在題庫的，用 `paper_to_bank.py --update` 重放（same、詳解會保留），或直接改題庫檔；再照 question-bank 推上去。
 - 使用者自己改了 Word 時，才用 question-bank 的 `docx_to_bank.py` 讀回來，和題庫原檔比對後更新。
 
 ## 內容

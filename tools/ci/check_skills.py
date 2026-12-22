@@ -18,7 +18,10 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
      用 paper_to_bank.py 放進題庫並過 validate_bank.py；五個技能（三個網站技能、question-to-word、question-bank）的 scripts/pdf_figs.py 逐字相同
      question-to-word 與 question-bank 的 scripts/scan_tools.py 逐字相同
   9. question-explain：範例工作檔過 check、排得出 Word；拿題庫範例試寫回（答案待定的題目補上答案、
-     詳解寫進 expl）並過 validate_bank.py；它的 scripts/validate_bank.py 和 question-bank 的逐字相同
+     詳解寫進 expl、章節只進對照表不進題庫）並過 validate_bank.py；它的 scripts/validate_bank.py、
+     scripts/chapter_map.py 和 question-bank 的逐字相同
+ 10. 章節題目對照表：範例表過 chapter_map.py check；query_bank.py 依表篩章節、to-site 對到單元；
+     writeback 不把網站單元寫進題庫
 """
 import glob, os, re, shutil, subprocess, sys, tempfile
 
@@ -272,6 +275,11 @@ elif len({open(f, 'rb').read() for f in vb}) != 1:
     bad('question-bank 與 question-explain 的 scripts/validate_bank.py 不一樣：改了一份就複製到另一份')
 else:
     good('question-bank 與 question-explain 的 validate_bank.py 逐字相同')
+cmaps = [sp(k, 'scripts', 'chapter_map.py') for k in ('question-bank', 'question-explain')]
+if any(not os.path.exists(f) for f in cmaps) or len({open(f, 'rb').read() for f in cmaps}) != 1:
+    bad('question-bank 與 question-explain 的 scripts/chapter_map.py 缺檔或不一樣：改了一份就複製到另一份')
+else:
+    good('question-bank 與 question-explain 的 chapter_map.py 逐字相同')
 et = os.path.join(qe, 'scripts', 'explain_tool.py')
 es = os.path.join(qe, 'references', 'example-sheet.json')
 code, out = run([et, 'check', es])
@@ -293,18 +301,58 @@ else:
         d = _json.load(open(pf, encoding='utf-8'))
         d['questions'][0].update({'a': [], 'ansFrom': 'pending', 'chapters': [], 'mainChapter': None})
         _json.dump(d, open(pf, 'w', encoding='utf-8'), ensure_ascii=False)
-        code, out = run([et, 'writeback', es, subj])
+        cm = os.path.join(tmp, '章節題目對照.md')
+        code, out = run([et, 'writeback', es, subj, '--map', cm])
         d = _json.load(open(pf, encoding='utf-8'))
         q = d['questions'][0]
         if code or q.get('a') != ['B'] or q.get('ansFrom') != 'self' or not q.get('expl') \
-                or q.get('mainChapter') != 'L01' or q['expl'].get('by') != 'question-explain-1151':
+                or q.get('chapters') or q.get('mainChapter') or q['expl'].get('by') != 'question-explain-1151':
             msgs.append('寫回題庫結果不對：' + out)
+        if not os.path.exists(cm) or '## L01' not in open(cm, encoding='utf-8').read():
+            msgs.append('章節沒有寫進對照表：' + out)
         if msgs:
             bad('question-explain：範例沒通過', '\n'.join(msgs))
         else:
             good('question-explain：範例工作檔過 check、排得出 Word、寫回題庫並通過 validate_bank.py')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+# 10. 章節題目對照表
+tmp = tempfile.mkdtemp()
+try:
+    import json as _json
+    qb = sp('question-bank', 'scripts', 'query_bank.py')
+    em = sp('question-bank', 'references', 'example-chapter-map.md')
+    subj = os.path.join(tmp, 'bank', 'school', 'patho-c')
+    shutil.copytree(sp('question-bank', 'references', 'example-bank', 'school', 'patho-c'), subj)
+    msgs = []
+    code, out = run([sp('question-bank', 'scripts', 'chapter_map.py'), 'check', em, subj])
+    if code:
+        msgs.append('範例對照表沒過 check：' + out)
+    code, out = run([qb, 'select', subj, '--chapters', 'L01'])
+    if code == 0:
+        msgs.append('沒給 --map 就依章節篩題，應該要停下來')
+    part = os.path.join(tmp, 'part.json')
+    code, out = run([qb, 'to-site', subj, '--map', em, '--chapters', 'L01', '--units', 'L01=1,L02=2', '--out', part])
+    d = _json.load(open(part, encoding='utf-8')) if os.path.exists(part) else {}
+    if code or not d.get('qs') or d.get('noUnit') or any(x['u'] not in (1, 2) for x in d['qs']):
+        msgs.append('to-site 依對照表篩題、對單元不對：' + out)
+    else:
+        site = os.path.join(tmp, 'data.json')
+        _json.dump({'site': {'storageKey': 'demo-1151'}, 'units': [{'id': 1, 'code': 'L01', 'name': 'x'}],
+                    'qs': [dict(x, e=['a'] * len(x.get('o') or ['a'])) for x in d['qs']], 'topics': {}},
+                   open(site, 'w', encoding='utf-8'), ensure_ascii=False)
+        code, out = run([qb, 'writeback', site, subj])
+        left = [q['id'] for f in glob.glob(os.path.join(subj, 'papers', '*.json'))
+                for q in _json.load(open(f, encoding='utf-8'))['questions'] if q.get('chapters') or q.get('mainChapter')]
+        if code or left:
+            msgs.append('writeback 又把章節寫進題庫：%s %s' % ('、'.join(left), out))
+    if msgs:
+        bad('章節題目對照表沒通過', '\n'.join(msgs))
+    else:
+        good('章節題目對照表：範例表通過、依表篩題與對單元正確、收回詳解時題庫不帶章節')
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
 
 print('\n結果：%d 通過，%d 錯誤' % (len(OK), len(ERR)))
 sys.exit(1 if ERR else 0)

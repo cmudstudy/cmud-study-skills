@@ -1,20 +1,20 @@
 ---
 name: "question-bank"
-description: 把考古題、國考題（照片、PDF，或 question-to-word 的考卷 JSON／Word）轉成題庫 JSON 並管理題庫 repo：只轉題目建檔（沒有答案來源的答案留空、不標章節）、找重複題、檢查、依考卷或章節篩題給網站或寫詳解用、把寫好的答案與詳解寫回；從已發布的刷題網站抽出題庫也用。
+description: 把考古題、國考題（照片、PDF，或 question-to-word 的考卷 JSON／Word）轉成題庫 JSON 並管理題庫 repo：只轉題目建檔（沒有答案來源的答案留空、不標章節）、找重複題、檢查、依考卷或章節題目對照表篩題給網站或寫詳解用、把寫好的答案與詳解寫回；從已發布的刷題網站抽出題庫也用。
 ---
 
 # 題庫 JSON（question-bank）
 
-題庫是所有考古題的**原始資料**：每份考卷完整轉成一個 JSON，不先篩範圍；要做網站時再依章節或考卷篩出來，詳解寫好再存回題庫，下次做別的網站直接重用。
+題庫是所有考古題的**原始資料**：每份考卷完整轉成一個 JSON，不先篩範圍、**不標章節**；要做網站時再依考卷或章節題目對照表篩出來，`question-explain` 寫好的詳解存回題庫，下次直接重用。
 
 - **一份考卷一個 JSON**，題目與詳解放同一檔（詳解先是 `null`）。
-- 每個科目（或國考類別）一個 `index.json`：考卷清單、章節表、觀念卡。
+- 每個科目（或國考類別）一個 `index.json`：考卷清單、觀念卡。
 - 圖片另外存在 `images/`，JSON 只記檔名。
 
 **分工（使用者 2026-12-22 決定）**：這個技能**只管題目**——轉題目、建檔、找重複、檢查、提供篩題、把別人寫好的東西寫回。
 - 答案照考卷本身有的來源填（卷末答案、詳解共筆、卷面手寫、考選部公告）；**沒有答案來源的答案留空**（`ansFrom: "pending"`），不自行作答。
-- **建檔不標章節**（`chapters: []`、`mainChapter: null`）：章節要對今年講義，和定答案、寫詳解一起在各科做。
-- 答案、章節、詳解寫好後（寫詳解的工作或網站），用 `query_bank.py writeback` 或照 schema 的 `expl` 格式寫回。
+- **題庫永遠不標章節**（使用者 2026-12-23 決定，校內、國考都一樣）：`chapters` 固定 `[]`、`mainChapter` 固定 `null`，`validate_bank.py` 看到有值會 ❌。章節代號跟著當年講義走，明年可能換，所以另外記在**章節題目對照表**（`章節題目對照.md`，一科一學期一張），見「章節題目對照表」。
+- **誰可以寫題庫**：轉題目（這個技能）與 `question-explain`（答案、詳解）。**網站技能只讀題庫**，網站自己補寫的詳解留在網站；使用者說要收進題庫時，才用 `query_bank.py writeback` 收。
 
 ## 工具組（`<qb>`：有 `github-sync` 時是技能正本 `cmud-study-skills/skills/question-bank/`，沒有時是這份技能資料夾）
 - `references/schema.md`：題庫 JSON 規範，寫 JSON 前必讀。
@@ -22,16 +22,18 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 的�
 - `scripts/validate_bank.py`：`python3 <qb>/scripts/validate_bank.py <題庫根目錄或科目資料夾或考卷檔> [--fix-index]`，檢查規範；`--fix-index` 順便更新 index.json 的考卷清單與題數；路徑是題庫根目錄時，也把 README「收錄情形」表格（各科考卷數、題數、有詳解、最後更新）改成最新，沒加時只提醒對不上。有 ❌ 不能推。
 - `scripts/find_dups.py`：`python3 <qb>/scripts/find_dups.py <科目資料夾> [--new papers/新卷.json]`，列出可能是同一題的候選（只列、不改檔）。
 - `scripts/query_bank.py`：
-  - `select`：依章節、考卷、學期、題型篩題。
+  - `select`：依考卷、學期、題型篩題；給 `--map <章節題目對照.md>` 才能依章節篩。
   - `to-site`：篩題並轉成刷題網站 data.json 的 `qs` 片段（依 `same` 合併重複題、圖片轉 data URI）。
-  - `writeback`：把網站寫好的詳解、章節、觀念卡寫回題庫；題庫答案待定（`pending`）的題目一併寫回網站定的答案。
+  - `writeback`：**使用者說要收才跑**。把網站寫好的詳解、觀念卡收回題庫，題庫答案待定（`pending`）的題目一併收網站定的答案；不寫章節。
   - 網站出處和題庫代碼不同時（考卷改過名）自動轉換：照各科 index.json 的 `aliases`，光看代碼對不出來的照題庫根目錄 `網站對照/<網站資料夾名-學期>.json`。
   - 用法寫在腳本開頭。
-- `scripts/rename_codes.py`：`python3 <qb>/scripts/rename_codes.py <科目資料夾> 舊代碼=新代碼 …`（多科一次改用 `<題庫根目錄> --plan 改名表.json`），考卷改代碼時用：檔名、圖片資料夾、題目 ID、整個題庫的 `same`、同科文字裡提到的代碼一起改，並在 index.json 的 `aliases` 記舊代碼。先加 `--dry-run` 看會改什麼。
-- `scripts/paper_to_bank.py`：`python3 <qb>/scripts/paper_to_bank.py <考卷.json> <科目資料夾> --subject <代號> [--name <中文名>] [--images <圖片根目錄>] [--update]`，把 `question-to-word` 的考卷 JSON 直接放進題庫：拿掉 `sections`、補 `subject` 與日期、圖照規範壓縮後放進 `images/<代碼>/`；題庫已有這份卷時加 `--update`，章節、`same`、詳解沿用題庫的。
+- `scripts/chapter_map.py`：章節題目對照表的建立（`build`）與檢查（`check`），用法寫在腳本開頭。**和 `question-explain` 的同名檔逐字相同**。
+- `scripts/rename_codes.py`：`python3 <qb>/scripts/rename_codes.py <科目資料夾> 舊代碼=新代碼 …`（多科一次改用 `<題庫根目錄> --plan 改名表.json`），考卷改代碼時用：檔名、圖片資料夾、題目 ID、整個題庫的 `same`、同科文字裡提到的代碼一起改，並在 index.json 的 `aliases` 記舊代碼。先加 `--dry-run` 看會改什麼。改完各學期章節題目對照表裡的舊代碼也要改（`chapter_map.py check` 會列出題庫找不到的）。
+- `scripts/paper_to_bank.py`：`python3 <qb>/scripts/paper_to_bank.py <考卷.json> <科目資料夾> --subject <代號> [--name <中文名>] [--images <圖片根目錄>] [--update]`，把 `question-to-word` 的考卷 JSON 直接放進題庫：拿掉 `sections`、補 `subject` 與日期、圖照規範壓縮後放進 `images/<代碼>/`；題庫已有這份卷時加 `--update`，`same`、詳解沿用題庫的。
 - `scripts/docx_to_bank.py`：`python3 <qb>/scripts/docx_to_bank.py <考卷.docx> <科目資料夾> --subject <代號> [--name <中文名>] [--code <代碼>]`，把 `question-to-word` 做的 Word 直接轉成考卷 JSON（題目、答案、題組、錯字、缺漏、圖片都照 Word 讀；圖的位置與描述讀替代文字的 `at=`、`desc=`；〔 〕只有寫在「原卷缺漏」的才算補字），最後印出待確認。
 - `scripts/national_pdf_to_bank.py`：`python3 <qb>/scripts/national_pdf_to_bank.py <試題.pdf> <題庫>/國考/<類別> --subject <類別> --paper <卷序> [--dept <系名>]`，**只給考選部有文字層的國考試題 PDF 用**（卷首有「代號」「類科名稱」、卷末附標準答案）：題目、選項、題組、附圖、圖片選項、標準答案與更正答案一次轉好，最後印出待確認。不是考選部格式或是掃描檔會直接停下、不寫檔。需要 `pip install pymupdf`。
-- `scripts/extract_from_site.py`：從已發布的刷題網站（index.html 或 data.json）抽出題庫，**只讀網站、不改網站**。
+- `scripts/extract_from_site.py`：從已發布的刷題網站（index.html 或 data.json）抽出題庫，**只讀網站、不改網站**；加 `--map <章節題目對照.md>` 時把網站單元寫進對照表。
+- `references/example-chapter-map.md`：範例題庫的章節題目對照表，格式照它。
 - `references/example-bank/`：範例題庫（一個科目、三份卷），看不懂規範時照它寫；技能庫自動檢查也拿它測 `validate_bank.py`。
 - `assets/repo-template/`：題庫 repo 的初始檔（README、AGENTS.md、`dot-github/workflows/check.yml`；資料夾名不用點開頭，帳號技能才上傳得了），見「題庫 repo 還沒初始化時」。
 - `scripts/pdf_figs.py`：`python3 <qb>/scripts/pdf_figs.py <考卷.pdf> <輸出資料夾> [--pages 3-5]`，從有文字層的 PDF 取內嵌原始圖檔；圖上疊了標號、箭頭時連同標註依位置渲染。輸出 `figs.json` 記每張圖的頁碼、取法與上方最近一行字，方便對題號。**和 `question-to-word`、三個網站技能的同名檔逐字相同**，改了一份就複製到其他四份（技能庫自動檢查會比對）。
@@ -111,7 +113,7 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 的�
    - 照答案來源填答案與 `ansFrom`；**沒有答案來源的答案留空**（選擇題 `a: []`、非選題 `ans: null`，`ansFrom: "pending"`），不自行作答；錯字改成正字、原字寫 `typo`，補字寫 `fill`，題組寫 `groups`。
    - 不能用的題目照收，`flag` 寫原因。只有題幹、選項遺失的題目也照收：`o` 給 `[]`（或只剩的選項）、`a: []`、`ansFrom: "missing"`，`flag` 以「缺選項：」開頭（網站依這個開頭不放進作答、只列題幹當參考）。
    - 題幹也遺失、還沒轉的題號寫進 `paper.missing`。
-5. **章節留空**：建檔不標 `chapters`／`mainChapter`（`[]`、`null`）。章節要對今年講義，和定答案、寫詳解一起做，寫好再寫回題庫。
+5. **章節留空**：`chapters`／`mainChapter` 固定 `[]`、`null`，之後也不補；章節記在章節題目對照表。
 6. **找重複**：跑 `find_dups.py <科目資料夾> --new papers/<新卷>.json`。逐組看：
    - 照轉錄規則第七節判定；「正解內容」欄是「不同」的多半是新題。
    - 確認是同一題的，兩題的 `same` 互相寫上對方。
@@ -133,8 +135,8 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 的�
   - `paper.year` 寫 `年-次`，`exam` 寫 `national`。
 - **答案以考選部公告為準**，有更正答案就照更正：`ansFrom` 都是 `national`，更正過的題目在 `note` 寫原答案與更正後答案。
 - **完整建置、不先篩**：
-  - 章節先留空；`index.json` 的 `chapters` 可以是 `{}`。
-  - 要用在哪一科時，再用那科的章節表標（同一題可以被不同科各標一次，`chapters` 放那科的代號）。
+  - 國考一樣不標章節。
+  - 某一科要用時：先用關鍵字從題幹、選項篩出候選題（一個類別上千題，不要整份讀），再對那科今年的講義，選中的題號寫進那科的章節題目對照表（同一題可以出現在不同科的表裡）。
 - **分批建**：一次一個年度或一個類別，每批推一次，回報建了哪些、還剩哪些。
 
 ## 流程 C：從已發布的刷題網站抽題庫
@@ -153,16 +155,27 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 的�
 
 **抽 JSON 只是複製**：不改網站、不重新發布網站。
 
-## 流程 D：篩題給網站或寫詳解、寫回答案與詳解
+## 章節題目對照表（題庫題目 → 今年各章）
+依某一學期的講義與大綱，把題庫題目分到各章的一張表。做網站、寫詳解、篩題都讀它，只要分一次。
+- **一科一學期一張**，檔名 `章節題目對照.md`，**不放題庫**：有 GitHub 同步規則就照它放的位置（各科該學期的文件資料夾）；沒有就放使用者的專案文件，或和成品一起交付。講義換了就做新學期的表，舊表留著當參考。
+- **怎麼做**：
+  1. 讀今年講義與大綱，定章節表（代號 → 名稱，照講義編號）。有上一學期的表時先拿來對：章節只是換代號的整批改，內容有變的章節才重看題目。
+  2. 列出這次要看的題目：`query_bank.py select <科目資料夾> --papers <考卷> [--map <現有的表> --no-chapter]`。國考先用關鍵字篩。
+  3. 逐題判斷主要章節、也考到的章節；考點今年沒教的列「範圍外」並寫原因。題庫已有詳解的，看詳解判斷最快。
+  4. 寫成分配 JSON，跑 `chapter_map.py build <分配.json> <章節題目對照.md> --key <科目代號> --name <科目> --sem <學期> --from "<依據>"`；表已存在時會合併，同一題以這次的為準。
+  5. 跑 `chapter_map.py check <章節題目對照.md> <科目資料夾> [國考資料夾]`，❌ 要修好，「還沒分章」的看是不是漏掉。
+- **格式**：每章一個 `## 代號 名稱`，底下一份考卷一行「- 1141MD：5、12」；主要章節在別章的寫「- 1141MD（也考到）：20」；最後「## 範圍外」一題一行寫原因。可以直接手改。
+
+## 流程 D：篩題給網站或寫詳解、收回答案與詳解
 這裡只管題庫那一端：把題目交出去、把寫好的東西收回來。怎麼做網站、怎麼寫詳解，照要用題目的那一方自己的規則。
-1. **看缺什麼**：`query_bank.py select <科目資料夾> --no-chapter` 列出還沒標章節的題目，`--need-expl` 列出還沒有詳解的題目。依章節篩題前，章節要先由寫答案詳解的一方依今年講義標好並寫回；還沒標時改用 `--papers` 依考卷篩。
-2. **篩題**：`query_bank.py select <科目資料夾> --papers <考卷> --json 題目.json` 給寫詳解用；給刷題網站用 `query_bank.py to-site <科目資料夾> [國考資料夾] --chapters <這次範圍> --units <章節代號=單元id,…> [--keep-ids 既有網站] --out bank-part.json`。
+1. **看缺什麼**：`query_bank.py select <科目資料夾> --need-expl` 列出還沒有詳解的題目，`--map <表> --no-chapter` 列出對照表還沒收的題目。要依章節篩時先有這學期的章節題目對照表，沒有就照上一節先做一張；不做時改用 `--papers` 依考卷篩。
+2. **篩題**：`query_bank.py select <科目資料夾> --papers <考卷> --json 題目.json` 給寫詳解用；給刷題網站用 `query_bank.py to-site <科目資料夾> [國考資料夾] --map <章節題目對照.md> --chapters <這次範圍> --units <章節代號=單元id,…> [--keep-ids 既有網站] --out bank-part.json`。
    - 更新已發布的網站**一定要給 `--keep-ids`**，網站原有題目的 id 才不會變。
    - 期末網站收期中卷時用 `--year-key "M=M{year}"`。
    - 輸出的 `needExpl` 是還沒有詳解的題目，`needAnswer` 是還沒有答案的題目，`noUnit` 是對不到單元的題目，由做網站的一方補。
-3. **範圍判斷在用題目的那一方**：篩到的題目還要看考點今年有沒有教，沒教的寫進網站的 `excluded`，不是從題庫刪掉。
-4. **寫回**：寫詳解的工作照 schema 的 `expl` 格式寫回（`expl.by` 寫 `question-explain-<講義學期>`）；網站發布後跑 `query_bank.py writeback <網站 data.json> <科目資料夾>... --site <網站資料夾名-學期>`，再跑 `validate_bank.py --fix-index`，推題庫 repo。網站用的是舊代碼時自動轉換；印出「題庫找不到」的出處，要補 `網站對照/` 的對照表再寫回。
-   - 同一題被不同網站重寫，以較新講義的為準，直接覆蓋，舊的留在 git 歷史。
+3. **範圍判斷在用題目的那一方**：篩到的題目還要看考點今年有沒有教，沒教的寫進對照表「範圍外」與網站的 `excluded`，不是從題庫刪掉。
+4. **寫回**：`question-explain` 照 schema 的 `expl` 格式寫回（`expl.by` 寫 `question-explain-<講義學期>`），只寫答案與詳解、不寫章節。**網站發布後不自動寫回**；使用者說要把網站寫的詳解收進題庫時，才跑 `query_bank.py writeback <網站 data.json> <科目資料夾>... --site <網站資料夾名-學期>`，再跑 `validate_bank.py --fix-index`，推題庫 repo。網站用的是舊代碼時自動轉換；印出「題庫找不到」的出處，要補 `網站對照/` 的對照表再寫回。
+   - 同一題重寫時，以較新講義的為準，直接覆蓋，舊的留在 git 歷史。
 
 ## 回報
 用台灣繁體中文，簡短：

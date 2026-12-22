@@ -43,10 +43,8 @@
    "group": null,
    "typo": [],
    "fill": [],
-   "chapters": [
-    "L01"
-   ],
-   "mainChapter": "L01",
+   "chapters": [],
+   "mainChapter": null,
    "same": [
     "1141MD-1",
     "1132MD-4"

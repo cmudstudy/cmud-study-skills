@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""從題庫篩題、組成刷題網站要的題目，以及把網站寫好的詳解寫回題庫。
+"""從題庫篩題、組成刷題網站要的題目，以及（使用者要求時）把網站寫好的詳解收回題庫。
 
 usage:
   篩題（列出符合的題目）：
@@ -8,7 +8,7 @@ usage:
   篩題並轉成刷題網站 data.json 的片段：
     python3 query_bank.py to-site <科目資料夾>... [篩選條件] --units L01=1,L02=2 [--year-key 規則] [--keep-ids 舊網站] [--alias 對照表.json] --out bank-part.json
 
-  把網站的詳解寫回題庫：
+  把網站的詳解收回題庫（做網站時不自動跑，使用者說要收才跑）：
     python3 query_bank.py writeback <網站 data.json 或 index.html> <科目資料夾>... [--site 網站資料夾名-學期] [--alias 對照表.json] [--dry-run]
 
 網站出處和題庫代碼不同時（考卷改過名，例網站 1151F-3、題庫 1151FD-3；網站 N1101-37、題庫 ND11013-37）：
@@ -17,19 +17,21 @@ usage:
     逐題對照（{"map": {"網站出處": "題庫題目 id"}}）。沒給 --alias 時依網站的 storageKey（或 --site）自動找這個檔。
 
 篩選條件（可以疊加，同一個條件給多個值用逗號）：
-  --chapters L01,L02     題目 chapters 任一個符合就收（跨章節的題目也會收進來）
+  --map 章節題目對照.md  章節從這張表讀（題庫本身不標章節；格式見 chapter_map.py）。用下面兩個章節條件
+                         或 to-site 的 --units 時一定要給
+  --chapters L01,L02     章節任一個符合就收（跨章節的題目也會收進來）
   --papers 1141M,1132M 只收這些考卷
   --years 1141,1132      只收這些學期（paper.year）；國考寫 114-1
   --exam mid,final,national
   --type mc|written
   --need-expl            只列還沒有詳解的題目
   --with-flag            連 flag（不能用）的題目也收；預設不收
-  --no-chapter           只列還沒標章節的題目（標章節用）
+  --no-chapter           只列對照表還沒收的題目（做對照表用；不含已列範圍外的）
 
 to-site 做的事（輸出 JSON 給 exam-quiz-site 合併進 data.json，不會直接改網站）：
   - 依 same 把同一題合併成一題：src 由舊到新，id＝src[0]，題幹選項正解照 src[0]；
     各卷正解文字不同時寫進 n 提醒。
-  - u：照 --units 把 mainChapter 對到網站單元 id；對不到的列在 noUnit。
+  - u：照 --units 把對照表的主要章節對到網站單元 id；對不到的列在 noUnit。
   - --keep-ids <既有網站 data.json 或 index.html>：更新已發布的網站時一定要給。網站已有的題目沿用
     網站的 id 與 src 順序（作答紀錄才接得上），新出處接在後面。
   - ys：年份 key 預設＝paper.year（國考 114-1 → N1141）。--year-key 可改，例
@@ -49,7 +51,7 @@ to-site 做的事（輸出 JSON 給 exam-quiz-site 合併進 data.json，不會�
 writeback 做的事：
   - 網站每題有 e 的，寫進題庫 src[0] 那題的 expl（by＝--site 或網站 storageKey，at＝今天）。
   - 其他出處（src[1:]）：選項文字和 src[0] 完全相同（順序也同）才一起寫；不同的列出來，不寫。
-  - 網站的單元代號補進題目 chapters（原本沒有的才補；原本沒有 mainChapter 就設成它）。
+  - 不寫章節：網站的單元不會寫進題庫，章節只記在章節題目對照表。
   - 題庫答案還是待定（ansFrom pending）的題目：把網站定的答案寫回（選擇題 a、非選題 ans／kw），
     ansFrom 記 self（自行判斷），note 補一句「答案由網站 <by> 依講義判斷」。已經有答案的不動。
   - 網站用到的 topics 存進 index.json 的 topics（同 key 以網站的新版覆蓋）。
@@ -57,6 +59,9 @@ writeback 做的事：
   寫完請跑 validate_bank.py <科目資料夾> --fix-index。
 """
 import base64, datetime, glob, io, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from chapter_map import load_map
 
 TODAY = datetime.date.today().isoformat()
 
@@ -70,6 +75,22 @@ def load_subjects(dirs):
             papers[f] = json.load(open(f, encoding='utf-8'))
         subj[d] = (idx, papers)
     return subj
+
+
+def apply_map(subj, path, flt, units=None):
+    """把對照表的章節套到讀進來的題目上（只在記憶體裡，不寫回題庫）。"""
+    if not path:
+        if '--chapters' in flt or flt.get('--no-chapter') or units:
+            sys.exit('題庫不標章節：用 --chapters、--no-chapter、--units 時要給 --map <章節題目對照.md>；還沒有表就先做一張，或改用 --papers 依考卷篩')
+        return
+    m = load_map(path)
+    unknown = (flt.get('--chapters') or set()) - set(m['chapters'])
+    if unknown:
+        sys.exit('對照表沒有這些章節：' + '、'.join(sorted(unknown)))
+    for d, f, P, q in all_questions(subj):
+        q['chapters'] = m['map'].get(q['id'], [])
+        q['mainChapter'] = q['chapters'][0] if q['chapters'] else None
+        q['_out'] = q['id'] in m['out']
 
 
 def all_questions(subj):
@@ -106,7 +127,7 @@ def match(P, q, flt):
         return False
     if flt.get('--need-expl') and q.get('expl'):
         return False
-    if flt.get('--no-chapter') and q.get('chapters'):
+    if flt.get('--no-chapter') and (q.get('chapters') or q.get('_out')):
         return False
     return True
 
@@ -120,14 +141,16 @@ def opt(a, k, default=None):
 def cmd_select(a):
     flt = parse_filters(a)
     out = opt(a, '--json')
+    mp = opt(a, '--map')
     subj = load_subjects(a)
+    apply_map(subj, mp, flt)
     rows = [(P['paper']['code'], q) for d, f, P, q in all_questions(subj) if match(P, q, flt)]
     for code, q in rows:
         print('%-14s %-7s %-10s %s%s' % (q['id'], q['type'], ','.join(q.get('chapters') or []) or '-',
                                        '✓詳解 ' if q.get('expl') else '', q['q'][:50].replace('\n', ' ')))
     print('共 %d 題' % len(rows))
     if out:
-        json.dump([q for _, q in rows], open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        json.dump([{k: v for k, v in q.items() if k != '_out'} for _, q in rows], open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
 def core_code(code):
@@ -212,7 +235,9 @@ def cmd_to_site(a):
             rules.append((frag, fmt))
     keep = opt(a, '--keep-ids')
     alias_file = opt(a, '--alias')
+    mp = opt(a, '--map')
     subj = load_subjects(a)
+    apply_map(subj, mp, flt, umap)
     byid = {}
     for d, f, P, q in all_questions(subj):
         byid[q['id']] = (d, P, q)
@@ -357,13 +382,11 @@ def cmd_writeback(a):
     byid = {}
     for d, f, P, q in all_questions(subj):
         byid[q['id']] = (d, f, P, q)
-    units = {u['id']: u for u in D.get('units', [])}
     changed, written, skipped, notfound = set(), 0, [], []
     answered = 0
     used_topics = set()
     for s in D.get('qs', []):
         srcs = [to_bank(x) for x in (s.get('src') or [s['id']])]
-        u = units.get(s.get('u'))
         if s.get('e') or s.get('k'):
             expl = {'e': s.get('e', []), 't': s.get('t', []), 'n': s.get('n', ''), 'as': s.get('as', ''),
                     'by': by, 'at': TODAY}
@@ -402,16 +425,6 @@ def cmd_writeback(a):
                     changed.add(f)
                 else:
                     skipped.append(sid)
-            if u:
-                code = u['code']
-                idx = subj[d][0]
-                idx.setdefault('chapters', {}).setdefault(code, u.get('name', ''))
-                if code not in (q.get('chapters') or []):
-                    q['chapters'] = (q.get('chapters') or []) + [code]
-                    changed.add(f)
-                if not q.get('mainChapter'):
-                    q['mainChapter'] = code
-                    changed.add(f)
     for d, (idx, papers) in subj.items():
         for tk in used_topics:
             if tk in (D.get('topics') or {}):

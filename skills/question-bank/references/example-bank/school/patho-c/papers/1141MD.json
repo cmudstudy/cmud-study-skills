@@ -52,10 +52,8 @@
    "group": null,
    "typo": [],
    "fill": [],
-   "chapters": [
-    "L01"
-   ],
-   "mainChapter": "L01",
+   "chapters": [],
+   "mainChapter": null,
    "same": [
     "1132MD-4",
     "1142FD-3"
@@ -105,10 +103,8 @@
    "group": null,
    "typo": [],
    "fill": [],
-   "chapters": [
-    "L02"
-   ],
-   "mainChapter": "L02",
+   "chapters": [],
+   "mainChapter": null,
    "same": [],
    "flag": null,
    "note": "",
@@ -154,10 +150,8 @@
    "group": null,
    "typo": [],
    "fill": [],
-   "chapters": [
-    "L01"
-   ],
-   "mainChapter": "L01",
+   "chapters": [],
+   "mainChapter": null,
    "same": [],
    "flag": null,
    "note": "",
@@ -201,10 +195,8 @@
    "group": null,
    "typo": [],
    "fill": [],
-   "chapters": [
-    "L02"
-   ],
-   "mainChapter": "L02",
+   "chapters": [],
+   "mainChapter": null,
    "same": [],
    "flag": null,
    "note": "",

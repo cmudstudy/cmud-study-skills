@@ -58,7 +58,7 @@ def load(path):
         return None
 
 
-def check_question(qq, paper, subj_dir, chapters, topics, where, seen):
+def check_question(qq, paper, subj_dir, topics, where, seen):
     qid = qq.get('id')
     w = '%s %s' % (where, qid or '(沒有 id)')
     code = paper.get('code', '')
@@ -159,18 +159,8 @@ def check_question(qq, paper, subj_dir, chapters, topics, where, seen):
             err(w, 'fill 每筆要有 text、by')
         elif fl['text'] not in qq.get('q', '') + ''.join(qq.get('o', []) or []):
             warn(w, 'fill 寫的 %r 在題幹與選項裡找不到' % fl['text'])
-    ch = qq.get('chapters', [])
-    if not isinstance(ch, list):
-        err(w, 'chapters 要是陣列')
-        ch = []
-    mc = qq.get('mainChapter')
-    for c in ch:
-        if chapters is not None and c not in chapters:
-            err(w, '章節 %r 不在 index.json 的 chapters 裡' % c)
-    if mc is not None and mc not in ch:
-        err(w, 'mainChapter 要在 chapters 裡')
-    if ch and mc is None:
-        warn(w, '有 chapters 但沒有 mainChapter')
+    if qq.get('chapters') or qq.get('mainChapter'):
+        err(w, '題庫不標章節：chapters 要是 []、mainChapter 要是 null，章節寫進章節題目對照表')
     same = qq.get('same', [])
     if not isinstance(same, list) or qid in same:
         err(w, 'same 要是陣列，而且不能列自己')
@@ -304,14 +294,13 @@ def check_paper(path, subj_dir=None, index=None):
     if not isinstance(qs, list):
         err(where, 'questions 要是陣列')
         return d
-    chapters = index.get('chapters') if index else None
     topics = index.get('topics') if index else None
     seen = set()
     for qq in qs:
         if not isinstance(qq, dict):
             err(where, 'questions 裡每題要是物件')
             continue
-        check_question(qq, p, subj_dir, chapters, topics, where, seen)
+        check_question(qq, p, subj_dir, topics, where, seen)
     for mid in miss:
         if mid in seen:
             err(where, '%s 已經在 questions 裡，要從 paper.missing 刪掉' % mid)
@@ -339,6 +328,8 @@ def check_subject(subj_dir, fix=False):
     for k in ('chapters', 'topics', 'deptCodes', 'aliases'):
         if not isinstance(idx.get(k, {}), dict):
             err(where, '%s 要是物件' % k)
+    if idx.get('chapters'):
+        err(where, '題庫不標章節：index.json 的 chapters 要是 {}，章節表寫進章節題目對照表')
     codes_here = {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(subj_dir, 'papers', '*.json'))}
     for old, new in (idx.get('aliases') or {}).items():
         if new not in codes_here:

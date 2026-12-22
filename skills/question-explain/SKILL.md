@@ -1,24 +1,26 @@
 ---
 name: "question-explain"
-description: "依今年講義替考古題定參考答案、標章節、寫逐題詳解（題號代碼、答案、各選項詳解、出處、本題需知道、考古重複）；題目優先從題庫取，沒有題庫就用作者給的考卷；可選只寫參考答案或答案＋詳解，輸出可選寫回題庫、詳解 Word＋PDF，或兩者都要。（2026-12-22 由 exam-explanation-notes 改造）"
+description: "依今年講義替考古題定參考答案、分章節、寫逐題詳解（題號代碼、答案、各選項詳解、出處、本題需知道、考古重複）；題目優先從題庫取，沒有題庫就用作者給的考卷；可選只寫參考答案或答案＋詳解，輸出可選寫回題庫、詳解 Word＋PDF，或兩者都要。（2026-12-22 由 exam-explanation-notes 改造）"
 ---
 
 # 考古題詳解（question-explain）
 
-用途：替一份或幾份考古卷，依**今年的上課講義**定參考答案、標章節、寫逐題詳解。
+用途：替一份或幾份考古卷，依**今年的上課講義**定參考答案、分章節、寫逐題詳解。
 
 - **題目從哪來**：有題庫（`question-bank/1` 格式的科目資料夾）就從題庫取；沒有題庫就用作者給的考卷（先照 `references/paper-format.md` 抄成考卷 JSON）。
 - **寫到哪**：只寫參考答案（＋章節），或參考答案＋詳解。
 - **輸出**：寫回題庫、詳解 Word＋PDF（Word 先排、PDF 由 Word 轉出，兩個檔都給），或兩者都要。有些作者沒有題庫，就只出 Word＋PDF。
+- **章節不寫進題庫**（使用者 2026-12-23 決定）：章節代號跟著當年講義走，記在該科該學期的**章節題目對照表**（`章節題目對照.md`）；有 GitHub 同步規則就照它的位置放，沒有就放專案文件或和成品一起交付。寫回題庫的只有答案與詳解。
 - 轉題目本身不在這裡做：題目文字有錯，回題庫或考卷 JSON 改。
 
 ## 工具組（`<qe>`：這份技能資料夾）
 - `scripts/explain_tool.py`：一支程式四個指令，用法寫在開頭。
-  - `sheet`：從題庫科目資料夾或考卷 JSON 做**工作檔**（題目抄好、答案章節詳解留空等著填；題庫已有的答案、章節、詳解會帶進來）。
+  - `sheet`：從題庫科目資料夾或考卷 JSON 做**工作檔**（題目抄好、答案章節詳解留空等著填；題庫已有的答案、詳解會帶進來，章節用 `--map` 從對照表帶）。
   - `check`：檢查工作檔，有 ❌ 不能輸出。
-  - `writeback`：寫回題庫（答案、章節、詳解），寫完自動跑 `validate_bank.py --fix-index`。
+  - `writeback`：答案與詳解寫回題庫，章節用 `--map` 更新對照表；寫完自動跑 `validate_bank.py --fix-index`。
   - `doc`：排詳解 Word，再用 LibreOffice 轉 PDF。
 - `scripts/validate_bank.py`：題庫規範檢查（寫回後自動跑；也可以單獨跑 `python3 <qe>/scripts/validate_bank.py <科目資料夾>`）。有題庫自己的同名腳本時兩份內容相同。
+- `scripts/chapter_map.py`：章節題目對照表的讀寫（上面的 `--map` 用它；也可以單獨 `build`、`check`，用法與表的格式寫在腳本開頭）。
 - `references/worksheet.md`：工作檔每個欄位怎麼填、寫回題庫怎麼對應。**寫之前必讀**。
 - `references/paper-format.md`：沒有題庫時，考卷怎麼抄成考卷 JSON。
 - `references/example-sheet.json`：填好的範例工作檔（5 題，含自行判斷答案、跨章節、相同題、同觀念、非選題），看不懂格式時照它寫。
@@ -101,18 +103,18 @@ description: "依今年講義替考古題定參考答案、標章節、寫逐題
 ## 五、製作流程
 1. **讀規則**：讀 `references/worksheet.md`；沒有題庫時也讀 `references/paper-format.md`。
 2. **取題目**：
-   - 有題庫：`python3 <qe>/scripts/explain_tool.py sheet <題庫>/校內/<科目代號> --papers <代碼,…> --mode full|answer --lecture-sem <講義學期> --author <作者> --out sheet.json`。
+   - 有題庫：`python3 <qe>/scripts/explain_tool.py sheet <題庫>/校內/<科目代號> --papers <代碼,…> --mode full|answer --lecture-sem <講義學期> --author <作者> [--map <章節題目對照.md>] --out sheet.json`。這學期的對照表已經有就給 `--map`，不用重新分章。
    - 沒有題庫：照 `paper-format.md` 把作者給的考卷抄成 `<代碼>.json`（圖放旁邊的 `images/<代碼>/`），再 `sheet <代碼>.json …`。
-3. **章節表**：工作檔 `lectures` 改成今年講義的代號表（從題庫取時帶的是題庫原本的，和今年講義不同就改）。
+3. **章節表**：工作檔 `lectures` 填今年講義的代號表（給了 `--map` 就從對照表帶進來）。
 4. **逐題寫**（照 `worksheet.md`）：
    - **定答案**：原本有答案的照用（和講義矛盾時不改答案，在 `x.why` 寫判斷、`x.n` 寫「⚠️ 依講義應為○」，列進待確認）；原本是 `pending` 的依講義定，`ansFrom` 寫 `self`、`x.why` 寫依據。
-   - **標章節**：`chapters`（跨章節列多個）＋`mainChapter`，依今年講義。
+   - **分章節**：`chapters`（跨章節列多個）＋`mainChapter`，依今年講義。
    - **判範圍**：考點今年沒教的 `x.inRange: false`。
    - **詳解**（參考答案＋詳解時）：`x.opts`／`x.body`、`x.src`、`x.need`、`x.point`、`x.dup`（每題都和其他年度考古比對）。
    - 內容用腳本整理成 JSON 再寫進工作檔，不要手打 `\u` 跳脫字元（錯字的主要來源）。
 5. **檢查**：`explain_tool.py check sheet.json`，❌ 全部修好；⚠️ 逐條看。
 6. **輸出**（照開工時選的）：
-   - **寫回題庫**：先 `writeback sheet.json <題庫>/校內/<科目代號> --dry-run` 看會改什麼，再拿掉 `--dry-run` 正式寫；印出的「答案不同」「主要章節不同」「相同題還沒寫」都列進待確認。驗證沒有 ❌ 才推：有 GitHub 同步規則就照它推題庫 repo 的 main（commit「題庫：<科目> <代碼> 補答案與詳解」），沒有就把科目資料夾壓 zip 交付。
+   - **寫回題庫**：先 `writeback sheet.json <題庫>/校內/<科目代號> --map <章節題目對照.md> --dry-run` 看會改什麼（答案、詳解進題庫，章節進對照表；表不存在會新建），再拿掉 `--dry-run` 正式寫；印出的「答案不同」「相同題還沒寫」都列進待確認。驗證沒有 ❌ 才推：有 GitHub 同步規則就照它推題庫 repo 的 main（commit「題庫：<科目> <代碼> 補答案與詳解」）與對照表所在的 repo，沒有就把科目資料夾壓 zip 交付。
    - **詳解 Word＋PDF**：`explain_tool.py doc sheet.json <輸出資料夾> [--images <圖片根目錄>]`，Word 與 PDF 兩個檔都交付。
 7. **驗證**：
    - 題數齊全、答案表和各題【答案】一致、代號都帶「中／末」。
@@ -127,6 +129,6 @@ description: "依今年講義替考古題定參考答案、標章節、寫逐題
 
 ## 回報
 用台灣繁體中文，簡短：
-- **做了什麼**：哪幾份卷、幾題定了答案、幾題寫了詳解、標了哪些章節。
+- **做了什麼**：哪幾份卷、幾題定了答案、幾題寫了詳解、對照表分了幾題。
 - **輸出**：Word、PDF 檔名；寫回題庫的附 commit（或 zip）。
 - **待你確認**：最後一段，編號條列，一條一項，每條寫遇到什麼（哪份卷第幾題）、我怎麼處理、要改會變成怎樣。這些都要列進來：自行判斷的答案、和原答案不同的判斷、範圍外的題目、不確定的相同題或同觀念、題目本身有錯要回題庫改的。沒有就寫「無」。

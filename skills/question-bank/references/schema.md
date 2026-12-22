@@ -1,6 +1,6 @@
 ## 題庫 JSON 規範（question-bank/1）
 
-題庫＝**每份考卷一個 JSON**＋每個科目（或國考類別）一個 `index.json`＋`images/` 圖片資料夾。題目與詳解放在同一個檔：建檔時詳解是 `null`，題目被篩進網站、寫好詳解後才寫回。所有文字用台灣繁體中文；題幹、選項照原卷原文，但明顯錯字改成正字、原字記在 `typo`（見 `transcription-rules.md`）。
+題庫＝**每份考卷一個 JSON**＋每個科目（或國考類別）一個 `index.json`＋`images/` 圖片資料夾。題目與詳解放在同一個檔：建檔時詳解是 `null`，之後由 `question-explain` 寫好寫回。**題庫不標章節**（2026-12-23 起），章節記在另外的章節題目對照表（見 SKILL.md）。所有文字用台灣繁體中文；題幹、選項照原卷原文，但明顯錯字改成正字、原字記在 `typo`（見 `transcription-rules.md`）。
 
 `scripts/validate_bank.py` 檢查這份規範：❌ 錯誤要修好才能推；⚠️ 提醒確認是故意的就可以留著。
 
@@ -36,8 +36,8 @@ question-bank/
  "name": "藥理學B1",
  "deptCodes": {"D": "牙醫系"},
  "aliases": {},
- "chapters": {"L01": "Introduction(緒論)", "L02": "Pharmacokinetics(藥物動力學)"},
- "chaptersFrom": "1151 上課講義",
+ "chapters": {},
+ "chaptersFrom": "",
  "papers": [
   {"code": "1141MD", "file": "papers/1141MD.json", "year": "1141", "exam": "mid", "dept": "牙醫系",
    "count": 50, "explained": 12, "updated": "2026-12-05"}
@@ -51,8 +51,7 @@ question-bank/
 | key / name | 科目代號（國考填類別，例 `牙醫一`）與中文名 |
 | deptCodes | 這科用到的系別字母對照，例 `{"D":"牙醫系","C":"中醫乙（含後中）"}` |
 | aliases | 改過名的考卷：`{"舊代碼": "新代碼"}`，由 `rename_codes.py` 自動寫，不要手改；`query_bank.py` 寫回、`--keep-ids` 時用它把網站的舊出處轉成題庫 ID。沒改過名就 `{}` |
-| chapters | 章節代號 → 章節名，照**最新一學期的上課講義**；題目的 `chapters` 只能用這裡的代號。國考可以先留 `{}`，要用在哪科時再標 |
-| chaptersFrom | 這份章節表依據哪一份講義 |
+| chapters / chaptersFrom | 舊欄位，固定 `{}` 與 `""`（有值會 ❌）；章節表寫在章節題目對照表 |
 | papers | 每份考卷一筆，`file` 是相對路徑；`count`、`explained` 由 `validate_bank.py --fix-index` 自動更新，不用手算 |
 | topics | 觀念卡（格式同刷題網站的 `topics`），寫回詳解時一併存這裡，供下次重用 |
 
@@ -99,7 +98,7 @@ question-bank/
  "a": ["C"], "multi": false, "ansFrom": "official",
  "img": [{"file": "1141MD/12-1.jpg", "at": "stem", "desc": "肝臟切片 HE 染色", "how": "original"}],
  "group": null, "typo": [], "fill": [],
- "chapters": ["L03"], "mainChapter": "L03",
+ "chapters": [], "mainChapter": null,
  "same": ["1132MD-8"],
  "flag": null, "note": "",
  "expl": null
@@ -119,7 +118,7 @@ question-bank/
 | group | 共用題幹的題組 key（對到 `groups`），沒有就 `null` |
 | typo | 原卷明顯錯字的紀錄：`[{"from":"Acetylchline","to":"Acetylcholine"}]`（`from` 原卷寫法、`to` 正字）。**題幹與選項已經寫正字**（2026-12-05 起），這裡只留紀錄；Word 最後一頁「原卷錯字」照它列，網站要提醒時寫進 `n` |
 | fill | 缺漏補上的文字（補字的說明）：`[{"text":"receptor","by":"1132 卷同題"}]`。題幹與選項直接放補上的字、**不加〔 〕**（2026-12-22 起），`text` 要找得到；網站要提醒時寫進 `n`。舊資料的 `text` 與題幹還帶〔 〕，照舊能讀 |
-| chapters / mainChapter | 這題屬於哪些章節（代號要在 index 的 `chapters`）；跨章節列多個，`mainChapter` 是主要那章。**轉題建檔時一律 `[]` 與 `null`**，章節依今年講義在寫答案詳解時標好再寫回 |
+| chapters / mainChapter | 舊欄位，**固定 `[]` 與 `null`**（有值會 ❌）。這題屬於哪些章節寫在章節題目對照表，代號跟著當年講義走 |
 | same | 判定為**同一題**的其他題目 ID（考點與正解內容相同，判準見 `transcription-rules.md`）；兩邊都要互相列出。`find_dups.py` 只列候選，確認後才寫 |
 | flag | 這題不能用的原因（例「題幹缺字無法還原」「題目與選項對不上」），可用就 `null`。有 flag 的題目照樣留在題庫，篩題時預設不收。**缺選項標記**（2026-12-22）：原卷有題幹、但選項遺失（缺頁、原檔沒有選項），題目照收、不放 `paper.missing`，`flag` 以「缺選項：」開頭寫原因（例「缺選項：原卷第 2 頁缺頁，只有題幹」），`a: []`、`ansFrom: "missing"`。網站建置時依這個開頭判斷：不放進作答，只把題幹寫進網站的 `excluded` 當參考（`query_bank.py to-site` 列在 `noOptions`） |
 | note | 其他說明（例「卷面手寫答案為 B，與參考答案不同」） |
@@ -127,7 +126,7 @@ question-bank/
 
 **非選題**只差在：`type:"written"`、沒有 `o`／`a`／`multi`，改用 `ans`、`kw`。
 
-### expl（詳解層，網站或詳解工作寫好後寫回）
+### expl（詳解層，`question-explain` 寫好後寫回）
 ```json
 "expl": {
  "e": ["…為什麼錯", "…", "正確：…（講義 p.12）", "…"],
@@ -143,8 +142,8 @@ question-bank/
   - `n`：可省，附註；以「⚠️」開頭表示依講義改了答案。
   - `as`：答案來源，寫成 `ansFrom` 的值（`official`、`notes`、`self`…）。
 - `t` 的觀念卡存在 index.json 的 `topics`。
-- `by`：寫這份詳解的人是誰——網站寫的寫網站資料夾名＋學期（例 `pharm-b1-final-quiz-1151`）；不做網站、直接寫詳解寫回的寫 `question-explain-<講義學期>`（例 `question-explain-1151`）。`at`：寫回日期。
-- 同一題被不同網站重寫詳解時，以**較新講義**寫的為準，直接覆蓋，舊版留在 git 歷史。
+- `by`：寫這份詳解的人是誰——`question-explain` 寫的寫 `question-explain-<講義學期>`（例 `question-explain-1151`）；使用者要求從網站收回來的寫網站資料夾名＋學期（例 `pharm-b1-final-quiz-1151`）。`at`：寫回日期。
+- 同一題重寫詳解時，以**較新講義**寫的為準，直接覆蓋，舊版留在 git 歷史。
 
 ### groups（共用題幹）
 ```json

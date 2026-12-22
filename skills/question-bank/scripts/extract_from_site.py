@@ -3,7 +3,7 @@
 
 usage:
   python3 extract_from_site.py <網站 index.html 或 data.json> <科目資料夾> --subject <科目代號> --name <中文科目名>
-          [--site <網站資料夾名-學期>] [--dept 牙醫系] [--dry-run]
+          [--site <網站資料夾名-學期>] [--dept 牙醫系] [--map 章節題目對照.md] [--dry-run]
 
 例：python3 extract_from_site.py ../sites-1151/pharm-b1-final-quiz/index.html 校內/pharm-b1 \
       --subject pharm-b1 --name 藥理學B1 --site pharm-b1-final-quiz-1151 --dept 牙醫系
@@ -22,7 +22,7 @@ usage:
 4. 網站的 img／ansImg（data URI）存成 images/<考卷代碼>/<題號>-<序>.jpg（或 .png），how 記 "cropped"
    （網站的圖已經壓過，不是原圖；之後拿到原卷可換成原圖）。
 5. 詳解 e、k、t、n、as 寫進 expl（by＝--site、at＝今天）；觀念卡 topics 存進 index.json。
-6. 網站單元 u 對到單元代號（units[].code），寫進 chapters／mainChapter，index.json 的 chapters 沒有的就補上。
+6. 題庫不標章節（chapters 一律留空）。給 --map 時，把網站單元（units[].code）寫進那張章節題目對照表。
 7. 網站 excluded 的題目（網站沒收、題庫還沒有原文）列進 paper.missing，原因保留，之後用原卷補齊。
    原卷題數 raw 照網站 papers。
 8. 科目資料夾裡已經有的考卷檔：只補新的題目與缺的欄位，已有的題目不覆蓋（題庫的文字以原卷轉錄為準）。
@@ -31,6 +31,9 @@ usage:
 跑完請再跑 validate_bank.py <科目資料夾> --fix-index。
 """
 import base64, datetime, json, os, re, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from chapter_map import load_map, merge, new_map, save_map
 
 TODAY = datetime.date.today().isoformat()
 
@@ -101,7 +104,7 @@ def guess_exam(code):
 def main():
     a = sys.argv[1:]
     opts = {}
-    for k in ('--subject', '--name', '--site', '--dept'):
+    for k in ('--subject', '--name', '--site', '--dept', '--map'):
         if k in a:
             i = a.index(k); opts[k] = a[i + 1]; del a[i:i + 2]
     dry = '--dry-run' in a
@@ -126,8 +129,7 @@ def main():
         idx = {'schema': 'question-bank-index/1', 'kind': kind, 'key': opts['--subject'],
                'name': opts.get('--name', ''), 'deptCodes': {}, 'chapters': {}, 'chaptersFrom': '',
                'papers': [], 'topics': {}}
-    if not idx.get('chaptersFrom'):
-        idx['chaptersFrom'] = '網站 %s 的單元表' % site_by
+    ch_names, ch_map = {}, {}  # 給 --map 用：章節只寫進對照表，不寫進題庫
 
     papers = {}  # code -> paper dict
 
@@ -169,9 +171,9 @@ def main():
     for q in D.get('qs', []):
         srcs = q.get('src') or [q['id']]
         u = units.get(q.get('u'))
-        ch = [u['code']] if u else []
-        if u and u['code'] not in idx['chapters']:
-            idx['chapters'][u['code']] = u.get('name', '')
+        if u:
+            ch_names.setdefault(u['code'], u.get('name', ''))
+            ch_map.update({sid: [u['code']] for sid in srcs})
         written = q.get('w') == 1
         expl = None
         if q.get('e') or q.get('k') or q.get('n'):
@@ -215,7 +217,7 @@ def main():
                         imgs.append({'file': rel, 'at': at2, 'desc': '從網站 %s 取出（已壓縮），待換原圖' % site_by,
                                      'how': 'cropped'})
             item.update({'img': imgs, 'group': None, 'typo': [], 'fill': [],
-                         'chapters': ch, 'mainChapter': ch[0] if ch else None,
+                         'chapters': [], 'mainChapter': None,
                          'same': [s for s in srcs if s != sid], 'flag': None, 'note': ''})
             if n_i == 0:
                 item['expl'] = expl
@@ -258,6 +260,12 @@ def main():
         with open(ip, 'w', encoding='utf-8') as f:
             json.dump(idx, f, ensure_ascii=False, indent=1)
             f.write('\n')
+    if opts.get('--map') and ch_map:
+        mp = opts['--map']
+        if not dry:
+            m = load_map(mp) if os.path.exists(mp) else new_map(opts['--subject'], opts.get('--name', ''), '', '網站 %s 的單元表' % site_by)
+            save_map(mp, merge(m, ch_names, ch_map, {}))
+        print('章節題目對照表：%d 題 → %s%s' % (len(ch_map), mp, '（試跑，沒寫檔）' if dry else ''))
     print('\n'.join(report))
     print('新增 %d 題（%s）。接著跑：python3 validate_bank.py %s --fix-index' % (added, '試跑，沒寫檔' if dry else '已寫入', subj))
 
