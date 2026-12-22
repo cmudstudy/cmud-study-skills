@@ -38,6 +38,8 @@ to-site 做的事（輸出 JSON 給 exam-quiz-site 合併進 data.json，不會�
     醫學系的 M 不會被當成期中。
   - 網站已有的出處照網站原本的寫法輸出（舊代碼也照舊），papers 也用網站的代碼；新出處用題庫的新代碼。
   - 題庫已有詳解（expl）的題目直接帶 e、k、t、n、as；沒有的列在 needExpl，e 留空陣列等著寫。
+  - 題庫還沒有答案的題目（ansFrom pending：選擇題 a 是 []、非選題 ans 是 null）列在 needAnswer，
+    要先依講義定答案（as 用自行判斷那一類）再寫詳解，不然網站 build 不過。
   - img（at stem／options）轉成 data URI 放 img，at answer 放 ansImg；一律縮到寬 600px 的 JPEG。
   - 一併輸出 papers（含 raw）、yearLabels 草稿、用到的 topics。
   - 被篩掉的題目不會出現在 excluded：excluded 要照網站範圍自己判斷後寫。
@@ -46,6 +48,8 @@ writeback 做的事：
   - 網站每題有 e 的，寫進題庫 src[0] 那題的 expl（by＝--site 或網站 storageKey，at＝今天）。
   - 其他出處（src[1:]）：選項文字和 src[0] 完全相同（順序也同）才一起寫；不同的列出來，不寫。
   - 網站的單元代號補進題目 chapters（原本沒有的才補；原本沒有 mainChapter 就設成它）。
+  - 題庫答案還是待定（ansFrom pending）的題目：把網站定的答案寫回（選擇題 a、非選題 ans／kw），
+    ansFrom 記 self（自行判斷），note 補一句「答案由網站 <by> 依講義判斷」。已經有答案的不動。
   - 網站用到的 topics 存進 index.json 的 topics（同 key 以網站的新版覆蓋）。
   - 網站裡有、題庫找不到的題目列出來（先建題庫再寫回）。
   寫完請跑 validate_bank.py <科目資料夾> --fix-index。
@@ -243,7 +247,7 @@ def cmd_to_site(a):
         d, P, q = byid[qid]
         return (P['paper'].get('year', ''), P['paper']['code'], q['no'])
 
-    qs, papers, ylabels, topics, need, nounit = [], {}, {}, {}, [], []
+    qs, papers, ylabels, topics, need, nounit, noans = [], {}, {}, {}, [], [], []
     for grp in groups:
         grp.sort(key=order)
         pre = next((site_src[x] for x in grp if x in site_src), None)
@@ -274,6 +278,10 @@ def cmd_to_site(a):
             item['o'] = q0['o']
             item['a'] = q0['a']
             item['m'] = 1 if q0.get('multi') else 0
+        if q0.get('ansFrom') == 'pending' or (q0['type'] == 'mc' and not q0.get('a')
+                                               and q0.get('ansFrom') not in ('none', 'missing')) \
+                or (q0['type'] == 'written' and not q0.get('ans')):
+            noans.append(item['id'])
         notes = []
         if q0['type'] == 'mc':
             base = {norm(q0['o']['ABCDE'.index(x)]) for x in q0['a']}
@@ -309,10 +317,12 @@ def cmd_to_site(a):
             item.setdefault('ansImg' if im['at'] == 'answer' else 'img', []).append(uri)
         qs.append(item)
     res = {'qs': qs, 'papers': papers, 'yearLabels': ylabels, 'topics': topics,
-           'needExpl': need, 'noUnit': nounit}
+           'needExpl': need, 'noUnit': nounit, 'needAnswer': noans}
     json.dump(res, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('篩到 %d 題，合併成 %d 題 → %s' % (len(picked), len(qs), out))
     print('還沒有詳解：%d 題；對不到單元：%d 題%s' % (len(need), len(nounit), ('（' + '、'.join(nounit[:20]) + '）') if nounit else ''))
+    if noans:
+        print('題庫還沒有答案（要先依講義定答案）：%d 題（%s）' % (len(noans), '、'.join(noans[:20])))
 
 
 def read_site(path):
@@ -342,6 +352,7 @@ def cmd_writeback(a):
         byid[q['id']] = (d, f, P, q)
     units = {u['id']: u for u in D.get('units', [])}
     changed, written, skipped, notfound = set(), 0, [], []
+    answered = 0
     used_topics = set()
     for s in D.get('qs', []):
         srcs = [to_bank(x) for x in (s.get('src') or [s['id']])]
@@ -361,6 +372,22 @@ def cmd_writeback(a):
                 notfound.append(sid)
                 continue
             d, f, P, q = hit
+            same_o = i == 0 or (first and q.get('o') == first[3].get('o'))
+            if q.get('ansFrom') == 'pending' and same_o:
+                got = False
+                if q['type'] == 'mc' and s.get('a') and not s.get('w'):
+                    q['a'] = list(s['a'])
+                    got = True
+                elif q['type'] == 'written' and s.get('ans'):
+                    q['ans'] = list(s['ans'])
+                    if s.get('kw'):
+                        q['kw'] = list(s['kw'])
+                    got = True
+                if got:
+                    q['ansFrom'] = 'self'
+                    q['note'] = '；'.join(x for x in [q.get('note') or '', '答案由網站 %s 依講義判斷' % by] if x)
+                    answered += 1
+                    changed.add(f)
             if expl:
                 if i == 0 or (first and q.get('o') == first[3].get('o')):
                     q['expl'] = expl
@@ -392,7 +419,7 @@ def cmd_writeback(a):
                     with open(f, 'w', encoding='utf-8') as fh:
                         json.dump(P, fh, ensure_ascii=False, indent=1)
                         fh.write('\n')
-    print('寫回詳解 %d 題，更新 %d 份考卷%s' % (written, len(changed), '（試跑，沒寫檔）' if dry else ''))
+    print('寫回詳解 %d 題、補上待定答案 %d 題，更新 %d 份考卷%s' % (written, answered, len(changed), '（試跑，沒寫檔）' if dry else ''))
     if skipped:
         print('選項和最舊那卷不同、沒寫詳解：' + '、'.join(skipped))
     if notfound:

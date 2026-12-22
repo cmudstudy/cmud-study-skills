@@ -32,7 +32,7 @@ except ImportError:
 
 LETTERS = 'ABCDE'
 SRC_LABEL = {'official': '卷末參考答案表', 'notes': '詳解共筆', 'handwritten': '卷面手寫答案',
-             'self': '自行判斷', 'national': '考選部公告'}
+             'self': '自行判斷', 'national': '考選部公告', 'pending': '待定（尚無參考答案）'}
 LACK_WORDS = ('缺', '漏', '裁切', '遺失', '遮', '不清', '模糊', '補')
 RE_GROUP_PREFIX = re.compile(r'^\d+\s*[-~～－]\s*\d+\s*[\.．]')
 RE_TROW = re.compile(r'^\|.*\|$')
@@ -218,6 +218,8 @@ def answer_token(q):
         return '–'
     a = q.get('a') or []
     if not a:
+        if q.get('ansFrom') == 'pending':
+            return '?'
         return 'N' if q.get('ansFrom') == 'missing' else 'X'
     return a[0] if len(a) == 1 else '(%s)' % ''.join(a)
 
@@ -402,11 +404,13 @@ def main():
             add_text(doc.add_paragraph(), '%s~%s %s' % (str(lo).zfill(width), str(end).zfill(width), s))
 
     mc_all = [q.get('ansFrom') for q in qs if q['type'] == 'mc']
-    mc_src = [s for s in mc_all if s not in ('none', 'missing', 'self')]
+    mc_src = [s for s in mc_all if s not in ('none', 'missing', 'self', 'pending')]
     if mc_src:
         default = collections.Counter(mc_src).most_common(1)[0][0]
     elif 'self' in mc_all:
         default = 'self'
+    elif 'pending' in mc_all:
+        default = 'pending'
     else:
         default = 'official'
     diff, lack, typo = collections.OrderedDict(), collections.OrderedDict(), collections.OrderedDict()
@@ -445,7 +449,7 @@ def main():
         if q['type'] != 'mc':
             continue
         s = q.get('ansFrom')
-        if s in ('none', 'missing', 'self'):
+        if s in ('none', 'missing', 'self', 'pending'):
             continue
         if s != default or q['no'] in diff:
             lab = '考選部更正答案' if s == 'national' and q['no'] in diff else SRC_LABEL.get(s, s)
@@ -453,6 +457,10 @@ def main():
     line = '答案依據：' + SRC_LABEL.get(default, default)
     if exc:
         line += '（%s）' % '；'.join('第 %s 題依%s' % ('、'.join(v), k) for k, v in exc.items())
+    pend = [q['no'] for q in qs if q['type'] == 'mc' and q.get('ansFrom') == 'pending']
+    if pend and default != 'pending':
+        # 答案行寫 ?；題庫讀回來看 ? 就知道是待定，這裡只是讓人看得懂
+        line += '；第 %s 題答案待定（寫 ?，尚無參考答案）' % '、'.join(pend)
     add_text(doc.add_paragraph(), line)
 
     for name, sec in (('原卷缺漏:', lack), ('原卷錯字:', typo), ('和原答案不同、或自行判斷的題目:', diff),

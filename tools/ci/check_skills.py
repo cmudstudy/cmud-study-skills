@@ -17,6 +17,8 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
      question-bank 的 docx_to_bank.py 讀回逐題比對（需要 python-docx、Pillow）；同一份考卷 JSON
      用 paper_to_bank.py 放進題庫並過 validate_bank.py；五個技能（三個網站技能、question-to-word、question-bank）的 scripts/pdf_figs.py 逐字相同
      question-to-word 與 question-bank 的 scripts/scan_tools.py 逐字相同
+  9. question-explain：範例工作檔過 check、排得出 Word；拿題庫範例試寫回（答案待定的題目補上答案、
+     詳解寫進 expl）並過 validate_bank.py；它的 scripts/validate_bank.py 和 question-bank 的逐字相同
 """
 import glob, os, re, shutil, subprocess, sys, tempfile
 
@@ -258,6 +260,49 @@ if has_docx:
                 bad('question-bank：paper_to_bank.py 放進題庫的範例沒過 validate_bank.py', out)
             else:
                 good('question-bank：範例考卷 JSON 直接放進題庫（paper_to_bank.py）並通過 validate_bank.py')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+# 9. question-explain：工作檔檢查、排 Word、寫回題庫
+qe = sp('question-explain')
+vb = [sp('question-bank', 'scripts', 'validate_bank.py'), os.path.join(qe, 'scripts', 'validate_bank.py')]
+if any(not os.path.exists(f) for f in vb):
+    bad('validate_bank.py 缺檔', '\n'.join(os.path.relpath(f, ROOT) for f in vb if not os.path.exists(f)))
+elif len({open(f, 'rb').read() for f in vb}) != 1:
+    bad('question-bank 與 question-explain 的 scripts/validate_bank.py 不一樣：改了一份就複製到另一份')
+else:
+    good('question-bank 與 question-explain 的 validate_bank.py 逐字相同')
+et = os.path.join(qe, 'scripts', 'explain_tool.py')
+es = os.path.join(qe, 'references', 'example-sheet.json')
+code, out = run([et, 'check', es])
+if code:
+    bad('question-explain：範例工作檔沒過 check', out)
+else:
+    tmp = tempfile.mkdtemp()
+    try:
+        msgs = []
+        if has_docx:
+            code, out = run([et, 'doc', es, os.path.join(tmp, 'out'), '--no-pdf'])
+            if code or not glob.glob(os.path.join(tmp, 'out', '*.docx')):
+                msgs.append('排 Word 失敗：' + out)
+        bank = os.path.join(tmp, 'example-bank')
+        shutil.copytree(sp('question-bank', 'references', 'example-bank'), bank)
+        subj = os.path.join(bank, 'school', 'patho-c')
+        import json as _json
+        pf = os.path.join(subj, 'papers', '1142FD.json')
+        d = _json.load(open(pf, encoding='utf-8'))
+        d['questions'][0].update({'a': [], 'ansFrom': 'pending', 'chapters': [], 'mainChapter': None})
+        _json.dump(d, open(pf, 'w', encoding='utf-8'), ensure_ascii=False)
+        code, out = run([et, 'writeback', es, subj])
+        d = _json.load(open(pf, encoding='utf-8'))
+        q = d['questions'][0]
+        if code or q.get('a') != ['B'] or q.get('ansFrom') != 'self' or not q.get('expl') \
+                or q.get('mainChapter') != 'L01' or q['expl'].get('by') != 'question-explain-1151':
+            msgs.append('寫回題庫結果不對：' + out)
+        if msgs:
+            bad('question-explain：範例沒通過', '\n'.join(msgs))
+        else:
+            good('question-explain：範例工作檔過 check、排得出 Word、寫回題庫並通過 validate_bank.py')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

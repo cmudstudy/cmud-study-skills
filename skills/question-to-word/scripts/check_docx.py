@@ -78,7 +78,7 @@ def fmt_check(path):
             m = RE_ANSLINE.match(t)
             if m:
                 lo, hi = int(m.group(1)), int(m.group(2))
-                n = len(re.findall(r'\([A-E]+\)|[A-E]|X|N|[–—-]', m.group(3).replace(' ', '')))
+                n = len(re.findall(r'\([A-E]+\)|[A-E]|X|N|[?？]|[–—-]', m.group(3).replace(' ', '')))
                 if n != hi - lo + 1:
                     bad('答案行「%s」有 %d 個答案，應該是 %d 個' % (t, n, hi - lo + 1))
                 ans_lines.append((lo, hi))

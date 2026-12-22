@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""檢查題庫 JSON（規範：references/schema.md）。
+"""檢查題庫 JSON（規範 question-bank/1：考卷檔 papers/<代碼>.json、科目 index.json、images/）。
 
 usage:
   python3 validate_bank.py <路徑> [<路徑> ...] [--fix-index]
@@ -32,7 +32,8 @@ def dept_letter(dept):
     return 'C' if '中醫' in t else None
 NO_RE = re.compile(r'^E?\d+[a-z]?$')
 LETTERS = 'ABCDE'
-ANS_FROM = {'official', 'notes', 'handwritten', 'self', 'national', 'none', 'missing'}
+ANS_FROM = {'official', 'notes', 'handwritten', 'self', 'national', 'none', 'missing', 'pending'}
+# pending：轉題時沒有任何答案來源，答案先留空，等各科配合講義定答案（2026-12-22 決定）
 IMG_AT = {'stem', 'options', 'answer'}
 IMG_HOW = {'original', 'rendered', 'cropped'}
 EXPL_KEYS = {'e', 'k', 't', 'n', 'as', 'by', 'at'}
@@ -103,9 +104,9 @@ def check_question(qq, paper, subj_dir, chapters, topics, where, seen):
             err(w, 'multi 要是 true 或 false')
         elif qq['multi'] and len(a) < 2 and af not in ('none', 'missing'):
             warn(w, 'multi 是 true 但正解少於兩個')
-        if not a and af not in ('none', 'missing'):
-            err(w, '沒有正解時 ansFrom 要是 none（X）或 missing（N）')
-        if a and af in ('none', 'missing'):
+        if not a and af not in ('none', 'missing', 'pending'):
+            err(w, '沒有正解時 ansFrom 要是 none（X）、missing（N）或 pending（待定答案）')
+        if a and af in ('none', 'missing', 'pending'):
             err(w, 'ansFrom 是 %s 但有正解' % af)
     else:
         for k in ('o', 'a', 'multi'):
@@ -114,6 +115,8 @@ def check_question(qq, paper, subj_dir, chapters, topics, where, seen):
         ans = qq.get('ans')
         if ans is not None and (not isinstance(ans, list) or not all(isinstance(x, str) and x.strip() for x in ans)):
             err(w, 'ans 要是要點字串陣列，還沒有就給 null')
+        if ans is not None and af == 'pending':
+            err(w, '有參考答案（ans）時 ansFrom 不能是 pending')
         if 'kw' in qq and not isinstance(qq['kw'], list):
             err(w, 'kw 要是陣列')
     # 圖

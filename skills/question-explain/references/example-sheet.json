@@ -1,0 +1,359 @@
+{
+ "format": "question-explain/1",
+ "mode": "full",
+ "title": "CMU病理學C期中_詳解_11401_牙醫系",
+ "author": "範例",
+ "date": "2026-12-22",
+ "subjectName": "病理學C",
+ "lectureSem": "1151",
+ "lectures": {
+  "L01": "細胞損傷",
+  "L02": "發炎",
+  "L03": "修復"
+ },
+ "lecturesFrom": "範例（從範例刷題網站抽出）",
+ "codeNames": {},
+ "pastPapers": {},
+ "notes": [
+  "1142FD-3 和 1141MD-1 同題但選項順序不同，背名詞不要背字母"
+ ],
+ "sources": [
+  {
+   "kind": "bank",
+   "path": "<題庫>/校內/patho-c",
+   "images": ""
+  }
+ ],
+ "papers": [
+  {
+   "code": "1141MD",
+   "kind": "school",
+   "subject": "patho-c",
+   "title": "CMU病理學C期中_1141_牙醫系",
+   "year": "1141",
+   "exam": "mid",
+   "dept": "牙醫系",
+   "raw": 5,
+   "sources": [
+    "網站 patho-c-mid-quiz-1151"
+   ],
+   "answerFrom": "",
+   "inferred": [
+    "考卷資訊由網站 patho-c-mid-quiz-1151 的 papers／yearLabels 推出"
+   ],
+   "missing": {
+    "1141MD-50": "網站未收錄（原卷缺頁），待用原卷補"
+   },
+   "note": "",
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "groups": {},
+   "source": 0
+  },
+  {
+   "code": "1142FD",
+   "kind": "school",
+   "subject": "patho-c",
+   "title": "CMU病理學C期末_1142_牙醫系",
+   "year": "1142",
+   "exam": "final",
+   "dept": "牙醫系",
+   "raw": 1,
+   "sources": [
+    "網站 patho-c-mid-quiz-1151"
+   ],
+   "answerFrom": "",
+   "inferred": [
+    "考卷資訊由網站 patho-c-mid-quiz-1151 的 papers／yearLabels 推出"
+   ],
+   "missing": {},
+   "note": "",
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "groups": {},
+   "source": 0
+  }
+ ],
+ "questions": [
+  {
+   "id": "1141MD-1",
+   "no": "1",
+   "type": "mc",
+   "q": "Which change is irreversible cell injury?",
+   "o": [
+    "Cell swelling",
+    "Fatty change",
+    "Karyolysis",
+    "Membrane blebbing"
+   ],
+   "a": [
+    "C"
+   ],
+   "multi": false,
+   "ansFrom": "official",
+   "img": [
+    {
+     "file": "1141MD/1-1.jpg",
+     "at": "stem",
+     "desc": "從網站 patho-c-mid-quiz-1151 取出（已壓縮），待換原圖",
+     "how": "cropped"
+    }
+   ],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L01"
+   ],
+   "mainChapter": "L01",
+   "same": [
+    "1132MD-4",
+    "1142FD-3"
+   ],
+   "flag": null,
+   "note": "",
+   "paper": "1141MD",
+   "x": {
+    "ansWas": "official",
+    "inRange": true,
+    "point": "不可逆損傷",
+    "src": "L01 細胞損傷 p.12",
+    "need": "細胞核壞掉就回不去了。",
+    "confuse": "Cell swelling 是最早出現的可逆變化，不是不可逆。",
+    "why": "",
+    "n": "",
+    "dup": {
+     "same": [
+      "1132MD-4",
+      "1142FD-3"
+     ],
+     "concept": []
+    },
+    "opts": [
+     "可逆：Na⁺/K⁺ pump 失能造成水腫。",
+     "可逆：脂質堆積。",
+     "karyolysis(核溶解) 屬於不可逆的細胞核變化（講義 p.12）。",
+     "可逆：細胞膜起泡。"
+    ],
+    "topics": [
+     "injury"
+    ]
+   }
+  },
+  {
+   "id": "1141MD-2",
+   "no": "2",
+   "type": "mc",
+   "q": "Chemical mediators of vasodilation（多選）",
+   "o": [
+    "Histamine",
+    "Prostaglandin",
+    "Nitric oxide",
+    "Thromboxane A2"
+   ],
+   "a": [
+    "A",
+    "B",
+    "C"
+   ],
+   "multi": true,
+   "ansFrom": "self",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L02"
+   ],
+   "mainChapter": "L02",
+   "same": [],
+   "flag": null,
+   "note": "",
+   "paper": "1141MD",
+   "x": {
+    "ansWas": "self",
+    "inRange": true,
+    "point": "不可逆損傷",
+    "src": "L01 細胞損傷 p.12",
+    "need": "讓血管變粗的物質。",
+    "confuse": "TXA2 是收縮。",
+    "why": "講義 L02 p.5：三者皆造成血管擴張",
+    "n": "",
+    "dup": {
+     "same": [],
+     "concept": []
+    },
+    "opts": [
+     "histamine(組織胺) 擴張小動脈。",
+     "PGI2、PGE2 造成血管擴張。",
+     "nitric oxide(一氧化氮) 鬆弛平滑肌。",
+     "Thromboxane A2 會收縮血管、促進血小板凝集。"
+    ],
+    "topics": []
+   }
+  },
+  {
+   "id": "1141MD-E1",
+   "no": "E1",
+   "type": "written",
+   "q": "試述可逆性與不可逆性細胞損傷在形態學上的差異，並各舉兩個例子。（10 分）",
+   "ans": [
+    "可逆：細胞與胞器腫脹（water influx），形態改變但移除刺激後可恢復；例：cellular swelling(細胞腫脹)、fatty change(脂肪變性)。",
+    "不可逆：細胞膜與粒線體結構破壞、溶酶體酵素外漏，細胞核出現變化；例：pyknosis(核濃縮)、karyolysis(核溶解)。",
+    "關鍵分界：粒線體永久損傷與細胞膜完整性喪失，是從可逆走向不可逆的轉折點。"
+   ],
+   "kw": [
+    "cellular swelling",
+    "fatty change",
+    "pyknosis",
+    "karyolysis",
+    "mitochondria",
+    "membrane integrity"
+   ],
+   "ansFrom": "official",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L01"
+   ],
+   "mainChapter": "L01",
+   "same": [],
+   "flag": null,
+   "note": "",
+   "paper": "1141MD",
+   "x": {
+    "ansWas": "official",
+    "inRange": true,
+    "point": "不可逆損傷",
+    "src": "L01 細胞損傷 p.12",
+    "need": "還救得回來的叫可逆，細胞核壞掉就回不去了。",
+    "confuse": "把 cell swelling 寫成不可逆是最常見的失分點。",
+    "why": "",
+    "n": "",
+    "dup": {
+     "same": [],
+     "concept": []
+    },
+    "body": [
+     "判斷可逆／不可逆的核心不是「腫多少」，而是細胞膜與粒線體還能不能恢復功能（講義 p.10–14）。",
+     "答題時先寫形態學差異、再各舉兩例，最後補上分界點，三段式最容易拿滿分。"
+    ],
+    "topics": [
+     "injury"
+    ]
+   }
+  },
+  {
+   "id": "1141MD-E2",
+   "no": "E2",
+   "type": "written",
+   "q": "列出急性發炎的三個主要血管反應，並說明各自的意義。（6 分）",
+   "ans": [
+    "血管擴張（vasodilation）：血流量增加，造成紅與熱。",
+    "血管通透性上升：蛋白質與體液滲出形成 exudate(滲出液)，造成腫。",
+    "白血球邊緣化與黏附（margination／adhesion）：嗜中性白血球離開血流進入組織。"
+   ],
+   "kw": [
+    "vasodilation",
+    "permeability",
+    "exudate",
+    "margination"
+   ],
+   "ansFrom": "self",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L02"
+   ],
+   "mainChapter": "L02",
+   "same": [],
+   "flag": null,
+   "note": "",
+   "paper": "1141MD",
+   "x": {
+    "ansWas": "self",
+    "inRange": true,
+    "point": "不可逆損傷",
+    "src": "L01 細胞損傷 p.12",
+    "need": "血管變粗、變漏、白血球跑出來。",
+    "confuse": "把「白血球聚集」寫成細胞反應而漏掉血管反應這一層。",
+    "why": "講義 L02 p.20 整理",
+    "n": "",
+    "dup": {
+     "same": [],
+     "concept": []
+    },
+    "body": [
+     "要點一",
+     "要點二"
+    ],
+    "topics": []
+   }
+  },
+  {
+   "id": "1142FD-3",
+   "no": "3",
+   "type": "mc",
+   "q": "Which change is irreversible cell injury?",
+   "o": [
+    "Membrane blebbing",
+    "Karyolysis",
+    "Fatty change",
+    "Cell swelling"
+   ],
+   "a": [
+    "B"
+   ],
+   "multi": false,
+   "ansFrom": "self",
+   "img": [],
+   "group": null,
+   "typo": [],
+   "fill": [],
+   "chapters": [
+    "L01",
+    "L03"
+   ],
+   "mainChapter": "L01",
+   "same": [
+    "1141MD-1",
+    "1132MD-4"
+   ],
+   "flag": null,
+   "note": "",
+   "paper": "1142FD",
+   "x": {
+    "ansWas": "pending",
+    "inRange": true,
+    "point": "不可逆損傷",
+    "src": "L01 細胞損傷 p.12",
+    "need": "細胞核變化＝不可逆",
+    "confuse": "cell swelling 最早出現但可逆",
+    "why": "講義 L01 p.12：karyolysis 為不可逆",
+    "n": "",
+    "dup": {
+     "same": [
+      "1141MD-1",
+      "1132MD-4"
+     ],
+     "concept": [
+      {
+       "id": "1131MD-7",
+       "diff": "問可逆"
+      }
+     ]
+    },
+    "opts": [
+     "錯。可逆變化。",
+     "核溶解，不可逆。",
+     "錯。可逆。",
+     "可逆，最早出現。"
+    ]
+   }
+  }
+ ]
+}

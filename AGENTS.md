@@ -10,20 +10,20 @@
 | 做或更新複習網站 | `skills/interactive-review-site/SKILL.md` |
 | 做或更新認圖片（跑考、玻片圖譜）網站 | `skills/image-id-drill-site/SKILL.md` |
 | 做或更新入口站（考前小窩） | `skills/study-hub-site/SKILL.md` |
-| 考古題、國考題建成題庫 JSON、篩題、寫回詳解 | `skills/question-bank/SKILL.md`（轉錄規則 `skills/question-bank/references/transcription-rules.md`） |
+| 考古題、國考題轉成題庫 JSON（只轉題目）、找重複、篩題、寫回答案與詳解 | `skills/question-bank/SKILL.md`（轉錄規則 `skills/question-bank/references/transcription-rules.md`） |
 | 考卷轉成固定格式 Word | `skills/question-to-word/SKILL.md` |
 | 決定網站或介面配色風格 | `skills/ui-color-styles/SKILL.md` |
 | 收工、開工與交接紀錄 | `skills/session-wrap-up/SKILL.md` |
 | 製作共筆／詳細解說講義 SG（Word／PDF） | `skills/lecture-review-notes/SKILL.md` |
 | 依今年大綱與講義比對歷屆共筆可用性（產出避雷比對表） | `skills/past-notes-audit/SKILL.md` |
-| 把考古題做成逐題詳解共筆 | `skills/exam-explanation-notes/SKILL.md` |
+| 依講義替考古題定參考答案、標章節、寫逐題詳解（寫回題庫或出 Word＋PDF） | `skills/question-explain/SKILL.md` |
 | 逐章比對往年共筆與今年講義的內容差異 | `skills/course-notes-diff/SKILL.md` |
 
 ## 開發與維護規則
 
 1. **公開 repo 不放私人內容**：不可放入講義、考古題原文、交接紀錄、`firebase-config.json`、任何密碼／token，或特定私人 repo 名稱。
 2. **三個網站技能共用腳本**：`skills/exam-quiz-site/`、`skills/interactive-review-site/`、`skills/image-id-drill-site/` 的 `scripts/align_check.py` 與 `scripts/pdf_figs.py` 內容一致，改其中一份時三份同步改；`skills/question-to-word/scripts/pdf_figs.py` 也要和它們逐字相同（`check_skills.py` 會比對）。
-3. **共用轉錄規則**：`skills/question-bank/references/transcription-rules.md` 與 `skills/question-to-word/references/transcription-rules.md` 必須逐字相同。
+3. **共用轉錄規則與腳本**：`skills/question-bank/references/transcription-rules.md` 與 `skills/question-to-word/references/transcription-rules.md` 必須逐字相同；`skills/question-bank/scripts/validate_bank.py` 與 `skills/question-explain/scripts/validate_bank.py` 也要逐字相同。每個技能自帶需要的規則與腳本，不寫成要先讀另一個技能才能做。
 4. **模板、提示詞、規範同代**：改了網站模板影響 `data.json` 寫法時，同一次更新 `references/schema.md` 與 `references/prompt.md`。
 5. **產生通用模板版**：改了三個網站技能的模板、提示詞、規範、配色或腳本後，用 `tools/make_dist.py` 更新 `cld-study-site-templates-OSS`（其根目錄 `AGENTS.md` 原稿在 `tools/oss-AGENTS.md`）。
 6. **推送前先檢查**：在本機執行 `python3 tools/ci/check_skills.py .`，全數通過再推送。不要 `push --force` main、不要刪 main。

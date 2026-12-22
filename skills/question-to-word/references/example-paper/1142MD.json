@@ -19,7 +19,7 @@
   "missing": {
    "1142MD-9": "原卷第 2 頁下緣缺頁，第 9 題整題遺失"
   },
-  "note": "question-to-word 範例卷：涵蓋題組、多選、非選、拆題、補字、錯字、遺失題、選項圖、其他說明",
+  "note": "question-to-word 範例卷：涵蓋題組、多選、非選、拆題、補字、錯字、遺失題、選項圖、其他說明、待定答案",
   "created": "2026-12-11",
   "updated": "2026-12-11"
  },
@@ -215,7 +215,7 @@
    "q": "承上題，請說明其作用機轉。",
    "ans": null,
    "kw": [],
-   "ansFrom": "none",
+   "ansFrom": "pending",
    "img": [],
    "group": null,
    "typo": [],
@@ -432,11 +432,9 @@
     "C1",
     "D1"
    ],
-   "a": [
-    "A"
-   ],
+   "a": [],
    "multi": false,
-   "ansFrom": "self",
+   "ansFrom": "pending",
    "img": [],
    "group": null,
    "typo": [],
@@ -445,7 +443,7 @@
    "mainChapter": null,
    "same": [],
    "flag": "題幹缺字無法還原",
-   "note": "沒有答案來源，依選項自行判斷",
+   "note": "沒有答案來源，答案留空，待各科配合講義定答案",
    "expl": null
   },
   {
@@ -455,7 +453,7 @@
    "q": "試述可逆性與不可逆性細胞損傷在形態學上的差異。（10 分）",
    "ans": null,
    "kw": [],
-   "ansFrom": "none",
+   "ansFrom": "pending",
    "img": [],
    "group": null,
    "typo": [],
@@ -474,7 +472,7 @@
    "q": "名詞解釋：apoptosis。（5 分）",
    "ans": null,
    "kw": [],
-   "ansFrom": "none",
+   "ansFrom": "pending",
    "img": [],
    "group": null,
    "typo": [],

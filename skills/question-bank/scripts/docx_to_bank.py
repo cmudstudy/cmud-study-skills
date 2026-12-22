@@ -37,7 +37,8 @@ WRITTEN_WORDS = ('問答', '簡答', '申論', '填充', '名詞解釋', '非選
 # 和 question-to-word build_docx.py 的 LACK_WORDS 相同：含這些字的說明會被排進「原卷缺漏」
 LACK_WORDS = ('缺', '漏', '裁切', '遺失', '遮', '不清', '模糊', '補')
 SRC_WORDS = [('考選部', 'national'), ('參考答案', 'official'), ('答案表', 'official'),
-             ('詳解', 'notes'), ('共筆', 'notes'), ('手寫', 'handwritten'), ('自行', 'self')]
+             ('詳解', 'notes'), ('共筆', 'notes'), ('手寫', 'handwritten'), ('自行', 'self'),
+             ('待定', 'pending')]
 
 pending = []
 
@@ -294,7 +295,7 @@ def main():
     # 答案
     ans = {}
     for lo, hi, s in ans_lines:
-        toks = re.findall(r'\([A-E]+\)|[A-E]|X|N|[–—-]', s.replace(' ', ''))
+        toks = re.findall(r'\([A-E]+\)|[A-E]|X|N|[?？]|[–—-]', s.replace(' ', ''))
         if len(toks) != hi - lo + 1:
             todo('參考答案 %d~%d 讀到 %d 個答案，數量不對，請核對' % (lo, hi, len(toks)))
         for i, tk in enumerate(toks):
@@ -342,17 +343,24 @@ def main():
                 letters, src = [], 'none'
             elif tk == 'N':
                 letters, src = [], 'missing'
+            elif tk in ('?', '？'):
+                # 答案待定（轉題時沒有答案來源），等各科配合講義定答案
+                letters, src = [], 'pending'
             else:
                 letters = list(tk.strip('()'))
                 src = per_src.get(no, default_src)
-            if no in diff and src not in ('none', 'missing') and no not in per_src:
+                if src == 'pending':
+                    src = 'self'
+                    todo('第 %s 題有答案 %s，但答案依據寫「待定」，先記自行判斷（self），請核對' % (no, tk))
+            if no in diff and src not in ('none', 'missing', 'pending') and no not in per_src:
                 src = 'self'
             q.update({'o': opts, 'a': letters, 'multi': bool(c['multi'] and len(letters) > 1),
                       'ansFrom': src})
             if len(letters) > 1 and not c['multi']:
                 todo('第 %s 題有多個答案（%s），原卷分段標題沒寫複選／多選，先當「選到任一個就算對」' % (no, ''.join(letters)))
         else:
-            q.update({'ans': None, 'kw': [], 'ansFrom': 'none'})
+            # Word 不印非選題的參考答案，讀回來一律是待定（pending），等各科補
+            q.update({'ans': None, 'kw': [], 'ansFrom': 'pending'})
             if not c['written']:
                 todo('第 %s 題沒有選項，先當非選題，請核對' % no)
         q['img'] = c['img']

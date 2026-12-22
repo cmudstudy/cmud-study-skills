@@ -111,15 +111,15 @@ question-bank/
 | type | `mc` 選擇題（含是非、配對、多選）、`written` 非選題（簡答、問答、填充、名詞解釋）；判斷方法見 `transcription-rules.md` |
 | q | 題幹，照原卷原文、明顯錯字改成正字。題幹裡要放表格時，用連續的 `|a|b|c|` 行（第一列是表頭）：儲存格內換行寫 `<br>`，寫 `^` 表示和上一列同欄合併（直向合併）。`build_docx.py` 會排成真正的 Word 表格，`docx_to_bank.py` 讀得回同樣的寫法。 |
 | o | 選項陣列（2–5 個），照原卷原文（錯字改正）、不含 (A) 這類標號；選項是圖時寫 `["見圖 A","見圖 B",…]`。`written` 不給 |
-| a | 正解字母陣列（`["A"]`、多答案 `["A","B"]`）；沒有答案（X）或題目不完整（N）時給 `[]`。`written` 不給 |
+| a | 正解字母陣列（`["A"]`、多答案 `["A","B"]`）；沒有答案（X）、題目不完整（N）或還沒有答案來源（`pending`）時給 `[]`。`written` 不給 |
 | multi | 原卷標「複選／多選」才是 `true`（全選對才算對）；沒標的多答案題是 `false`（選到任一正解就算對） |
-| ansFrom | `official` 參考答案表、`notes` 詳解共筆、`handwritten` 卷面手寫、`self` 自行判斷、`national` 考選部公告（含更正）、`none` 無解（X）、`missing` 題目不完整（N） |
+| ansFrom | `official` 參考答案表、`notes` 詳解共筆、`handwritten` 卷面手寫、`self` 自行判斷（依講義定的答案，轉題時不用）、`national` 考選部公告（含更正）、`none` 無解（X）、`missing` 題目不完整（N）、`pending` 待定：轉題時沒有任何答案來源，答案留空等各科依講義定（選擇題 `a: []`、非選題 `ans: null`；Word 答案寫 `?`） |
 | ans / kw | `written` 用：參考答案要點陣列（一點一句完整句子）與關鍵字；還沒有參考答案時 `ans` 給 `null` |
 | img | 附圖清單（從 question-to-word 的 Word 取圖時，`how` 讀圖片的替代文字）：`file` 是 images/ 底下的相對路徑；`at` 放哪裡：`stem` 題幹、`options` 選項合成圖、`answer` 參考答案圖（翻卡後才看）；`desc` 一句描述；`how`：`original` 原始圖檔、`rendered` 連同標註依位置渲染、`cropped` 截圖裁切 |
 | group | 共用題幹的題組 key（對到 `groups`），沒有就 `null` |
 | typo | 原卷明顯錯字的紀錄：`[{"from":"Acetylchline","to":"Acetylcholine"}]`（`from` 原卷寫法、`to` 正字）。**題幹與選項已經寫正字**（2026-12-05 起），這裡只留紀錄；Word 最後一頁「原卷錯字」照它列，網站要提醒時寫進 `n` |
 | fill | 缺漏補上的文字：`[{"text":"〔receptor〕","by":"1132 卷同題"}]`，題幹裡補的字用〔 〕括起來 |
-| chapters / mainChapter | 這題屬於哪些章節（代號要在 index 的 `chapters`）；跨章節列多個，`mainChapter` 是主要那章。還沒標就 `[]` 與 `null` |
+| chapters / mainChapter | 這題屬於哪些章節（代號要在 index 的 `chapters`）；跨章節列多個，`mainChapter` 是主要那章。**轉題建檔時一律 `[]` 與 `null`**，章節依今年講義在寫答案詳解時標好再寫回 |
 | same | 判定為**同一題**的其他題目 ID（考點與正解內容相同，判準見 `transcription-rules.md`）；兩邊都要互相列出。`find_dups.py` 只列候選，確認後才寫 |
 | flag | 這題不能用的原因（例「題幹缺字無法還原」「題目與選項對不上」），可用就 `null`。有 flag 的題目照樣留在題庫，篩題時預設不收 |
 | note | 其他說明（例「卷面手寫答案為 B，與參考答案不同」） |
@@ -127,7 +127,7 @@ question-bank/
 
 **非選題**只差在：`type:"written"`、沒有 `o`／`a`／`multi`，改用 `ans`、`kw`。
 
-### expl（詳解層，篩進網站寫好詳解後寫回）
+### expl（詳解層，網站或詳解工作寫好後寫回）
 ```json
 "expl": {
  "e": ["…為什麼錯", "…", "正確：…（講義 p.12）", "…"],
@@ -136,9 +136,14 @@ question-bank/
  "by": "pharm-b1-final-quiz-1151", "at": "2026-12-05"
 }
 ```
-- `e`、`k`、`t`、`n`、`as` 和刷題網站 data.json 的同名欄位寫法完全相同（見 exam-quiz-site 的 `references/schema.md`）；選擇題的 `e` 數量＝選項數。
+- `e`、`k`、`t`、`n`、`as` 和刷題網站 data.json 的同名欄位寫法相同：
+  - `e`：選擇題是逐選項詳解，數量＝選項數，正解那一條以「正確：」開頭；非選題是整體詳解，一段一個字串、數量不限。專有名詞寫成「英文(中文)」。
+  - `k`：可省，核心觀念，只認三個 key：`白`（白話）、`專`（專業術語）、`錯`（易錯）。
+  - `t`：可省，相關觀念卡 key 陣列。
+  - `n`：可省，附註；以「⚠️」開頭表示依講義改了答案。
+  - `as`：答案來源，寫成 `ansFrom` 的值（`official`、`notes`、`self`…）。
 - `t` 的觀念卡存在 index.json 的 `topics`。
-- `by`：寫這份詳解的網站資料夾名＋學期；`at`：寫回日期。
+- `by`：寫這份詳解的人是誰——網站寫的寫網站資料夾名＋學期（例 `pharm-b1-final-quiz-1151`）；不做網站、直接寫詳解寫回的寫 `question-explain-<講義學期>`（例 `question-explain-1151`）。`at`：寫回日期。
 - 同一題被不同網站重寫詳解時，以**較新講義**寫的為準，直接覆蓋，舊版留在 git 歷史。
 
 ### groups（共用題幹）

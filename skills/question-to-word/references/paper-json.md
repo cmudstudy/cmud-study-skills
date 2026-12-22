@@ -37,9 +37,9 @@
 | `type` | `mc` 選擇題（含是非、配對、多選）、`written` 非選題 |
 | `q` | 題幹：照原卷，錯字已改正字；要換行就寫 `\n`（同一段裡換行）。題幹裡要放表格時，用連續的 `|a|b|c|` 行（第一列是表頭）：儲存格內換行寫 `<br>`，寫 `^` 表示和上一列同欄合併（直向合併）。`build_docx.py` 會排成真正的 Word 表格，`docx_to_bank.py` 讀得回同樣的寫法。 |
 | `o` | 選項（不含 (A) 標號），2～5 個；選項是圖時寫 `["見圖 A","見圖 B",…]`。`written` 不給 |
-| `a` | 正解字母，多答案 `["A","C"]`；X（無解）與 N（題目不完整）給 `[]`。`written` 不給 |
+| `a` | 正解字母，多答案 `["A","C"]`；X（無解）、N（題目不完整）與 ?（待定，沒有答案來源）給 `[]`。`written` 不給 |
 | `multi` | 原卷標複選／多選才是 `true` |
-| `ansFrom` | `official` 卷末參考答案表、`notes` 詳解共筆、`handwritten` 卷面手寫、`self` 自行判斷、`national` 考選部公告、`none` 無解（X）、`missing` 題目不完整（N）；`written` 寫 `none` |
+| `ansFrom` | `official` 卷末參考答案表、`notes` 詳解共筆、`handwritten` 卷面手寫、`self` 自行判斷、`national` 考選部公告、`none` 無解（X）、`missing` 題目不完整（N）、`pending` 待定（沒有任何答案來源，答案留空不自行作答，Word 答案寫 ?）；`written` 有參考答案寫來源，沒有寫 `pending` |
 | `img` | `[{"file": "1142MD/3-1.png", "at": "stem", "desc": "一句描述", "how": "original"}]`：`file` 相對於圖片根目錄；`at`：`stem` 放題幹後、`options` 放選項後（選項合成圖）；`how`：`original`／`rendered`／`cropped` |
 | `group` | 題組 key，沒有就 `null` |
 | `typo` | 原卷錯字 `[{"from": "原字", "to": "正字"}]` → 最後一頁「原卷錯字」 |
