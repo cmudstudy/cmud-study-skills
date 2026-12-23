@@ -8,7 +8,7 @@
 - 只讀 question-to-word 的固定格式（標題、題號、(A)～(E)、題組、分段標題、
   參考答案頁的「答案依據／原卷缺漏／原卷錯字／和原答案不同…／其他說明」）。別的 Word 格式請走流程 A 人工轉錄。
 - 考卷代碼從標題推（校內「CMU科目期中_1121_牙醫系」→ 1121MD；國考「114年第1次專技高考牙醫師…卷一」→ ND11411），
-  系別字母：牙醫 D、中醫乙（含學士後中醫）C、醫學 M、中醫甲單獨一份 J；國考牙醫師 D、中醫師 C、醫師 M、看不出 U；推不出來或幾系同卷要改字母時用 --code 指定。
+  系別字母：牙醫 D、中醫乙（含學士後中醫）C、醫學 M、中醫甲單獨一份 J、寫「系別不明」「它系」「他系」的 U；國考牙醫師 D、中醫師 C、醫師 M、看不出 U；推不出來或幾系同卷要改字母時用 --code 指定。
 - 圖片從 Word 取出存進 <科目資料夾>/images/<代碼>/，取法（how）讀圖片的替代文字 how=…；讀不到記 cropped 並提醒。
 - 科目資料夾還沒有 index.json 時自動建一個空的（要給 --name）。
 - 最後印出「待確認」清單；寫完請接著跑 validate_bank.py <科目資料夾> --fix-index 與 find_dups.py。
@@ -88,7 +88,9 @@ def dept_letter(dept):
     for v, keys in DEPT_ORDER:
         if any(k in t for k in keys):
             return v
-    return 'C' if '中醫' in t else ''
+    if '中醫' in t:
+        return 'C'
+    return 'U' if any(k in t for k in ('系別不明', '它系', '他系')) else ''
 
 
 def nat_letter(title):
