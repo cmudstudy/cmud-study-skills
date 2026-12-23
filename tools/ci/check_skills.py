@@ -20,6 +20,8 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
   9. question-explain：範例工作檔過 check、排得出 Word；拿題庫範例試寫回（答案待定的題目補上答案、
      詳解寫進 expl 且不帶講義代號、章節只進對照表不進題庫）並過 validate_bank.py；它的 scripts/validate_bank.py、
      scripts/chapter_map.py 和 question-bank 的逐字相同
+ 11. class-shared-notes：每個模板都有 template.docx、profile.json、guide.md，且空白模板沒有作者名與內文；
+     範例原稿過 check_notes.py，並套每個模板排得出 Word、沒有殘留標記
  10. 章節題目對照表：範例表過 chapter_map.py check；query_bank.py 依表篩章節、to-site 對到單元；
      writeback 不把網站單元寫進題庫
 """
@@ -353,6 +355,44 @@ try:
         bad('章節題目對照表沒通過', '\n'.join(msgs))
     else:
         good('章節題目對照表：範例表通過、依表篩題與對單元正確、收回詳解時題庫不帶章節')
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+# 11. 班級共筆
+tmp = tempfile.mkdtemp()
+try:
+    import json as _json, docx as _docx
+    cs, msgs = 'class-shared-notes', []
+    ex = sp(cs, 'references', 'example-notes.md')
+    tpls = sorted(d for d in glob.glob(sp(cs, 'assets', 'templates', '*')) if os.path.isdir(d))
+    for d in tpls:
+        n = os.path.basename(d)
+        lack = [f for f in ('template.docx', 'profile.json', 'guide.md') if not os.path.exists(os.path.join(d, f))]
+        if lack:
+            msgs.append('%s 缺 %s' % (n, '、'.join(lack)))
+            continue
+        t = _docx.Document(os.path.join(d, 'template.docx'))
+        if t.core_properties.author or t.core_properties.last_modified_by or any(p.text.strip() for p in t.paragraphs):
+            msgs.append(n + ' 的空白模板還有作者名或內文')
+        if _json.load(open(os.path.join(d, 'profile.json'), encoding='utf-8')).get('id') != n:
+            msgs.append(n + ' 的 profile.json id 和資料夾名不同')
+        out = os.path.join(tmp, n + '.docx')
+        for a in ([sp(cs, 'scripts', 'check_notes.py'), ex, '--template', n],
+                  [sp(cs, 'scripts', 'build_notes.py'), ex, out, '--template', n, '--no-pages']):
+            code, o = run(a)
+            if code:
+                msgs.append('%s：%s' % (n, o))
+        if os.path.exists(out):
+            x = _docx.Document(out)
+            txt = '\n'.join([p.text for p in x.paragraphs] + [c.text for b in x.tables for r in b.rows for c in r.cells])
+            if re.search(r'@@|\[\[|\]\]|\*\*|\{\{', txt) or '固態(solid)' not in txt or len(x.tables) != 2:
+                msgs.append(n + ' 排出來的 Word 有殘留標記或少內容')
+    if not tpls or msgs:
+        bad('class-shared-notes 沒通過', '\n'.join(msgs) or '沒有任何模板')
+    else:
+        good('class-shared-notes：%d 個模板檔案齊全，範例原稿都排得出 Word' % len(tpls))
+except ImportError:
+    bad('class-shared-notes 檢查需要 python-docx、Pillow')
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

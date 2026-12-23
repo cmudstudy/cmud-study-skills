@@ -1,0 +1,31 @@
+{
+  "id": "cmu-dent",
+  "name": "牙醫系通用版",
+  "font": "微軟正黑體",
+  "size": {
+    "title": 18.0,
+    "info": 10,
+    "h1": 14.0,
+    "body": 12.0,
+    "table": 10.0,
+    "box": 11
+  },
+  "line": 1.1,
+  "snap_to_grid": false,
+  "num_id": 1,
+  "table_indent": 35.2,
+  "h1_bold": true,
+  "max_level": 7,
+  "cover": true,
+  "toc": true,
+  "front_page": "重要考點與考試",
+  "box": {
+    "solid_pt": 1,
+    "dash_pt": 0.75
+  },
+  "marks": {
+    "supp": "【補充】",
+    "must": "【必考!】",
+    "skip": "（不會考）"
+  }
+}
