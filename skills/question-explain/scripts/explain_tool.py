@@ -42,7 +42,7 @@ from chapter_map import load_map, merge, new_map, save_map
 TODAY = datetime.date.today().isoformat()
 LETTERS = 'ABCDE'
 FORMAT = 'question-explain/1'
-DEPT_SHORT = {'D': '牙醫', 'C': '中乙', 'M': '醫學', 'J': '中甲'}
+DEPT_SHORT = {'D': '牙醫', 'C': '中乙', 'M': '醫學', 'J': '中甲', 'U': '系別不明'}
 EXAM_SHORT = {'M': '中', 'F': '末'}
 SRC_LABEL = {'official': '卷末參考答案表', 'notes': '詳解共筆', 'handwritten': '卷面手寫答案',
              'self': '自行判斷（依講義）', 'national': '考選部公告', 'none': '此題無解（X）',
@@ -69,10 +69,10 @@ def disp_code(code, names=None):
     """考卷代碼 → 共筆用的代號：1141MD → 牙醫11401中；國考與看不懂的照原代碼。"""
     if names and code in names:
         return names[code]
-    m = re.match(r'^(\d{3})(\d)([MF])([DCMJ])', code)
+    m = re.match(r'^(\d{3})(\d)([MF])([DCMJU])', code)
     if m:
         return '%s%s0%s%s' % (DEPT_SHORT[m.group(4)], m.group(1), m.group(2), EXAM_SHORT[m.group(3)])
-    m = re.match(r'^UNK([MF])([DCMJ])', code)
+    m = re.match(r'^UNK([MF])([DCMJU])', code)
     if m:
         return '%s年度不明%s' % (DEPT_SHORT[m.group(2)], EXAM_SHORT[m.group(1)])
     return code

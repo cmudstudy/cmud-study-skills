@@ -16,9 +16,9 @@ import glob, json, os, re, sys, datetime
 
 ERR, WARN = [], []
 CODE_RE = re.compile(r'^[A-Za-z0-9]+$')
-SCHOOL_CODE_RE = re.compile(r'^(\d{4}|UNK)([MF])([DCMJ]?)\d*$')
+SCHOOL_CODE_RE = re.compile(r'^(\d{4}|UNK)([MF])([DCMJU]?)\d*$')
 NAT_CODE_RE = re.compile(r'^N([DCMU]?)\d{3}[12]\d$')
-# 系別字母（2026-12-20 定案）：校內 牙醫 D、中醫乙（含學士後中醫）C、醫學 M（和醫學系同卷的中醫甲也用 M）、中醫甲單獨一份 J；
+# 系別字母（2026-12-20 定案）：校內 牙醫 D、中醫乙（含學士後中醫）C、醫學 M（和醫學系同卷的中醫甲也用 M）、中醫甲單獨一份 J、看不出系別 U（2026-12-23）；
 # 國考 ND／NC／NM，看不出系別 NU
 DEPT_ORDER = [('D', ('牙醫',)), ('C', ('後中', '中乙', '中醫乙')), ('M', ('醫學',)), ('J', ('中醫甲', '中甲'))]
 
@@ -265,7 +265,7 @@ def check_paper(path, subj_dir=None, index=None):
             if m.group(1) != 'UNK' and str(p.get('year', '')) != m.group(1):
                 warn(where, 'paper.year（%s）和考卷代碼的學期（%s）不同' % (p.get('year'), m.group(1)))
             if not m.group(3):
-                warn(where, '校內考卷代碼 M／F 後面要加系別字母（牙醫 D、中醫乙 C、醫學 M、中醫甲單獨一份 J），'
+                warn(where, '校內考卷代碼 M／F 後面要加系別字母（牙醫 D、中醫乙 C、醫學 M、中醫甲單獨一份 J、看不出系別 U），'
                             '目前是 %s；用 rename_codes.py 改名' % code)
             elif want and m.group(3) != want:
                 warn(where, '考卷代碼的系別字母 %s 和 paper.dept（%s → %s）不同；幾系同卷時照 牙醫 > 中醫乙 > 醫學 '
