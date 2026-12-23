@@ -224,6 +224,12 @@ def answer_token(q):
     return a[0] if len(a) == 1 else '(%s)' % ''.join(a)
 
 
+def strip_edit_note(s):
+    """拿掉「改字：…。」「補字：…。」：Word 已由 typo、fill 列在「原卷錯字」「原卷缺漏」，不重複列。"""
+    s = re.sub(r'(?:改字|補字)：(?:「[^」]*」|[^。「])*(?:。|$)', '', s)
+    return re.sub(r'^；+|；+$', '', re.sub(r'；{2,}', '；', s)).strip()
+
+
 def is_lack_note(s):
     return any(w in s for w in LACK_WORDS)
 
@@ -422,6 +428,8 @@ def main():
     other = collections.OrderedDict()
     for q in qs:
         no, note = q['no'], (q.get('note') or '').strip()
+        if q.get('typo') or q.get('fill'):
+            note = strip_edit_note(note)
         if q.get('typo'):
             typo[no] = ['；'.join('%s → %s' % (t['from'], t['to']) for t in q['typo'])]
         lk = []

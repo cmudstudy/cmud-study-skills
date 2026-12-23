@@ -412,7 +412,9 @@ def main():
             q['flag'] = '；'.join(lk) or '題目不完整（答案 N）'
         elif unusable:
             q['flag'] = '；'.join(unusable)
-        notes = []
+        # 改字、補字的題目，說明也要寫到（轉錄規則第 5、8 條）
+        notes = ['改字：原卷印「%s」，改為「%s」。' % (t['from'], t['to']) for t in q.get('typo') or []]
+        notes += ['補字：補上「%s」%s。' % (f['text'], '，依據：' + f['by'].rstrip('。') if f.get('by') else '') for f in q.get('fill') or []]
         if no in diff:
             notes += diff[no]
         if lk and q.get('ansFrom') != 'missing':
