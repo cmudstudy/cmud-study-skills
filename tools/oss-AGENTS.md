@@ -34,6 +34,11 @@
    ```
 
    `build.py` 會先跑 `validate.py`：❌ 錯誤就不輸出，要修 data.json；⚠️ 提醒照樣輸出，請使用者確認是不是故意的。要先試流程，把 `data.json` 換成 `example-data.json`、`theme.css` 換成 `themes/clean.css`。
+   發布前跑對齊檢查（有 ❌ 表示模板被改過，要重新組裝）：
+
+   ```bash
+   python3 scripts/align_check.py index.html .
+   ```
 5. 網站有圖片時，圖片放在 `index.html` 旁的 `fig/` 資料夾（檔名規則見提示詞）。
 6. 照提示詞「完成前檢查」實際打開網站點過一遍，回報題數、沒收的內容與原因、自編了哪些、測過與沒測到的部分。
 
@@ -42,4 +47,5 @@
 - 只寫 `data.json`、`theme.css` 與圖片；模板與腳本都不改。之後要修改網站，也是改 data.json 或 theme.css 再重新組裝。
 - 這個 repo 只有模板，不含任何課程內容；講義、考古題請用使用者自己的，不要把它們加進這個 repo。
 - 全站預設台灣繁體中文。
+- 授權是 MIT（見 `LICENSE`）：可以自由使用、修改、散布，保留授權聲明即可。
 - 這個 repo 的檔案由 `cmudstudy/cmud-study-skills` 的 `tools/make_dist.py` 自動產生，修改請自己複製一份再改。

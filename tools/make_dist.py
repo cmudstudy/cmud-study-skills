@@ -10,14 +10,25 @@ usage: python3 tools/make_dist.py SKILLS_ROOT PUBLIC_ROOT
   data-json規範.md  references/schema.md
   example-data.json references/example-data.json
   themes/*.css      assets/themes/*.css
-  scripts/*.py      scripts/*.py
-另外把 tools/oss-AGENTS.md 複製成 PUBLIC_ROOT/AGENTS.md（給 AI 工具看的使用說明）。
+  scripts/*.py      scripts/*.py（只有 align_check.py 的路徑改成公開版的資料夾結構，見 ALIGN_PATHS）
+另外複製：tools/oss-AGENTS.md → AGENTS.md（給 AI 工具看的使用說明）、LICENSE → LICENSE、
+tools/oss-check.yml → .github/workflows/check.yml、tools/oss_check.py → .github/scripts/check_oss.py（自動檢查）。
 PUBLIC_ROOT 的 README.md 等其他檔案不動。正本根目錄的 AGENTS.md 等檔案不會直接覆蓋。
 """
 import io, json, os, shutil, sys
 
 SKILLS = ['exam-quiz-site', 'interactive-review-site', 'image-id-drill-site']
 SLOT = '/*PROMPT*/""/*/PROMPT*/'
+ROOT_FILES = [('tools/oss-AGENTS.md', 'AGENTS.md'), ('LICENSE', 'LICENSE'),
+              ('tools/oss-check.yml', '.github/workflows/check.yml'), ('tools/oss_check.py', '.github/scripts/check_oss.py')]
+# 公開版沒有 assets/、references/，模板在資料夾第一層，提示詞已經把規範換進去
+ALIGN_PATHS = [
+    ('用法：align_check.py <index.html> <kit 資料夾>', '用法：python3 scripts/align_check.py <index.html> .（在網站資料夾裡執行）'),
+    ("kit + '/assets/template.html'", "kit + '/template.html'"),
+    ("pr = io.open(kit + '/references/prompt.md', encoding='utf-8').read()\n"
+     "sc = io.open(kit + '/references/schema.md', encoding='utf-8').read().strip()\n"
+     "want = pr.replace('{{SCHEMA}}', sc)", "want = io.open(kit + '/提示詞.md', encoding='utf-8').read()"),
+]
 
 def lit(s):
     # 與考前小窩 index.html 的 lit() 相同：JSON 字串，再擋 </、<!--、<script
@@ -53,6 +64,13 @@ def build_skill(src, dst):
         for fn in sorted(os.listdir(os.path.join(src, srcsub))):
             if fn.endswith(ext):
                 shutil.copyfile(os.path.join(src, srcsub, fn), os.path.join(dst, sub, fn))
+    ac = os.path.join(dst, 'scripts', 'align_check.py')
+    code = rd(ac)
+    for a, b in ALIGN_PATHS:
+        if code.count(a) != 1:
+            sys.exit('%s: align_check.py 找不到要改的路徑「%s」，請更新 make_dist.py 的 ALIGN_PATHS' % (src, a.split('\n')[0]))
+        code = code.replace(a, b)
+    wr(ac, code)
     return len(full)
 
 def main():
@@ -62,8 +80,9 @@ def main():
     for k in SKILLS:
         n = build_skill(os.path.join(master, 'skills', k), os.path.join(public, k))
         print('%-24s 完整提示詞 %d 字 → %s' % (k, n, os.path.join(public, k)))
-    shutil.copyfile(os.path.join(master, 'tools', 'oss-AGENTS.md'), os.path.join(public, 'AGENTS.md'))
-    print('%-24s → %s' % ('AGENTS.md', os.path.join(public, 'AGENTS.md')))
+    for a, b in ROOT_FILES:
+        wr(os.path.join(public, b), rd(os.path.join(master, a)))
+        print('%-24s → %s' % (os.path.basename(b), os.path.join(public, b)))
 
 if __name__ == '__main__':
     main()

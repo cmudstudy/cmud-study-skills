@@ -1,0 +1,18 @@
+# 公開通用版（cld-study-site-templates-OSS）的自動檢查。
+# 原稿在 cmudstudy/cmud-study-skills 的 tools/oss-check.yml，由 make_dist.py 複製過來，要改請改原稿。
+# 每次推送跑 .github/scripts/check_oss.py：檔案齊全、範例資料組得出網站、每個配色都能用、對齊檢查可執行。
+name: 自動檢查
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: 檢查三個網站模板
+        run: python3 .github/scripts/check_oss.py .
