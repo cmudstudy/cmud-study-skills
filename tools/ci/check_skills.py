@@ -8,10 +8,10 @@ usage: python3 tools/ci/check_skills.py [REPO_ROOT]
   2. 三種網站技能：範例資料過 validate.py；用 template＋範例資料＋第一個配色 build 一頁，
      再用 align_check.py 對自己的技能資料夾檢查，必須「對齊」
   3. 考前小窩技能：範例資料過 validate.py，claude 版與 pages 版都 build 得出來
-  4. make_dist.py 產生公開通用版不出錯，三個技能資料夾與 AGENTS.md 都有完整檔案
+  4. make_dist.py 產生公開通用版不出錯，產生的內容過公開版自己的檢查（tools/oss_check.py）
   5. AGENTS.md 與 README.md 裡用 `…` 寫到的 repo 內路徑都存在
-  6. 題庫技能：skills/question-bank 的範例題庫過 validate_bank.py；
-     它和 skills/question-to-word 的 references/transcription-rules.md 逐字相同
+  6. 題庫技能：skills/question-bank 的範例題庫過 validate_bank.py；放一題「同題不同答案」抓得到、
+     note 寫明原因後不再提醒；它和 skills/question-to-word 的 references/transcription-rules.md 逐字相同
   7. 公開 repo 安全檢查：不放 firebase-config.json、交接檔、私人 repo 名稱、token 或私鑰
   8. question-to-word：範例考卷用 build_docx.py 排成 Word，check_docx.py 格式檢查並用
      question-bank 的 docx_to_bank.py 讀回逐題比對（需要 python-docx、Pillow）；同一份考卷 JSON
@@ -117,14 +117,15 @@ try:
     # 4. 公開通用版（make_dist.py）
     pub = os.path.join(tmp, 'oss')
     code, out = run([p('tools', 'make_dist.py'), ROOT, pub])
-    need = ['提示詞.md', 'template.html', 'data-json規範.md', 'example-data.json', 'themes', 'scripts']
-    miss = ['%s/%s' % (s, n) for s in SITE_SKILLS for n in need if not os.path.exists(os.path.join(pub, s, n))]
     if code:
         bad('make_dist.py 產生公開通用版失敗', out)
-    elif miss or not os.path.exists(os.path.join(pub, 'AGENTS.md')):
-        bad('公開通用版缺檔', '\n'.join(miss) or 'AGENTS.md')
     else:
-        good('make_dist.py：公開通用版三個技能資料夾與 AGENTS.md 都產生了')
+        open(os.path.join(pub, 'README.md'), 'w', encoding='utf-8').write('# 測試用\n')  # README 不由 make_dist 產生
+        code, out = run([os.path.join(pub, '.github', 'scripts', 'check_oss.py'), pub])
+        if code:
+            bad('make_dist.py 產生的公開通用版沒過 check_oss.py', out)
+        else:
+            good('make_dist.py：公開通用版產生成功，範例網站、配色與對齊檢查都通過')
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -151,6 +152,27 @@ if code:
     bad('question-bank：範例題庫沒過 validate_bank.py', out)
 else:
     good('question-bank：範例題庫通過 validate_bank.py')
+_t = tempfile.mkdtemp()
+try:
+    import json as _json
+    _b = os.path.join(_t, 'bank')
+    shutil.copytree(sp('question-bank', 'references', 'example-bank'), _b)
+    _pf = os.path.join(_b, 'school', 'patho-c', 'papers', '1142FD.json')
+    _d = _json.load(open(_pf, encoding='utf-8'))
+    _q = next(x for x in _d['questions'] if x['type'] == 'mc' and x['a'] and not x.get('img') and not x.get('multi'))
+    _c = dict(_q, no='99', id=_d['paper']['code'] + '-99', same=[], a=['A' if _q['a'] != ['A'] else 'B'], expl=None)
+    _d['questions'].append(_c)
+    _out = []
+    for _note in ('', '同題不同答案：兩位老師給的答案不同'):
+        _c['note'] = _note
+        _json.dump(_d, open(_pf, 'w', encoding='utf-8'), ensure_ascii=False)
+        _out.append(run([sp('question-bank', 'scripts', 'validate_bank.py'), _b])[1])
+    if '⚠️ 同題不同答案' not in _out[0] or '⚠️ 同題不同答案' in _out[1]:
+        bad('question-bank：validate_bank.py 的「同題不同答案」檢查不對', '\n---\n'.join(_out))
+    else:
+        good('question-bank：同題不同答案抓得到，note 寫明原因後不再提醒')
+finally:
+    shutil.rmtree(_t, ignore_errors=True)
 r1 = sp('question-bank', 'references', 'transcription-rules.md')
 r2 = sp('question-to-word', 'references', 'transcription-rules.md')
 if not (os.path.exists(r1) and os.path.exists(r2)):

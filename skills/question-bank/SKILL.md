@@ -19,7 +19,7 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 的�
 ## 工具組（`<qb>`：有 `github-sync` 時是技能正本 `cmud-study-skills/skills/question-bank/`，沒有時是這份技能資料夾）
 - `references/schema.md`：題庫 JSON 規範，寫 JSON 前必讀。
 - `references/transcription-rules.md`：題目怎麼抄、答案怎麼定、同一題怎麼判定。**和 `question-to-word` 共用同一份**，轉錄前必讀。
-- `scripts/validate_bank.py`：`python3 <qb>/scripts/validate_bank.py <題庫根目錄或科目資料夾或考卷檔> [--fix-index]`，檢查規範；`--fix-index` 順便更新 index.json 的考卷清單與題數；路徑是題庫根目錄時，也把 README「收錄情形」表格（各科考卷數、題數、有詳解、最後更新）改成最新，沒加時只提醒對不上。有 ❌ 不能推。
+- `scripts/validate_bank.py`：`python3 <qb>/scripts/validate_bank.py <題庫根目錄或科目資料夾或考卷檔> [--fix-index]`，檢查規範；`--fix-index` 順便更新 index.json 的考卷清單與題數；路徑是題庫根目錄時，也把 README「收錄情形」表格（各科考卷數、題數、有詳解、最後更新）改成最新，沒加時只提醒對不上。有 ❌ 不能推。另外會比對題幹與選項都相同的題目（給題庫根目錄才會跨科目、跨國考比）：**同題不同答案**列 ⚠️；答案待定、但同一題在別份卷已有答案的，每科列一行題號。
 - `scripts/find_dups.py`：`python3 <qb>/scripts/find_dups.py <科目資料夾> [--new papers/新卷.json]`，列出可能是同一題的候選（只列、不改檔）。
 - `scripts/query_bank.py`：
   - `select`：依考卷、學期、題型篩題；給 `--map <章節題目對照.md>` 才能依章節篩。
@@ -123,7 +123,7 @@ description: 把考古題、國考題（照片、PDF，或 question-to-word 的�
    - 照轉錄規則第七節判定；「正解內容」欄是「不同」的多半是新題。
    - 確認是同一題的，兩題的 `same` 互相寫上對方。
    - 判斷不確定的列進待確認。
-7. **檢查**：跑 `validate_bank.py <科目資料夾> --fix-index`，❌ 全部修好。⚠️ 逐條看：題數對不起來的，要麼補題，要麼寫進 `missing`。
+7. **檢查**：跑 `validate_bank.py <題庫根目錄> --fix-index`，❌ 全部修好。⚠️ 逐條看：題數對不起來的，要麼補題，要麼寫進 `missing`；「同題不同答案」要找出哪一份錯（以考選部公告、參考答案表為優先），改掉的在 `note` 寫原答案、新答案與理由；確認兩份答案本來就不同的，在其中一題的 `note` 寫「同題不同答案：原因」，之後就不再提醒；判斷不出來的列進待確認。
 8. **推上去**：照 `github-sync` 推題庫 repo 的 main，commit 寫「題庫：<科目> 新增 <代碼>」。
 9. **也要 Word 時**：用 `question-to-word` 的 `scripts/build_docx.py` 直接拿這份考卷 JSON 排 Word（題幹已是正字，`typo` 列在最後一頁「原卷錯字」，`note`、`fill`、`flag` 寫進其他三段），再用它的 `check_docx.py --source` 驗證讀回來一致。
 

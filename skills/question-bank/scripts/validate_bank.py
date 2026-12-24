@@ -9,12 +9,17 @@ usage:
              （路徑是題庫根目錄時）把 README.md「## 收錄情形」段落改寫成各科統計，
              並把 papers/ 裡有、index 沒列到的考卷補進去。
 
+題庫根目錄會跨科目比對「題幹與選項都相同」的題目（單一科目只比那一科）：
+  同題不同答案 → ⚠️，要找出哪一份錯；確認兩份答案本來就不同的，在其中一題的 note 寫「同題不同答案：原因」就不再提醒。
+  答案待定、但同一題在別份卷已有答案 → ⚠️ 每科一行，列出題號當參考（不自動填）。
+
 ❌ 錯誤：要修好才能推（GitHub Actions 會擋）。⚠️ 提醒：確認是故意的就可以留著。
 結束碼：有 ❌ 時為 1。
 """
-import glob, json, os, re, sys, datetime
+import collections, datetime, glob, json, os, re, sys, unicodedata
 
 ERR, WARN = [], []
+MC = []  # (科目資料夾, 題目, 共用題幹)：全部讀完再比對同題的答案
 CODE_RE = re.compile(r'^[A-Za-z0-9]+$')
 SCHOOL_CODE_RE = re.compile(r'^(\d{4}|UNK)([MF])([DCMJU]?)\d*$')
 NAT_CODE_RE = re.compile(r'^N([DCMU]?)\d{3}[12]\d$')
@@ -47,6 +52,15 @@ def err(where, msg):
 
 def warn(where, msg):
     WARN.append('%s：%s' % (where, msg))
+
+
+TAG_RE = re.compile(r'</?(?:b|i|u|em|strong|sub|sup|br|span)\b[^>]*>', re.I)
+PUNCT_RE = re.compile(r'[\s，。、；？！「」『』（）()\[\]【】〔〕《》〈〉"\'“”‘’;?!…~～·_]+|(?<!\d)[.,:]|[.,:](?!\d)')
+
+
+def same_text(s):
+    """比對用：統一全半形與大小寫，去掉標點與空白；↑↓＋－％＜＞和數字裡的小數點有意義，要留著。"""
+    return PUNCT_RE.sub('', TAG_RE.sub('', unicodedata.normalize('NFKC', str(s or '')).lower()))
 
 
 def load(path):
@@ -301,11 +315,14 @@ def check_paper(path, subj_dir=None, index=None):
         return d
     topics = index.get('topics') if index else None
     seen = set()
+    groups = d.get('groups') if isinstance(d.get('groups'), dict) else {}
     for qq in qs:
         if not isinstance(qq, dict):
             err(where, 'questions 裡每題要是物件')
             continue
         check_question(qq, p, subj_dir, topics, where, seen)
+        if qq.get('type') == 'mc':
+            MC.append((subj_dir, qq, groups.get(qq.get('group')) or {}))
     for mid in miss:
         if mid in seen:
             err(where, '%s 已經在 questions 裡，要從 paper.missing 刪掉' % mid)
@@ -336,6 +353,15 @@ def check_subject(subj_dir, fix=False):
     if idx.get('chapters'):
         err(where, '題庫不標章節：index.json 的 chapters 要是 {}，章節表寫進章節題目對照表')
     codes_here = {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(subj_dir, 'papers', '*.json'))}
+    letters = collections.defaultdict(list)
+    for c in sorted(codes_here):
+        m, n = SCHOOL_CODE_RE.match(c), NAT_CODE_RE.match(c)
+        v = m.group(3) if m else (n.group(1) if n else '')
+        if v:
+            letters[v].append(c)
+    for v, cs in sorted(letters.items()):
+        if isinstance(idx.get('deptCodes', {}), dict) and v not in (idx.get('deptCodes') or {}):
+            warn(where, 'deptCodes 少了系別字母 %s（%s 等 %d 份卷在用），請補上對照' % (v, cs[0], len(cs)))
     for old, new in (idx.get('aliases') or {}).items():
         if new not in codes_here:
             err(where, 'aliases 的 %s → %s：papers/ 裡沒有 %s.json' % (old, new, new))
@@ -474,6 +500,44 @@ def readme_summary(root, fix):
         warn('README.md', '「收錄情形」和各科 index.json 對不上（加 --fix-index 自動更新）')
 
 
+def check_twins():
+    """題幹與選項都相同的題目，答案要一致；有圖的題目光看文字分不出來，不比。"""
+    same = collections.defaultdict(list)
+    for sd, qq, g in MC:
+        o = qq.get('o') if isinstance(qq.get('o'), list) else []
+        if len(o) < 2 or qq.get('img') or g.get('img') or any(str(x).startswith('見圖') for x in o):
+            continue
+        q = same_text(qq.get('q'))
+        if len(q) < 6 or str(qq.get('flag') or '').startswith('缺選項'):
+            continue
+        same[(q, same_text(g.get('q')), tuple(sorted(same_text(x) for x in o)))].append((sd, qq))
+    hints = collections.defaultdict(list)
+
+    def label(sd, qq):
+        sub = '/'.join(os.path.normpath(sd).split(os.sep)[-2:]) if sd else ''
+        return ('%s %s' % (sub, qq.get('id'))).strip()
+
+    def picked(qq):
+        return [qq['o'][LETTERS.index(a)] for a in qq.get('a') or [] if a in LETTERS[:len(qq['o'])]]
+
+    for rows in same.values():
+        if len({qq.get('id') for _, qq in rows}) < 2:
+            continue
+        done = [(sd, qq, {same_text(x) for x in picked(qq)}) for sd, qq in rows if qq.get('a')]
+        clash = any((x & y) == set() or ((qa.get('multi') or qb.get('multi')) and x != y)
+                    for i, (_, qa, x) in enumerate(done) for _, qb, y in done[i + 1:])
+        if clash and not any('同題不同答案' in str(qq.get('note') or '') for _, qq in rows):
+            warn('同題不同答案', '「%s…」%s' % (rows[0][1]['q'].replace('\n', ' ')[:24], '；'.join(
+                '%s 答 %s「%s」（%s）' % (label(sd, qq), ''.join(qq['a']), '、'.join(picked(qq))[:20], qq.get('ansFrom'))
+                for sd, qq, _ in done)))
+        for sd, qq in rows:
+            if done and not qq.get('a') and qq.get('ansFrom') == 'pending':
+                hints[sd].append('%s←%s（%s）' % (qq['id'], label(done[0][0], done[0][1]), ''.join(done[0][1]['a'])))
+    for sd, hs in sorted(hints.items(), key=lambda kv: str(kv[0])):
+        warn(os.path.relpath(sd) if sd else '考卷', '%d 題答案待定，但同一題在別份卷已有答案（選項順序可能不同，只當參考）：%s%s' % (
+            len(hs), '、'.join(hs[:8]), '…' if len(hs) > 8 else ''))
+
+
 def walk(path, fix):
     path = os.path.abspath(path)
     if os.path.isfile(path):
@@ -506,6 +570,7 @@ def main():
         print(__doc__)
         sys.exit(2)
     n = sum(walk(a, fix) for a in args)
+    check_twins()
     for w in WARN:
         print('⚠️ ' + w)
     for e in ERR:
