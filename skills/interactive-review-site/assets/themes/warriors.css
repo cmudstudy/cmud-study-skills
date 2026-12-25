@@ -1,0 +1,39 @@
+/* 勇士隊黃藍：和刷題網站的 warriors.css 同一組色碼。深藍主色、金色標籤與螢光筆、冷灰方格底。 */
+:root{
+  --paper:#EEF1F6; --grid:#E1E6EE; --surface:#FFFFFF; --surface2:#F1F4F9;
+  --ink:#1B2433; --muted:#5C6678; --line:#D5DCE7;
+  --blue:#2563C9; --blue-soft:#E1ECFB;
+  --main:#1D428A; --on-main:#FFFFFF;
+  --red:#BF3329; --red-soft:#FBE1DE;
+  --green:#18794A; --green-soft:#DCF1E5;
+  --hi:#FFC72C; --hi-soft:#FFF2C7; --hi-ink:#7D5A00;
+  --tape:#FFC72C; --mask:#B9C4D6;
+  --good:#18794A; --bad:#BF3329;
+  --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  --hand:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#10141C; --grid:#171C26; --surface:#1A2030; --surface2:#232B3D;
+  --ink:#E8EDF5; --muted:#A2ACBF; --line:#323C52;
+  --blue:#8FB8FF; --blue-soft:#1D3157;
+  --main:#7FA6EE; --on-main:#10141C;
+  --red:#F39088; --red-soft:#46211E;
+  --green:#6FD39F; --green-soft:#163A28;
+  --hi:#FFC72C; --hi-soft:#3A3112; --hi-ink:#F1C967;
+  --tape:#FFC72C; --mask:#46536E;
+  --good:#6FD39F; --bad:#F39088;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#10141C; --grid:#171C26; --surface:#1A2030; --surface2:#232B3D;
+  --ink:#E8EDF5; --muted:#A2ACBF; --line:#323C52;
+  --blue:#8FB8FF; --blue-soft:#1D3157;
+  --main:#7FA6EE; --on-main:#10141C;
+  --red:#F39088; --red-soft:#46211E;
+  --green:#6FD39F; --green-soft:#163A28;
+  --hi:#FFC72C; --hi-soft:#3A3112; --hi-ink:#F1C967;
+  --tape:#FFC72C; --mask:#46536E;
+  --good:#6FD39F; --bad:#F39088;
+  color-scheme:dark;
+}

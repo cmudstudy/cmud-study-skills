@@ -25,7 +25,7 @@ description: "把教材（今年上課講義、共筆等）與題庫（有題庫
 
 ## 工具組（`<kit>` 的來源見「正本與同步」：有 `github-sync` 時是 GitHub 正本，沒有時是技能內同樣結構的檔案）
 - `assets/template.html`：模板。
-- `assets/themes/*.css`：風格範例（clean 簡潔清爽、pastel 柔和粉彩、slate 沉穩專業、notebook 米黃方格手帳）。
+- `assets/themes/*.css`：風格範例（clean 簡潔清爽、pastel 柔和粉彩、slate 沉穩專業、notebook 米黃方格手帳、warriors 深藍金黃，和刷題網站的 warriors 同一組色碼）。
 - `references/schema.md`：data.json 與 theme.css 規範，寫資料前必讀。
 - `references/example-data.json`：最小範例。
 - `references/prompt.md`：給別人用的通用版提示詞，build 時會連同規範放進網頁的「網頁提示詞」。

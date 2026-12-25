@@ -106,7 +106,7 @@ for m in D.get('mnemonics',[]):
     for f in ('id','ch','topic','mn','ans'):
         if f not in m: E.append(f'口訣 {m.get("id")} 缺少 {f}')
     if m.get('ch') not in cids: E.append(f'口訣 {m.get("id")} 的章節不存在')
-    if m.get('after') and m['after'] not in I: E.append(f'口訣 {m.get("id")} 的 after 項目不存在')
+    if m.get('after') and m['after'] not in I and m['after'] not in G: E.append(f'口訣 {m.get("id")} 的 after 項目不存在（可以是項目或組合圖的代號）')
 for k,n in mids.items():
     if n>1: E.append(f'口訣 id {k} 重複')
 for k,v in D.get('diagrams',{}).items():

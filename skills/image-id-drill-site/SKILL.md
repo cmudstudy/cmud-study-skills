@@ -13,7 +13,7 @@ description: "把要認圖的教材（玻片圖、器械講義、標本圖）做
 
 ## 工具組（`<kit>` 的來源見「正本與同步」：有 `github-sync` 時是 GitHub 正本，沒有時是技能內同樣結構的檔案）
 - `assets/template.html`：網站模板，圖譜、選擇題與單字卡練習、錯題本、收藏本、記憶曲線、組合圖（托盤）、必考頁、對照、口訣、搜尋、帳號同步、下載網站模板都已內建，依 data.json 的 `features` 開關。
-- `assets/themes/*.css`：風格範例（clean 簡潔清爽、pastel 柔和粉彩、slate 沉穩專業、notebook 米黃方格手帳）。
+- `assets/themes/*.css`：風格範例（clean 簡潔清爽、pastel 柔和粉彩、slate 沉穩專業、notebook 米黃方格手帳、warriors 深藍金黃，和刷題網站的 warriors 同一組色碼）。
 - `references/schema.md`：data.json 與 theme.css 規範，寫資料前必讀。
 - `references/example-data.json`：玻片類的最小範例（圖譜＋選擇題＋單字卡、雙版圖、必考）。
 - `references/prompt.md`：給別人用的通用版提示詞，build 時會連同規範放進網頁的「網頁提示詞」。
